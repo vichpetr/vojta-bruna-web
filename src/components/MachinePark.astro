@@ -12,17 +12,9 @@ import machines from '../data/machines.json';
         <div class="space-y-12">
             {machines.map((machine, index) => (
                 <div class={`flex flex-col ${index % 2 === 1 ? 'md:flex-row-reverse' : 'md:flex-row'} gap-12 items-center group`}>
-                    <div class="w-full md:w-1/2 aspect-video bg-[#111827] border border-gray-800 flex items-center justify-center relative overflow-hidden">
-                        <div class="absolute inset-0 bg-gradient-to-tr from-[#3B82F6]/5 to-transparent"></div>
-                        <div class="text-gray-600 font-mono text-sm uppercase">Specifikace stroje // {machine.id}</div>
-                        <!-- Placeholder for machine image -->
-                        <div class="absolute inset-0 flex items-center justify-center">
-                             <svg width="200" height="200" viewBox="0 0 100 100" class="text-gray-700 opacity-20">
-                                <path d="M10 20 L90 20 L90 80 L10 80 Z" stroke="currentColor" fill="none" />
-                                <path d="M10 50 L90 50" stroke="currentColor" fill="none" />
-                                <circle cx="50" cy="50" r="10" stroke="currentColor" fill="none" />
-                             </svg>
-                        </div>
+                    <div class="w-full md:w-1/2 aspect-video bg-[#111827] border border-gray-800 relative overflow-hidden">
+                        <img src={machine.image} alt={machine.name} class="w-full h-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-700" />
+                        <div class="absolute inset-0 bg-gradient-to-tr from-[#3B82F6]/20 to-transparent"></div>
                     </div>
                     
                     <div class="w-full md:w-1/2">
