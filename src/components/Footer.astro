@@ -1,0 +1,29 @@
+---
+const year = new Date().getFullYear();
+---
+
+<footer class="bg-[#111827] py-12 border-t border-gray-800">
+    <div class="container mx-auto px-6">
+        <div class="flex flex-col md:flex-row justify-between items-center gap-8">
+            <div class="text-center md:text-left">
+                <div class="text-2xl font-bold mb-2">Vojtěch <span class="text-[#3B82F6]">Brůna</span></div>
+                <p class="text-gray-500 text-sm font-mono uppercase tracking-widest">Sváření & Inženýring</p>
+            </div>
+            
+            <nav class="flex gap-8">
+                <a href="#sluzby" class="text-gray-400 hover:text-white transition-colors">Služby</a>
+                <a href="#stroje" class="text-gray-400 hover:text-white transition-colors">Technologie</a>
+                <a href="#faq" class="text-gray-400 hover:text-white transition-colors">FAQ</a>
+                <a href="#poptavka" class="text-gray-400 hover:text-white transition-colors">Kontakt</a>
+            </nav>
+            
+            <div class="text-gray-500 text-sm">
+                &copy; {year} Vojtěch Brůna. Všechna práva vyhrazena.
+            </div>
+        </div>
+        
+        <div class="mt-12 pt-8 border-t border-gray-800/50 text-center text-xs text-gray-600">
+            Navrženo s důrazem na inženýrskou přesnost a AI optimalizaci.
+        </div>
+    </div>
+</footer>

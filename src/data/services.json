@@ -1,0 +1,26 @@
+[
+  {
+    "id": "welding",
+    "title": "Sváření TIG / MIG / MAG",
+    "shortDescription": "Certifikované sváření nerezové oceli, hliníku a konstrukčních ocelí s využitím špičkové technologie Migatronic.",
+    "description": "Specializujeme se na precizní sváření metodou TIG (včetně TIG-A-Tack) pro neviditelné a pevné spoje. Pro masivní konstrukce využíváme MIG/MAG systémy s funkcí DUO Plus pro estetiku TIG svarů při rychlosti MIG procesu.",
+    "icon": "shield-check",
+    "features": ["Sváření nerezi a hliníku", "Vysoká estetika svarů", "Certifikovaná kvalita", "Konstrukční celky"]
+  },
+  {
+    "id": "engineering",
+    "title": "Inženýrské projektování",
+    "shortDescription": "Kompletní inženýrský cyklus od návrhu, přes 3D modelování, až po finální montáž.",
+    "description": "Jako strojní inženýr nabízím víc než jen výrobu. Projektujeme složité kovové celky, vytváříme 3D modely a technickou dokumentaci, která zaručuje přesnost a funkčnost výsledného produktu.",
+    "icon": "cog",
+    "features": ["3D Modelování", "Technická dokumentace", "Statické posouzení", "Optimalizace nákladů"]
+  },
+  {
+    "id": "locksmithing",
+    "title": "Zámečnictví & Kovovýroba",
+    "shortDescription": "Zakázková výroba bran, schodišť, ocelových konstrukcí a interiérových doplňků.",
+    "description": "Realizujeme široké spektrum zámečnických prací. Od robustních ocelových rámů a příhradových konstrukcí po detailní interiérové prvky. Vše s důrazem na přesnost a dlouhou životnost.",
+    "icon": "hammer",
+    "features": ["Ocelová schodiště", "Brány a ploty", "Konstrukce hal", "Nerezové prvky"]
+  }
+]

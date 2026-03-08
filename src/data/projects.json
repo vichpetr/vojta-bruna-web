@@ -1,0 +1,26 @@
+[
+  {
+    "id": "stairs-hradec",
+    "title": "Samonosné ocelové schodiště",
+    "location": "Hradec Králové",
+    "method": "TIG / MIG",
+    "material": "Ocel S235",
+    "description": "Návrh a výroba moderního interiérového schodiště s laserem pálenými bočnicemi."
+  },
+  {
+    "id": "gate-myto",
+    "title": "Průmyslová brána s pohonem",
+    "location": "Vysoké Mýto",
+    "method": "MAG",
+    "material": "Ocel + Zinek",
+    "description": "Kompletní realizace vjezdové brány včetně 3D inženýrského návrhu statiky."
+  },
+  {
+    "id": "tank-stainless",
+    "title": "Nerezový zásobník pro potravinářství",
+    "location": "Pardubice",
+    "method": "TIG (TIG-A-Tack)",
+    "material": "Nerez AISI 316L",
+    "description": "Sváření s vysokými nároky na hygienu a kvalitu kořene svaru."
+  }
+]

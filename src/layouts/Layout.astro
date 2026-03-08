@@ -1,0 +1,74 @@
+---
+import '../styles/global.css';
+
+interface Props {
+	title: string;
+	description?: string;
+}
+
+const { title, description = "Expert na kovo-výrobu, strojní inženýrství a precizní sváření TIG/MIG s technologií Migatronic ve Vysokém Mýtě." } = Astro.props;
+
+// JSON-LD LocalBusiness Schema
+const schemaData = {
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  "name": "Vojtěch Brůna - Sváření a zámečnictví",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Libecina 29",
+    "addressLocality": "Vysoké Mýto",
+    "postalCode": "566 01",
+    "addressCountry": "CZ"
+  },
+  "geo": {
+    "@type": "GeoCoordinates",
+    "latitude": "49.919",
+    "longitude": "16.142"
+  },
+  "description": description,
+  "openingHours": "Mo-Fr 07:00-16:00",
+  "telephone": "+420776023295",
+  "url": Astro.url.href
+};
+---
+
+<!doctype html>
+<html lang="cs">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<meta name="generator" content={Astro.generator} />
+		<title>{title}</title>
+		<meta name="description" content={description} />
+		
+		<!-- Google Fonts -->
+		<link rel="preconnect" href="https://fonts.googleapis.com">
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+		<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+		<!-- Schema.org JSON-LD -->
+		<script type="application/ld+json" set:html={JSON.stringify(schemaData)} />
+	</head>
+	<body class="bg-[#1F2937] text-white font-sans selection:bg-[#3B82F6] selection:text-white pt-16 md:pt-20">
+		<slot />
+	</body>
+</html>
+
+<style is:global>
+	:root {
+		--color-antracit: #1F2937;
+		--color-steel-blue: #3B82F6;
+		--color-signal-orange: #F97316;
+	}
+	
+	html {
+		scroll-behavior: smooth;
+	}
+
+	body {
+		margin: 0;
+		width: 100%;
+		height: 100%;
+	}
+</style>

@@ -1,0 +1,51 @@
+---
+---
+
+<header class="fixed top-0 left-0 w-full z-50 bg-[#1F2937]/80 backdrop-blur-md border-b border-gray-800">
+    <div class="container mx-auto px-6 py-4">
+        <div class="flex justify-between items-center">
+            <a href="/" class="text-xl font-bold tracking-tighter">
+                VOJTĚCH <span class="text-[#3B82F6]">BRŮNA</span>
+            </a>
+            
+            <nav class="hidden md:flex items-center gap-8">
+                <a href="#sluzby" class="text-sm font-mono uppercase hover:text-[#3B82F6] transition-colors">Služby</a>
+                <a href="#stroje" class="text-sm font-mono uppercase hover:text-[#3B82F6] transition-colors">Technologie</a>
+                <a href="#faq" class="text-sm font-mono uppercase hover:text-[#3B82F6] transition-colors">FAQ</a>
+                <a href="#poptavka" class="bg-[#3B82F6] hover:bg-blue-700 px-5 py-2 text-xs font-bold uppercase rounded-sm transition-all">
+                    Poptávka
+                </a>
+            </nav>
+            
+            <button class="md:hidden text-white" id="menu-toggle">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+                </svg>
+            </button>
+        </div>
+    </div>
+</header>
+
+<div class="hidden md:hidden fixed inset-0 z-40 bg-[#111827] flex flex-col items-center justify-center space-y-8 text-2xl" id="mobile-menu">
+     <a href="#sluzby" class="font-mono uppercase hover:text-[#3B82F6] transition-colors">Služby</a>
+     <a href="#stroje" class="font-mono uppercase hover:text-[#3B82F6] transition-colors">Technologie</a>
+     <a href="#faq" class="font-mono uppercase hover:text-[#3B82F6] transition-colors">FAQ</a>
+     <a href="#poptavka" class="font-mono uppercase hover:text-[#3B82F6] transition-colors">Kontakt</a>
+</div>
+
+<script>
+    const menuToggle = document.getElementById('menu-toggle');
+    const mobileMenu = document.getElementById('mobile-menu');
+    
+    if (menuToggle && mobileMenu) {
+        menuToggle.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+        
+        mobileMenu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+            });
+        });
+    }
+</script>
