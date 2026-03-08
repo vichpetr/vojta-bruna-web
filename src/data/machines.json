@@ -4,7 +4,7 @@
     "name": "Migatronic Pi 350 AC/DC",
     "type": "TIG Svářecí Invertor",
     "description": "Vysokovýkonný invertor pro nejnáročnější úkoly v metodě TIG. Ideální pro precizní sváření nerezové oceli, hliníku a speciálních slitin.",
-    "image": "/images/machine-park.jpg",
+    "image": "/images/tig-welder.jpg",
     "specs": {
       "Proudový rozsah": "5 – 350 A",
       "Účinnost": "0.88",
@@ -18,7 +18,7 @@
     "name": "Migatronic Sigma Select 400 C",
     "type": "MIG/MAG Svářecí Systém",
     "description": "Modulární systém pro metody MIG/MAG s funkcí DUO Plus™. Automaticky simuluje vzhled TIG svarů při zachování rychlosti MIG procesu.",
-    "image": "/images/hero-welding.jpg",
+    "image": "/images/mig-welder.jpg",
     "specs": {
       "Proudový rozsah": "15 – 400 A",
       "Účinnost": "0.85",
@@ -32,7 +32,7 @@
     "name": "Pilous ARG 220 Plus",
     "type": "Gravitační pásová pila",
     "description": "Robustní konstrukce z šedé litiny efektivně pohlcuje vibrace, což zvyšuje přesnost řezu na desetiny milimetru. Plynulé nastavení úhlů 90° – 60°.",
-    "image": "/images/metal-work.jpg",
+    "image": "/images/bandsaw.jpg",
     "specs": {
       "Rozsah řezu": "90° – 60°",
       "Konstrukce": "Šedá litina",
@@ -45,7 +45,7 @@
     "name": "Heltos VS 32 B",
     "type": "Sloupová vrtačka",
     "description": "Vrtací kapacita 32 mm a 15 stupňů otáček umožňuje realizaci přesných závitů a lícovaných otvorů pro šroubové spoje ocelových konstrukcí.",
-    "image": "/images/engineering-design.jpg",
+    "image": "/images/drill-press.jpg",
     "specs": {
       "Vrtací kapacita": "32 mm",
       "Počet rychlostí": "15 stupňů",
