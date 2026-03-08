@@ -1,4 +1,6 @@
 ---
+import { Image } from 'astro:assets';
+import heroWelding from '../../public/images/hero-welding.jpg';
 ---
 
 <section class="relative min-h-[calc(100dvh-4rem)] md:min-h-[calc(100dvh-5rem)] flex items-center overflow-hidden bg-[#1F2937]">
@@ -55,9 +57,16 @@
         </div>
     </div>
     
-    <!-- Abstract Industrial Image/Graphic (Placeholder concept) -->
     <div class="hidden lg:block absolute right-0 top-0 h-full w-1/2 overflow-hidden">
         <div class="absolute inset-0 bg-gradient-to-l from-[#1F2937] via-transparent to-[#1F2937] z-10"></div>
-        <img src="/images/hero-welding.jpg" alt="Precizní sváření TIG" class="h-full w-full object-cover opacity-60 mix-blend-luminosity" />
+        <Image 
+            src={heroWelding} 
+            alt="Precizní sváření TIG" 
+            class="h-full w-full object-cover opacity-60 mix-blend-luminosity" 
+            width={1200}
+            height={800}
+            loading="eager"
+            format="webp"
+        />
     </div>
 </section>

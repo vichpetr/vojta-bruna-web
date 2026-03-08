@@ -1,5 +1,8 @@
 ---
+import { Image } from 'astro:assets';
 import machines from '../data/machines.json';
+
+const images = import.meta.glob<{ default: ImageMetadata }>('../../public/images/*.jpg');
 ---
 
 <section id="stroje" class="py-24 bg-[#1F2937]">
@@ -10,33 +13,45 @@ import machines from '../data/machines.json';
         </div>
 
         <div class="space-y-12">
-            {machines.map((machine, index) => (
-                <div class={`flex flex-col ${index % 2 === 1 ? 'md:flex-row-reverse' : 'md:flex-row'} gap-12 items-center group`}>
-                    <div class="w-full md:w-1/2 aspect-video bg-[#111827] border border-gray-800 relative overflow-hidden">
-                        <img src={machine.image} alt={machine.name} class="w-full h-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-700" />
-                        <div class="absolute inset-0 bg-gradient-to-tr from-[#3B82F6]/20 to-transparent"></div>
-                    </div>
-                    
-                    <div class="w-full md:w-1/2">
-                        <div class="inline-block py-1 px-3 mb-4 text-[10px] font-mono tracking-widest uppercase bg-[#F97316]/10 text-[#F97316] border border-[#F97316]/40 rounded-sm font-black">
-                            {machine.type}
+            {machines.map((machine, index) => {
+                const imagePath = `../../public${machine.image}`;
+                return (
+                    <div class={`flex flex-col ${index % 2 === 1 ? 'md:flex-row-reverse' : 'md:flex-row'} gap-12 items-center group`}>
+                        <div class="w-full md:w-1/2 aspect-video bg-[#111827] border border-gray-800 relative overflow-hidden">
+                            {images[imagePath] && (
+                                <Image 
+                                    src={images[imagePath]()} 
+                                    alt={machine.name} 
+                                    class="w-full h-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-700"
+                                    width={800}
+                                    height={450}
+                                    format="webp"
+                                />
+                            )}
+                            <div class="absolute inset-0 bg-gradient-to-tr from-[#3B82F6]/20 to-transparent pointer-events-none"></div>
                         </div>
-                        <h4 class="text-3xl font-bold mb-4">{machine.name}</h4>
-                        <p class="text-gray-400 mb-8 leading-relaxed">
-                            {machine.description}
-                        </p>
                         
-                        <div class="grid grid-cols-2 gap-y-4 gap-x-8">
-                            {Object.entries(machine.specs).map(([label, value]) => (
-                                <div class="border-l border-[#F97316]/30 pl-4">
-                                    <div class="text-gray-500 text-xs font-mono uppercase tracking-tighter">{label}</div>
-                                    <div class="text-white font-bold">{value}</div>
-                                </div>
-                            ))}
+                        <div class="w-full md:w-1/2">
+                            <div class="inline-block py-1 px-3 mb-4 text-[10px] font-mono tracking-widest uppercase bg-[#F97316]/10 text-[#F97316] border border-[#F97316]/40 rounded-sm font-black">
+                                {machine.type}
+                            </div>
+                            <h4 class="text-3xl font-bold mb-4">{machine.name}</h4>
+                            <p class="text-gray-400 mb-8 leading-relaxed">
+                                {machine.description}
+                            </p>
+                            
+                            <div class="grid grid-cols-2 gap-y-4 gap-x-8">
+                                {Object.entries(machine.specs).map(([label, value]) => (
+                                    <div class="border-l border-[#F97316]/30 pl-4">
+                                        <div class="text-gray-500 text-xs font-mono uppercase tracking-tighter">{label}</div>
+                                        <div class="text-white font-bold">{value}</div>
+                                    </div>
+                                ))}
+                            </div>
                         </div>
                     </div>
-                </div>
-            ))}
+                );
+            })}
         </div>
     </div>
 </section>
