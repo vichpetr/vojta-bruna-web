@@ -33,7 +33,7 @@ const schemaData = {
 ---
 
 <!doctype html>
-<html lang="cs">
+<html lang="cs" class="dark">
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width" />
@@ -43,20 +43,14 @@ const schemaData = {
 		<meta name="description" content={description} />
 		
 		<!-- Schema.org JSON-LD -->
-		<script type="application/ld+json" set:html={JSON.stringify(schemaData)} />
+		<script is:inline type="application/ld+json" set:html={JSON.stringify(schemaData)} />
 	</head>
-	<body class="bg-[#1F2937] text-white font-sans selection:bg-[#3B82F6] selection:text-white pt-16 md:pt-20">
+	<body class="bg-background text-foreground font-sans selection:bg-primary selection:text-primary-foreground pt-16 md:pt-20">
 		<slot />
 	</body>
 </html>
 
 <style is:global>
-	:root {
-		--color-antracit: #1F2937;
-		--color-steel-blue: #3B82F6;
-		--color-signal-orange: #F97316;
-	}
-	
 	html {
 		scroll-behavior: smooth;
 	}

@@ -2,55 +2,42 @@
   {
     "id": "migatronic-pi-350",
     "name": "Migatronic Pi 350 AC/DC",
-    "type": "TIG Svářecí Invertor",
-    "description": "Vysokovýkonný invertor pro nejnáročnější úkoly v metodě TIG. Ideální pro precizní sváření nerezové oceli, hliníku a speciálních slitin.",
-    "image": "/images/tig-welder.jpg",
-    "specs": {
-      "Proudový rozsah": "5 – 350 A",
-      "Účinnost": "0.88",
-      "Napájecí napětí": "3 × 400 V",
-      "Klíčová funkce": "TIG-A-Tack™ (neviditelné spoje)",
-      "Ochrana": "IP 23"
-    }
+    "badge": "TEĎ SVÁŘECÍ INVERTORY",
+    "description": "Vysokovýkonný invertor pro nejnáročnější úkoly v metodě TIG. Ideální pro precizní svařování páčkovích ocelí, hliníku a speciálních slitin.",
+    "image": "/images/product-new-1.png",
+    "specs": [
+      { "label": "Proudový rozsah", "value": "5 – 350 A" },
+      { "label": "Účinnost", "value": "0.88" },
+      { "label": "Napájecí napětí", "value": "3 × 400 V" },
+      { "label": "Použitý proces", "value": "TIG-A-Tack™ (neviditelné spoje)" },
+      { "label": "Ochrana", "value": "IP 23" }
+    ]
   },
   {
     "id": "migatronic-sigma-select-400",
     "name": "Migatronic Sigma Select 400 C",
-    "type": "MIG/MAG Svářecí Systém",
+    "badge": "MIG/MAG SVÁŘECÍ SYSTÉM",
     "description": "Modulární systém pro metody MIG/MAG s funkcí DUO Plus™. Automaticky simuluje vzhled TIG svarů při zachování rychlosti MIG procesu.",
-    "image": "/images/mig-welder.jpg",
-    "specs": {
-      "Proudový rozsah": "15 – 400 A",
-      "Účinnost": "0.85",
-      "Napájecí napětí": "3 × 400 V",
-      "Klíčová funkce": "PowerArc™ (hluboký průvar)",
-      "Ochrana": "IP 23"
-    }
+    "image": "/images/product-new-3.png",
+    "specs": [
+      { "label": "Proudový rozsah", "value": "15 – 400 A" },
+      { "label": "Účinnost", "value": "0.85" },
+      { "label": "Napájecí napětí", "value": "3 × 400 V" },
+      { "label": "Použitý proces", "value": "PowerArc™ (hlubký průvar)" },
+      { "label": "Ochrana", "value": "IP 23" }
+    ]
   },
   {
     "id": "pilous-arg-220",
     "name": "Pilous ARG 220 Plus",
-    "type": "Gravitační pásová pila",
+    "badge": "REVOLÚČNÉ PÁSOVÁ PÍLA",
     "description": "Robustní konstrukce z šedé litiny efektivně pohlcuje vibrace, což zvyšuje přesnost řezu na desetiny milimetru. Plynulé nastavení úhlů 90° – 60°.",
-    "image": "/images/bandsaw.jpg",
-    "specs": {
-      "Rozsah řezu": "90° – 60°",
-      "Konstrukce": "Šedá litina",
-      "Přesnost": "Vysoká (desetiny mm)",
-      "Využití": "Příhradové konstrukce, složité rámy"
-    }
-  },
-  {
-    "id": "heltos-vs-32-b",
-    "name": "Heltos VS 32 B",
-    "type": "Sloupová vrtačka",
-    "description": "Vrtací kapacita 32 mm a 15 stupňů otáček umožňuje realizaci přesných závitů a lícovaných otvorů pro šroubové spoje ocelových konstrukcí.",
-    "image": "/images/drill-press.jpg",
-    "specs": {
-      "Vrtací kapacita": "32 mm",
-      "Počet rychlostí": "15 stupňů",
-      "Využití": "Závity, lícované otvory",
-      "Pohon": "Průmyslový řemenový převod"
-    }
+    "image": "/images/product-new-2.png",
+    "specs": [
+      { "label": "Rozmítí řezu", "value": "90° – 60°" },
+      { "label": "Obrácený", "value": "Vysoká (desetiny mm)" },
+      { "label": "Šedá litina", "value": "Šedá litina" },
+      { "label": "Vlastní", "value": "Přihradová konstrukce, složité rámy" }
+    ]
   }
 ]
