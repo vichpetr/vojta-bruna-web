@@ -1,72 +1,102 @@
 ---
 import { Image } from 'astro:assets';
-import heroWelding from '../../public/images/hero-welding.jpg';
+import heroImage from '../../public/images/hero-welding.jpg';
 ---
 
-<section class="relative min-h-[calc(100dvh-4rem)] md:min-h-[calc(100dvh-5rem)] flex items-center overflow-hidden bg-[#1F2937]">
-    <!-- Decorative Engineering Grid/Lines -->
-    <div class="absolute inset-0 opacity-10 pointer-events-none">
-        <div class="absolute inset-0" style="background-image: radial-gradient(#3B82F6 1px, transparent 1px); background-size: 40px 40px;"></div>
-    </div>
+<section id="hero" class="relative min-h-screen flex items-center overflow-hidden">
+  <!-- Background Image -->
+  <div class="absolute inset-0 z-0">
+    <Image 
+      src={heroImage} 
+      alt="Welding work" 
+      class="w-full h-full object-cover object-left opacity-80"
+      width={1920}
+      height={1080}
+      loading="eager"
+    />
+    <div class="absolute inset-0 bg-gradient-to-br from-slate-950/80 via-slate-900/60 to-slate-950/40"></div>
+    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent"></div>
+  </div>
 
-    <div class="container mx-auto px-6 relative z-20">
-        <div class="max-w-4xl">
-            <span class="inline-block py-1.5 px-4 mb-6 text-sm font-mono tracking-[0.2em] uppercase bg-[#F97316]/10 text-[#F97316] border border-[#F97316]/40 rounded-sm font-bold">
-                Strojní Inženýrství & Kovovýroba
-            </span>
-            
-            <h1 class="text-4xl sm:text-5xl md:text-7xl font-bold mb-6 leading-[1.1] md:leading-tight">
-                Vracíme preciznost <br/>
-                <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#3B82F6] to-[#F97316]">kovovým konstrukcím.</span>
-            </h1>
-            
-            <p class="text-lg md:text-2xl text-gray-300 mb-10 max-w-2xl leading-relaxed">
-                Integrace inženýrského projektování a špičkového sváření metodou TIG/MIG. Od 3D modelu po finální montáž.
-            </p>
-            
-            <div class="flex flex-col sm:flex-row gap-4">
-                <a href="#poptavka" class="inline-flex items-center justify-center px-8 py-4 bg-[#F97316] hover:bg-[#EA580C] text-white font-bold rounded-sm transition-all transform hover:-translate-y-1">
-                    Poptat projekt
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-2" viewBox="0 0 20 20" fill="currentColor">
-                        <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd" />
-                    </svg>
-                </a>
-                <a href="#sluzby" class="inline-flex items-center justify-center px-8 py-4 border border-gray-500 hover:border-[#3B82F6] text-white font-bold rounded-sm transition-all">
-                    Naše služby
-                </a>
+  <!-- Content -->
+  <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-32 pt-40">
+    <div class="max-w-4xl">
+      <div class="inline-flex items-center gap-2 bg-gradient-to-r from-orange-500/10 to-amber-500/10 border border-orange-500/20 rounded-full px-4 py-2 mb-8">
+        <div class="w-2 h-2 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 animate-pulse"></div>
+        <p class="text-orange-400 uppercase tracking-wider text-sm font-medium">
+          Sváření · Projektování · Kovoobrábění
+        </p>
+      </div>
+      
+      <h1 class="text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-8 leading-tight">
+        Vracíme preciznost<br />
+        <span class="bg-gradient-to-r from-blue-500 via-purple-500 to-orange-500 bg-clip-text text-transparent">kovovým konstrukcím.</span>
+      </h1>
+      
+      <p class="text-slate-300 text-lg md:text-xl mb-10 max-w-2xl leading-relaxed">
+        Integrační inženýrské projektování a technické svařování TIG/MIG. 
+        Od precizních 3D modelů až po finální montáž ocelových konstrukcí.
+      </p>
+
+      <div class="flex flex-wrap gap-4">
+        <a 
+          href="#kontakt"
+          class="group bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white px-8 py-4 rounded-xl transition-all font-semibold shadow-xl shadow-orange-500/25 hover:shadow-2xl hover:shadow-orange-500/40 hover:-translate-y-0.5"
+        >
+          <span class="flex items-center gap-2">
+            Konzultace zdarma
+            <svg class="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </span>
+        </a>
+        <a 
+          href="#sluzby"
+          class="border-2 border-slate-700 hover:border-slate-600 bg-slate-900/50 hover:bg-slate-800/50 text-white px-8 py-4 rounded-xl transition-all font-semibold backdrop-blur-sm hover:-translate-y-0.5"
+        >
+          Proč si nás vybrat?
+        </a>
+      </div>
+
+      <!-- Features -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mt-16">
+        <div class="group">
+          <div class="flex items-start gap-3 p-4 rounded-xl bg-gradient-to-br from-slate-800/50 to-slate-900/30 border border-slate-700/50 backdrop-blur-sm hover:border-orange-500/50 transition-all">
+            <div class="w-1 h-12 rounded-full bg-gradient-to-b from-orange-500 to-amber-500"></div>
+            <div>
+              <p class="text-white font-semibold mb-1">TIG / MIG / MAG</p>
+              <p class="text-slate-400 text-sm">Precizní svařování</p>
             </div>
-            
-            <div class="mt-16 grid grid-cols-2 md:grid-cols-4 gap-8 border-t border-gray-700 pt-8">
-                <div>
-                    <div class="text-[#F97316] font-mono text-sm mb-1">01. CERTIFIKACE</div>
-                    <div class="text-lg font-bold">TIG / MIG / MAG</div>
-                </div>
-                <div>
-                    <div class="text-[#F97316] font-mono text-sm mb-1">02. PROJEKCE</div>
-                    <div class="text-lg font-bold">3D Inženýring</div>
-                </div>
-                <div>
-                    <div class="text-[#F97316] font-mono text-sm mb-1">03. LOKALITA</div>
-                    <div class="text-lg font-bold">Vysoké Mýto</div>
-                </div>
-                <div>
-                    <div class="text-[#F97316] font-mono text-sm mb-1">04. TECHNOLOGIE</div>
-                    <div class="text-lg font-bold">Migatronic</div>
-                </div>
-            </div>
+          </div>
         </div>
+        <div class="group">
+          <div class="flex items-start gap-3 p-4 rounded-xl bg-gradient-to-br from-slate-800/50 to-slate-900/30 border border-slate-700/50 backdrop-blur-sm hover:border-orange-500/50 transition-all">
+            <div class="w-1 h-12 rounded-full bg-gradient-to-b from-orange-500 to-amber-500"></div>
+            <div>
+              <p class="text-white font-semibold mb-1">3D Schránky</p>
+              <p class="text-slate-400 text-sm">Moderní technologie</p>
+            </div>
+          </div>
+        </div>
+        <div class="group">
+          <div class="flex items-start gap-3 p-4 rounded-xl bg-gradient-to-br from-slate-800/50 to-slate-900/30 border border-slate-700/50 backdrop-blur-sm hover:border-orange-500/50 transition-all">
+            <div class="w-1 h-12 rounded-full bg-gradient-to-b from-orange-500 to-amber-500"></div>
+            <div>
+              <p class="text-white font-semibold mb-1">Vysoké Mýto</p>
+              <p class="text-slate-400 text-sm">Lokální dostupnost</p>
+            </div>
+          </div>
+        </div>
+        <div class="group">
+          <div class="flex items-start gap-3 p-4 rounded-xl bg-gradient-to-br from-slate-800/50 to-slate-900/30 border border-slate-700/50 backdrop-blur-sm hover:border-orange-500/50 transition-all">
+            <div class="w-1 h-12 rounded-full bg-gradient-to-b from-orange-500 to-amber-500"></div>
+            <div>
+              <p class="text-white font-semibold mb-1">Nejnovější</p>
+              <p class="text-slate-400 text-sm">Špičková kvalita</p>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
-    
-    <div class="hidden lg:block absolute right-0 top-0 h-full w-1/2 overflow-hidden">
-        <div class="absolute inset-0 bg-gradient-to-l from-[#1F2937] via-transparent to-[#1F2937] z-10"></div>
-        <Image 
-            src={heroWelding} 
-            alt="Precizní sváření TIG" 
-            class="h-full w-full object-cover opacity-60 mix-blend-luminosity" 
-            width={1200}
-            height={800}
-            loading="eager"
-            format="webp"
-        />
-    </div>
+  </div>
 </section>

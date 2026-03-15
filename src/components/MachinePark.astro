@@ -1,57 +1,95 @@
 ---
-import { Image } from 'astro:assets';
 import machines from '../data/machines.json';
-
-const images = import.meta.glob<{ default: ImageMetadata }>('../../public/images/*.jpg');
 ---
 
-<section id="stroje" class="py-24 bg-[#1F2937]">
-    <div class="container mx-auto px-6">
-        <div class="mb-16">
-            <h2 class="text-[#F97316] font-mono text-sm tracking-widest uppercase mb-4">TECHNOLOGICKÝ PARK</h2>
-            <h3 class="text-4xl font-bold">Inženýrská výbava pro <br/> <span class="text-gray-400">maximální přesnost.</span></h3>
-        </div>
-
-        <div class="space-y-12">
-            {machines.map((machine, index) => {
-                const imagePath = `../../public${machine.image}`;
-                return (
-                    <div class={`flex flex-col ${index % 2 === 1 ? 'md:flex-row-reverse' : 'md:flex-row'} gap-12 items-center group`}>
-                        <div class="w-full md:w-1/2 aspect-video bg-[#111827] border border-gray-800 relative overflow-hidden">
-                            {images[imagePath] && (
-                                <Image 
-                                    src={images[imagePath]()} 
-                                    alt={machine.name} 
-                                    class="w-full h-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-700"
-                                    width={800}
-                                    height={450}
-                                    format="webp"
-                                />
-                            )}
-                            <div class="absolute inset-0 bg-gradient-to-tr from-[#3B82F6]/20 to-transparent pointer-events-none"></div>
-                        </div>
-                        
-                        <div class="w-full md:w-1/2">
-                            <div class="inline-block py-1 px-3 mb-4 text-[10px] font-mono tracking-widest uppercase bg-[#F97316]/10 text-[#F97316] border border-[#F97316]/40 rounded-sm font-black">
-                                {machine.type}
-                            </div>
-                            <h4 class="text-3xl font-bold mb-4">{machine.name}</h4>
-                            <p class="text-gray-400 mb-8 leading-relaxed">
-                                {machine.description}
-                            </p>
-                            
-                            <div class="grid grid-cols-2 gap-y-4 gap-x-8">
-                                {Object.entries(machine.specs).map(([label, value]) => (
-                                    <div class="border-l border-[#F97316]/30 pl-4">
-                                        <div class="text-gray-500 text-xs font-mono uppercase tracking-tighter">{label}</div>
-                                        <div class="text-white font-bold">{value}</div>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    </div>
-                );
-            })}
-        </div>
+<section id="technologie" class="py-32 bg-slate-950">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="mb-20 max-w-3xl">
+      <div class="inline-flex items-center gap-2 bg-gradient-to-r from-orange-500/10 to-amber-500/10 border border-orange-500/20 rounded-full px-4 py-2 mb-6">
+        <p class="text-orange-400 uppercase tracking-wider text-sm font-medium">
+          Technologický park
+        </p>
+      </div>
+      <h2 class="text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
+        <span class="text-white">Inženýrská výbava pro</span><br />
+        <span class="bg-gradient-to-r from-slate-400 to-slate-500 bg-clip-text text-transparent">maximální přesnost.</span>
+      </h2>
     </div>
+
+    <div class="space-y-24">
+      {machines.map((machine, index) => (
+        <div class="grid lg:grid-cols-2 gap-12 items-center">
+          {index % 2 === 0 ? (
+            <>
+              {machine.image && (
+                <div class="relative rounded-2xl overflow-hidden group">
+                  <div class="absolute inset-0 bg-gradient-to-br from-orange-500/20 to-amber-500/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10"></div>
+                  <img 
+                    src={machine.image} 
+                    alt={machine.name}
+                    class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-500"
+                  />
+                </div>
+              )}
+              <div class="space-y-6">
+                <span class="inline-flex items-center text-orange-400 text-xs uppercase tracking-wider border border-orange-500/30 bg-orange-500/10 px-4 py-2 rounded-full font-medium">
+                  {machine.badge}
+                </span>
+                <h3 class="text-3xl md:text-4xl font-bold text-white">
+                  {machine.name}
+                </h3>
+                <p class="text-slate-400 text-lg leading-relaxed">
+                  {machine.description}
+                </p>
+                <div class="grid grid-cols-2 gap-8 pt-6">
+                  {machine.specs.map((spec) => (
+                    <div class="border-l-2 border-orange-500 pl-4">
+                      <p class="text-slate-500 text-xs uppercase tracking-wider mb-1.5 font-medium">
+                        {spec.label}
+                      </p>
+                      <p class="text-white font-semibold text-lg">{spec.value}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </>
+          ) : (
+            <>
+              <div class="space-y-6">
+                <span class="inline-flex items-center text-orange-400 text-xs uppercase tracking-wider border border-orange-500/30 bg-orange-500/10 px-4 py-2 rounded-full font-medium">
+                  {machine.badge}
+                </span>
+                <h3 class="text-3xl md:text-4xl font-bold text-white">
+                  {machine.name}
+                </h3>
+                <p class="text-slate-400 text-lg leading-relaxed">
+                  {machine.description}
+                </p>
+                <div class="grid grid-cols-2 gap-8 pt-6">
+                  {machine.specs.map((spec) => (
+                    <div class="border-l-2 border-orange-500 pl-4">
+                      <p class="text-slate-500 text-xs uppercase tracking-wider mb-1.5 font-medium">
+                        {spec.label}
+                      </p>
+                      <p class="text-white font-semibold text-lg">{spec.value}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              {machine.image && (
+                <div class="relative rounded-2xl overflow-hidden group">
+                  <div class="absolute inset-0 bg-gradient-to-br from-orange-500/20 to-amber-500/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10"></div>
+                  <img 
+                    src={machine.image} 
+                    alt={machine.name}
+                    class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-500"
+                  />
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      ))}
+    </div>
+  </div>
 </section>

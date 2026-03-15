@@ -1,92 +1,145 @@
 ---
 ---
 
-<section id="poptavka" class="py-24 bg-[#1F2937]">
-    <div class="container mx-auto px-6">
-        <div class="flex flex-col lg:flex-row gap-16 items-start">
-            <div class="w-full lg:w-1/2">
-                <h2 class="text-[#F97316] font-mono text-sm tracking-widest uppercase mb-4">KONTAKT</h2>
-                <h3 class="text-4xl font-bold mb-8">Pojďme probrat váš <br/> <span class="text-gray-400">další inženýrský projekt.</span></h3>
-                <p class="text-gray-300 text-lg mb-12 max-w-lg">
-                    Hledáte subdodavatele pro ocelové konstrukce nebo potřebujete precizní sváření metodou TIG? Kontaktujte nás a my vám připravíme řešení na míru.
-                </p>
-                
-                <div class="space-y-8">
-                    <div class="flex items-start">
-                        <div class="w-12 h-12 bg-[#F97316]/10 flex items-center justify-center rounded-sm mr-6 border border-[#F97316]/20">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-[#F97316]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                            </svg>
-                        </div>
-                        <div>
-                            <div class="text-gray-500 font-mono text-xs uppercase mb-1">Dílna</div>
-                            <div class="text-xl font-bold">Libecina 29, 566 01 Vysoké Mýto</div>
-                        </div>
-                    </div>
-                    
-                    <div class="flex items-start">
-                        <div class="w-12 h-12 bg-[#F97316]/10 flex items-center justify-center rounded-sm mr-6 border border-[#F97316]/20">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-[#F97316]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                            </svg>
-                        </div>
-                        <div>
-                            <div class="text-gray-500 font-mono text-xs uppercase mb-1">Telefon</div>
-                            <div class="text-xl font-bold">+420 776 023 295</div>
-                        </div>
-                    </div>
-                    
-                    <div class="flex items-start">
-                        <div class="w-12 h-12 bg-[#F97316]/10 flex items-center justify-center rounded-sm mr-6 border border-[#F97316]/20">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-[#F97316]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                            </svg>
-                        </div>
-                        <div>
-                            <div class="text-gray-500 font-mono text-xs uppercase mb-1">E-mail</div>
-                            <div class="text-xl font-bold text-[#F97316]">vojtech.bruna@seznam.cz</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="w-full lg:w-1/2 bg-[#111827] p-8 md:p-12 border border-gray-800 relative">
-                <form action="#" method="POST" class="space-y-6">
-                    <div class="grid md:grid-cols-2 gap-6">
-                        <div>
-                            <label for="name" class="block text-xs font-mono uppercase text-gray-500 mb-2">Jméno a příjmení</label>
-                            <input type="text" id="name" name="name" class="w-full bg-[#1F2937] border border-gray-700 px-4 py-3 text-white focus:outline-none focus:border-[#F97316] transition-colors" placeholder="Vojtěch Brůna" required />
-                        </div>
-                        <div>
-                            <label for="email" class="block text-xs font-mono uppercase text-gray-500 mb-2">E-mail</label>
-                            <input type="email" id="email" name="email" class="w-full bg-[#1F2937] border border-gray-700 px-4 py-3 text-white focus:outline-none focus:border-[#F97316] transition-colors" placeholder="email@priklad.cz" required />
-                        </div>
-                    </div>
-                    
-                    <div>
-                        <label for="service" class="block text-xs font-mono uppercase text-gray-500 mb-2">Typ služby</label>
-                        <select id="service" name="service" class="w-full bg-[#1F2937] border border-gray-700 px-4 py-3 text-white focus:outline-none focus:border-[#F97316] transition-colors appearance-none">
-                            <option value="welding">Sváření TIG/MIG/MAG</option>
-                            <option value="engineering">Inženýrské projektování (3D)</option>
-                            <option value="locksmithing">Zámečnictví a kovovýroba</option>
-                            <option value="other">Ostatní</option>
-                        </select>
-                    </div>
-                    
-                    <div>
-                        <label for="message" class="block text-xs font-mono uppercase text-gray-500 mb-2">Popis projektu</label>
-                        <textarea id="message" name="message" rows="5" class="w-full bg-[#1F2937] border border-gray-700 px-4 py-3 text-white focus:outline-none focus:border-[#F97316] transition-colors" placeholder="Jaké jsou technické parametry vašeho projektu?" required></textarea>
-                    </div>
-                    
-                    <button type="submit" class="w-full py-4 bg-[#F97316] hover:bg-[#EA580C] text-white font-bold transition-all flex items-center justify-center">
-                        Odeslat nezávaznou poptávku
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-2" viewBox="0 0 20 20" fill="currentColor">
-                            <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" />
-                        </svg>
-                    </button>
-                </form>
-            </div>
+<section id="kontakt" class="py-32 bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid lg:grid-cols-2 gap-16">
+      <!-- Left Column - Contact Info -->
+      <div>
+        <div class="inline-flex items-center gap-2 bg-gradient-to-r from-orange-500/10 to-amber-500/10 border border-orange-500/20 rounded-full px-4 py-2 mb-6">
+          <p class="text-orange-400 uppercase tracking-wider text-sm font-medium">
+            Kontakt
+          </p>
         </div>
+        <h2 class="text-4xl md:text-5xl lg:text-6xl font-bold mb-8">
+          <span class="text-white">Pojďme probrat váš</span><br />
+          <span class="bg-gradient-to-r from-slate-400 to-slate-500 bg-clip-text text-transparent">další inženýrský projekt.</span>
+        </h2>
+        <p class="text-slate-400 text-lg mb-12 leading-relaxed">
+          Hledáte subdodavatele pro ocelové konstrukce nebo potřebujete 
+          precizní svařování metodou TIG? Kontaktujte nás a my vám připravíme 
+          řešení na míru.
+        </p>
+
+        <div class="space-y-6">
+          <div class="flex items-start gap-4 group">
+            <div class="bg-gradient-to-br from-orange-500 to-amber-500 p-3 rounded-xl shadow-lg shadow-orange-500/25 group-hover:shadow-orange-500/40 transition-all">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6 text-white"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+            </div>
+            <div>
+              <p class="text-slate-500 text-sm uppercase tracking-wider mb-2 font-medium">
+                Adresa
+              </p>
+              <p class="text-white font-semibold text-lg">
+                Libecina 29, 566 01 Vysoké Mýto
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-4 group">
+            <div class="bg-gradient-to-br from-orange-500 to-amber-500 p-3 rounded-xl shadow-lg shadow-orange-500/25 group-hover:shadow-orange-500/40 transition-all">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6 text-white"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            </div>
+            <div>
+              <p class="text-slate-500 text-sm uppercase tracking-wider mb-2 font-medium">
+                Telefon
+              </p>
+              <p class="text-white font-semibold text-lg">
+                +420 776 023 295
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-4 group">
+            <div class="bg-gradient-to-br from-orange-500 to-amber-500 p-3 rounded-xl shadow-lg shadow-orange-500/25 group-hover:shadow-orange-500/40 transition-all">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6 text-white"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            </div>
+            <div>
+              <p class="text-slate-500 text-sm uppercase tracking-wider mb-2 font-medium">
+                E-mail
+              </p>
+              <p class="text-white font-semibold text-lg">
+                vojtech.bruna@seznam.cz
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column - Contact Form -->
+      <div class="relative bg-gradient-to-br from-slate-800/40 to-slate-900/40 backdrop-blur-sm border border-slate-700/50 rounded-2xl p-8 lg:p-10">
+        <div class="absolute inset-0 bg-gradient-to-br from-orange-500/5 to-amber-500/5 rounded-2xl"></div>
+        
+        <form class="relative space-y-6">
+          <div class="grid md:grid-cols-2 gap-6">
+            <div>
+              <label class="text-slate-400 text-sm uppercase tracking-wider mb-3 block font-medium">
+                Jméno a příjmení
+              </label>
+              <input
+                type="text"
+                name="name"
+                placeholder="Vojtěch Brůna"
+                class="w-full bg-slate-900/50 border border-slate-700 rounded-xl px-4 py-3.5 text-white placeholder:text-slate-500 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20 transition-all"
+                required
+              />
+            </div>
+
+            <div>
+              <label class="text-slate-400 text-sm uppercase tracking-wider mb-3 block font-medium">
+                E-mail
+              </label>
+              <input
+                type="email"
+                name="email"
+                placeholder="email@priklad.cz"
+                class="w-full bg-slate-900/50 border border-slate-700 rounded-xl px-4 py-3.5 text-white placeholder:text-slate-500 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20 transition-all"
+                required
+              />
+            </div>
+          </div>
+
+          <div>
+            <label class="text-slate-400 text-sm uppercase tracking-wider mb-3 block font-medium">
+              Typ služby
+            </label>
+            <select
+              name="service"
+              class="w-full bg-slate-900/50 border border-slate-700 rounded-xl px-4 py-3.5 text-white focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20 transition-all"
+              required
+            >
+              <option value="">Vyberte službu</option>
+              <option value="welding">Svaření TIG/MIG/MAG</option>
+              <option value="engineering">Inženýrské projektování</option>
+              <option value="metalwork">Zámečnictví & Kovovýroba</option>
+              <option value="other">Jiné</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="text-slate-400 text-sm uppercase tracking-wider mb-3 block font-medium">
+              Popis projektu
+            </label>
+            <textarea
+              name="message"
+              placeholder="Jaké jsou technické parametry vašeho projektu?"
+              rows={5}
+              class="w-full bg-slate-900/50 border border-slate-700 rounded-xl px-4 py-3.5 text-white placeholder:text-slate-500 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20 transition-all resize-none"
+              required
+            />
+          </div>
+
+          <button
+            type="submit"
+            class="group w-full bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white px-8 py-4 rounded-xl transition-all font-semibold shadow-xl shadow-orange-500/25 hover:shadow-2xl hover:shadow-orange-500/40 hover:-translate-y-0.5 flex items-center justify-center gap-2"
+          >
+            Odeslat nezávaznou poptávku
+            <svg class="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </button>
+        </form>
+      </div>
     </div>
+  </div>
 </section>

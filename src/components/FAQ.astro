@@ -1,38 +1,41 @@
 ---
-import faqData from '../data/faq.json';
-
-const schemaData = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": faqData.map((item) => ({
-    "@type": "Question",
-    "name": item.question,
-    "acceptedAnswer": {
-      "@type": "Answer",
-      "text": item.answer
-    }
-  }))
-};
+import faqs from '../data/faq.json';
 ---
 
-<section id="faq" class="py-24 bg-[#111827]">
-    <div class="container mx-auto px-6">
-        <div class="max-w-4xl mx-auto">
-            <h2 class="text-[#F97316] font-mono text-sm tracking-widest uppercase mb-4 text-center">ČASTÉ DOTAZY</h2>
-            <h3 class="text-4xl font-bold mb-16 text-center">Odpovídáme na vaše <span class="text-gray-400">technické dotazy.</span></h3>
-            
-            <div class="space-y-6">
-                {faqData.map((item) => (
-                    <div class="bg-[#1F2937] p-8 border border-gray-800">
-                        <h4 class="text-xl font-bold mb-4 text-[#F97316]">{item.question}</h4>
-                        <p class="text-gray-400 leading-relaxed italic">
-                            {item.answer}
-                        </p>
-                    </div>
-                ))}
-            </div>
-        </div>
+<section id="faq" class="py-32 bg-slate-950">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="mb-20 text-center">
+      <div class="inline-flex items-center gap-2 bg-gradient-to-r from-orange-500/10 to-amber-500/10 border border-orange-500/20 rounded-full px-4 py-2 mb-6">
+        <p class="text-orange-400 uppercase tracking-wider text-sm font-medium">
+          Časté dotazy
+        </p>
+      </div>
+      <h2 class="text-4xl md:text-5xl lg:text-6xl font-bold">
+        <span class="text-white">Odpovídáme na vaše</span>{" "}
+        <span class="bg-gradient-to-r from-slate-400 to-slate-500 bg-clip-text text-transparent">technické dotazy.</span>
+      </h2>
     </div>
-    
-    <script type="application/ld+json" set:html={JSON.stringify(schemaData)} />
+
+    <div class="space-y-4">
+      {faqs.map((faq) => (
+        <details class="group bg-gradient-to-br from-slate-800/40 to-slate-900/40 backdrop-blur-sm border border-slate-700/50 rounded-xl px-6 transition-all open:border-orange-500/50 open:shadow-lg open:shadow-orange-500/10">
+          <summary class="flex justify-between items-center text-left text-white hover:text-orange-400 py-6 transition-colors cursor-pointer list-none font-semibold text-lg">
+            <span>{faq.question}</span>
+            <span class="ml-4 flex-shrink-0 transition-transform group-open:rotate-180">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down"><path d="m6 9 6 6 6-6"/></svg>
+            </span>
+          </summary>
+          <div class="text-slate-400 pb-6 leading-relaxed text-base">
+            {faq.answer}
+          </div>
+        </details>
+      ))}
+    </div>
+  </div>
 </section>
+
+<style>
+  details summary::-webkit-details-marker {
+    display: none;
+  }
+</style>

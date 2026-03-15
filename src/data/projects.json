@@ -1,29 +1,27 @@
 [
   {
-    "id": "stairs-hradec",
-    "title": "Samonosné ocelové schodiště",
-    "location": "Hradec Králové",
+    "id": "mailbox",
+    "badge": "CUSTOM VÝROBA",
+    "title": "Samonasávací ocelová schránka",
+    "description": "Návrh a výroba moderního instalačního schválníku z lakovaná páleným odézením.",
     "method": "TIG / MIG",
     "material": "Ocel S235",
-    "description": "Návrh a výroba moderního interiérového schodiště s laserem pálenými bočnicemi.",
-    "image": "/images/project-stairs.jpg"
+    "image": "/images/project-new-1.png"
   },
   {
-    "id": "gate-myto",
+    "id": "gate",
+    "badge": "VYSOKÁ PŘESNOST",
     "title": "Průmyslová brána s pohonem",
-    "location": "Vysoké Mýto",
-    "method": "MAG",
-    "material": "Ocel + Zinek",
-    "description": "Kompletní realizace vjezdové brány včetně 3D inženýrského návrhu statiky.",
-    "image": "/images/project-gate.jpg"
+    "description": "Kompletní realizace stavební brány. Odema 3D robotizovaného návru stalky.",
+    "method": "MIG",
+    "material": "Ocel + Zinek"
   },
   {
-    "id": "tank-stainless",
+    "id": "tank",
+    "badge": "KONSTRUKT",
     "title": "Nerezový zásobník pro potravinářství",
-    "location": "Pardubice",
+    "description": "Svařená a vysoučený nádrž na životnou a kvalito tvářenní svařů.",
     "method": "TIG (TIG-A-Tack)",
-    "material": "Nerez AISI 316L",
-    "description": "Sváření s vysokými nároky na hygienu a kvalitu kořene svaru.",
-    "image": "/images/project-stainless.jpg"
+    "material": "Nerez AISI 304L"
   }
 ]
