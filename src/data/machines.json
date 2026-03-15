@@ -2,14 +2,14 @@
   {
     "id": "migatronic-pi-350",
     "name": "Migatronic Pi 350 AC/DC",
-    "badge": "TEĎ SVÁŘECÍ INVERTORY",
-    "description": "Vysokovýkonný invertor pro nejnáročnější úkoly v metodě TIG. Ideální pro precizní svařování páčkovích ocelí, hliníku a speciálních slitin.",
+    "badge": "TIG SVÁŘECÍ INVERTOR",
+    "description": "Vysokovýkonný invertor pro nejnáročnější úkoly v metodě TIG. Ideální pro precizní svařování legovaných ocelí, hliníku a speciálních slitin.",
     "image": "/images/product-new-1.png",
     "specs": [
       { "label": "Proudový rozsah", "value": "5 – 350 A" },
       { "label": "Účinnost", "value": "0.88" },
       { "label": "Napájecí napětí", "value": "3 × 400 V" },
-      { "label": "Použitý proces", "value": "TIG-A-Tack™ (neviditelné spoje)" },
+      { "label": "Klíčový proces", "value": "TIG-A-Tack™ (neviditelné spoje)" },
       { "label": "Ochrana", "value": "IP 23" }
     ]
   },
@@ -23,21 +23,21 @@
       { "label": "Proudový rozsah", "value": "15 – 400 A" },
       { "label": "Účinnost", "value": "0.85" },
       { "label": "Napájecí napětí", "value": "3 × 400 V" },
-      { "label": "Použitý proces", "value": "PowerArc™ (hlubký průvar)" },
+      { "label": "Klíčový proces", "value": "PowerArc™ (hluboký průvar)" },
       { "label": "Ochrana", "value": "IP 23" }
     ]
   },
   {
     "id": "pilous-arg-220",
     "name": "Pilous ARG 220 Plus",
-    "badge": "REVOLÚČNÉ PÁSOVÁ PÍLA",
+    "badge": "PÁSOVÁ PILA",
     "description": "Robustní konstrukce z šedé litiny efektivně pohlcuje vibrace, což zvyšuje přesnost řezu na desetiny milimetru. Plynulé nastavení úhlů 90° – 60°.",
     "image": "/images/product-new-2.png",
     "specs": [
-      { "label": "Rozmítí řezu", "value": "90° – 60°" },
-      { "label": "Obrácený", "value": "Vysoká (desetiny mm)" },
-      { "label": "Šedá litina", "value": "Šedá litina" },
-      { "label": "Vlastní", "value": "Přihradová konstrukce, složité rámy" }
+      { "label": "Rozsah řezu", "value": "90° – 60°" },
+      { "label": "Materiál", "value": "Šedá litina" },
+      { "label": "Přesnost", "value": "Vysoká (desetiny mm)" },
+      { "label": "Využití", "value": "Příhradové konstrukce, složité rámy" }
     ]
   }
 ]

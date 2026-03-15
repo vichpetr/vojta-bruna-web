@@ -2,18 +2,18 @@
   {
     "id": "welding",
     "title": "Sváření TIG / MIG / MAG",
-    "description": "Specializujeme se na precizní svářecí metody TIG, i účinné Tig-A-Tack(s) pro neviditelná a svářecí spoje. Tři metody MIG & MAG/MIG systém. Díky tomu MIG/MAG systém dáváme perfektní MIG procesy.",
+    "description": "Specializujeme se na precizní svářecí metody TIG a technologii TIG-A-Tack® pro neviditelné a pevné spoje. Díky špičkovému vybavení Migatronic dosahujeme perfektních výsledků u nerezi i hliníku.",
     "features": [
-      "Svářecí nerezové přístroje",
-      "Vysoký svářecí svařít",
+      "Svařování nerezové oceli",
+      "Vysoká estetika svarů",
       "Certifikovaná kvalita",
-      "Konzultační cesty"
+      "Konzultace a návrh"
     ]
   },
   {
     "id": "engineering",
     "title": "Inženýrské projektování",
-    "description": "Jedno spom lidsky nabiráme vše než jen výrobě. Projektujeme stavíme rovísky nebo, vytváříme 3D modelety a technickou dokumentace, která zavázáte úspěšných projektů.",
+    "description": "Nabízíme komplexní řešení od prvotního návrhu až po realizaci. Projektujeme složité celky a vytváříme přesné 3D modely a technickou dokumentaci, která je základem úspěšných projektů.",
     "features": [
       "3D Modelování",
       "Technická dokumentace",
@@ -24,12 +24,12 @@
   {
     "id": "locksmithing",
     "title": "Zámečnictví & Kovovýroba",
-    "description": "Realizujeme široké spektrum zámečnických prací. Od výstavních oceloých tvárů a přirozených konstrukcí rez další zámečních práce. Vše s důrazem na úzkosť a odřížení.",
+    "description": "Realizujeme široké spektrum zámečnických prací. Od ocelových konstrukcí a příhradových nosníků až po detailní interiérové prvky. Vše provádíme s důrazem na přesnost a dlouhou životnost.",
     "features": [
-      "Ocelové schobnosti",
+      "Ocelová schodiště",
       "Brány a ploty",
-      "Konstrukce rácí",
-      "Nástavové prvky"
+      "Konstrukce hal",
+      "Nerezové prvky"
     ]
   }
 ]

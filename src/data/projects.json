@@ -1,9 +1,9 @@
 [
   {
     "id": "mailbox",
-    "badge": "CUSTOM VÝROBA",
-    "title": "Samonasávací ocelová schránka",
-    "description": "Návrh a výroba moderního instalačního schválníku z lakovaná páleným odézením.",
+    "badge": "ZAKÁZKOVÁ VÝROBA",
+    "title": "Designová ocelová schránka",
+    "description": "Návrh a výroba moderní poštovní schránky z lakované oceli s laserem pálenými detaily.",
     "method": "TIG / MIG",
     "material": "Ocel S235",
     "image": "/images/project-new-1.png"
@@ -12,15 +12,15 @@
     "id": "gate",
     "badge": "VYSOKÁ PŘESNOST",
     "title": "Průmyslová brána s pohonem",
-    "description": "Kompletní realizace stavební brány. Odema 3D robotizovaného návru stalky.",
+    "description": "Kompletní realizace vjezdové brány včetně 3D inženýrského návrhu a statického výpočtu.",
     "method": "MIG",
     "material": "Ocel + Zinek"
   },
   {
     "id": "tank",
-    "badge": "KONSTRUKT",
-    "title": "Nerezový zásobník pro potravinářství",
-    "description": "Svařená a vysoučený nádrž na životnou a kvalito tvářenní svařů.",
+    "badge": "NEREZOVÁ VÝROBA",
+    "title": "Zásobník pro potravinářství",
+    "description": "Svařování nerezové nádrže s vysokými nároky na hygienu a precizní kvalitu svarů.",
     "method": "TIG (TIG-A-Tack)",
     "material": "Nerez AISI 304L"
   }
