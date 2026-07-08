@@ -6,7 +6,7 @@
     "description": "Návrh a výroba moderní poštovní schránky z lakované oceli s laserem pálenými detaily.",
     "method": "TIG / MIG",
     "material": "Ocel S235",
-    "image": "/images/project-new-1.png"
+    "image": "/images/project-mailbox.jpg"
   },
   {
     "id": "gate",
@@ -14,7 +14,8 @@
     "title": "Průmyslová brána s pohonem",
     "description": "Kompletní realizace vjezdové brány včetně 3D inženýrského návrhu a statického výpočtu.",
     "method": "MIG",
-    "material": "Ocel, žárový zinek"
+    "material": "Ocel, žárový zinek",
+    "image": "/images/project-gate.jpg"
   },
   {
     "id": "tank",
@@ -22,6 +23,7 @@
     "title": "Zásobník pro potravinářství",
     "description": "Svařování nerezové nádrže s vysokými nároky na hygienu provedení a kvalitu svarů.",
     "method": "TIG",
-    "material": "Nerez AISI 304L"
+    "material": "Nerez AISI 304L",
+    "image": "/images/project-tank.jpg"
   }
 ]
