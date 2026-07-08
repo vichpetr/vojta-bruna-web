@@ -12,8 +12,8 @@
           </p>
         </div>
         <h2 class="text-3xl md:text-4xl lg:text-5xl font-bold mb-8 leading-tight">
-          <span class="text-white">Pojďme probrat váš</span><br />
-          <span class="bg-gradient-to-r from-slate-400 to-slate-500 bg-clip-text text-transparent">další inženýrský projekt.</span>
+          <span class="text-white">Pojďme probrat</span><br />
+          <span class="bg-gradient-to-r from-slate-400 to-slate-500 bg-clip-text text-transparent">váš projekt.</span>
         </h2>
         <p class="text-slate-400 text-lg mb-12 leading-relaxed">
           Hledáte subdodavatele pro ocelové konstrukce nebo potřebujete 
@@ -22,6 +22,20 @@
         </p>
 
         <div class="space-y-6">
+          <div class="flex items-start gap-4 group">
+            <div class="bg-gradient-to-br from-orange-500 to-amber-500 p-3 rounded-xl shadow-lg shadow-orange-500/25 group-hover:shadow-orange-500/40 transition-all">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6 text-white"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </div>
+            <div>
+              <p class="text-slate-500 text-sm uppercase tracking-wider mb-2 font-medium">
+                Kontaktní osoba
+              </p>
+              <p class="text-white font-semibold text-lg">
+                Vojtěch Brůna
+              </p>
+            </div>
+          </div>
+
           <div class="flex items-start gap-4 group">
             <div class="bg-gradient-to-br from-orange-500 to-amber-500 p-3 rounded-xl shadow-lg shadow-orange-500/25 group-hover:shadow-orange-500/40 transition-all">
               <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6 text-white"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
@@ -70,28 +84,32 @@
       <div class="relative bg-gradient-to-br from-slate-800/40 to-slate-900/40 backdrop-blur-sm border border-slate-700/50 rounded-2xl p-8 lg:p-10">
         <div class="absolute inset-0 bg-gradient-to-br from-orange-500/5 to-amber-500/5 rounded-2xl"></div>
         
-        <form class="relative space-y-6">
+        <form id="contact-form" class="relative space-y-6">
           <div class="grid md:grid-cols-2 gap-6">
             <div>
-              <label class="text-slate-400 text-sm uppercase tracking-wider mb-3 block font-medium">
+              <label for="contact-name" class="text-slate-400 text-sm uppercase tracking-wider mb-3 block font-medium">
                 Jméno a příjmení
               </label>
               <input
                 type="text"
+                id="contact-name"
                 name="name"
-                placeholder="Vojtěch Brůna"
+                autocomplete="name"
+                placeholder="Jan Novák"
                 class="w-full bg-slate-900/50 border border-slate-700 rounded-xl px-4 py-3.5 text-white placeholder:text-slate-500 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20 transition-all"
                 required
               />
             </div>
 
             <div>
-              <label class="text-slate-400 text-sm uppercase tracking-wider mb-3 block font-medium">
+              <label for="contact-email" class="text-slate-400 text-sm uppercase tracking-wider mb-3 block font-medium">
                 E-mail
               </label>
               <input
                 type="email"
+                id="contact-email"
                 name="email"
+                autocomplete="email"
                 placeholder="email@priklad.cz"
                 class="w-full bg-slate-900/50 border border-slate-700 rounded-xl px-4 py-3.5 text-white placeholder:text-slate-500 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20 transition-all"
                 required
@@ -100,27 +118,29 @@
           </div>
 
           <div>
-            <label class="text-slate-400 text-sm uppercase tracking-wider mb-3 block font-medium">
+            <label for="contact-service" class="text-slate-400 text-sm uppercase tracking-wider mb-3 block font-medium">
               Typ služby
             </label>
             <select
+              id="contact-service"
               name="service"
               class="w-full bg-slate-900/50 border border-slate-700 rounded-xl px-4 py-3.5 text-white focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20 transition-all"
               required
             >
               <option value="">Vyberte službu</option>
-              <option value="welding">Svaření TIG/MIG/MAG</option>
-              <option value="engineering">Inženýrské projektování</option>
-              <option value="metalwork">Zámečnictví & Kovovýroba</option>
-              <option value="other">Jiné</option>
+              <option value="Svařování TIG / MIG / MAG">Svařování TIG / MIG / MAG</option>
+              <option value="Inženýrské projektování">Inženýrské projektování</option>
+              <option value="Zámečnictví & kovové konstrukce">Zámečnictví & kovové konstrukce</option>
+              <option value="Jiné">Jiné</option>
             </select>
           </div>
 
           <div>
-            <label class="text-slate-400 text-sm uppercase tracking-wider mb-3 block font-medium">
+            <label for="contact-message" class="text-slate-400 text-sm uppercase tracking-wider mb-3 block font-medium">
               Popis projektu
             </label>
             <textarea
+              id="contact-message"
               name="message"
               placeholder="Jaké jsou technické parametry vašeho projektu?"
               rows={5}
@@ -129,17 +149,61 @@
             />
           </div>
 
+          <div class="flex items-start gap-3">
+            <input
+              type="checkbox"
+              id="contact-gdpr"
+              name="gdpr"
+              required
+              class="mt-1 w-5 h-5 rounded border-slate-700 bg-slate-900/50 accent-orange-500 focus:ring-2 focus:ring-orange-500/20"
+            />
+            <label for="contact-gdpr" class="text-slate-400 text-sm leading-relaxed">
+              Souhlasím se zpracováním osobních údajů (jméno, e-mail) za účelem
+              vyřízení této poptávky. Údaje nebudou předány třetím stranám ani
+              použity k marketingovým účelům.
+            </label>
+          </div>
+
           <button
             type="submit"
-            class="group w-full bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white px-8 py-4 rounded-xl transition-all font-semibold shadow-xl shadow-orange-500/25 hover:shadow-2xl hover:shadow-orange-500/40 hover:-translate-y-0.5 flex items-center justify-center gap-2"
+            class="group w-full bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-slate-950 px-8 py-4 rounded-xl transition-all font-bold shadow-xl shadow-orange-500/25 hover:shadow-2xl hover:shadow-orange-500/40 hover:-translate-y-0.5 flex items-center justify-center gap-2"
           >
             Odeslat nezávaznou poptávku
-            <svg class="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg class="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
             </svg>
           </button>
+
+          <p class="text-slate-500 text-xs leading-relaxed">
+            Odesláním se otevře váš e-mailový klient s předvyplněnou zprávou na
+            vojtech.bruna@seznam.cz.
+          </p>
         </form>
       </div>
     </div>
   </div>
 </section>
+
+<script>
+  const form = document.getElementById('contact-form') as HTMLFormElement | null;
+
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const data = new FormData(form);
+    const name = String(data.get('name') ?? '');
+    const email = String(data.get('email') ?? '');
+    const service = String(data.get('service') ?? '');
+    const message = String(data.get('message') ?? '');
+
+    const subject = `Poptávka z webu – ${service}`;
+    const body = [
+      `Jméno: ${name}`,
+      `E-mail: ${email}`,
+      `Typ služby: ${service}`,
+      '',
+      message,
+    ].join('\n');
+
+    window.location.href = `mailto:vojtech.bruna@seznam.cz?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  });
+</script>

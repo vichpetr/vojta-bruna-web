@@ -2,42 +2,42 @@
   {
     "id": "migatronic-pi-350",
     "name": "Migatronic Pi 350 AC/DC",
-    "badge": "TEĎ SVÁŘECÍ INVERTORY",
-    "description": "Vysokovýkonný invertor pro nejnáročnější úkoly v metodě TIG. Ideální pro precizní svařování páčkovích ocelí, hliníku a speciálních slitin.",
+    "badge": "TIG SVAŘOVACÍ INVERTOR",
+    "description": "Vysokovýkonný invertor pro nejnáročnější úlohy svařované metodou TIG. Ideální pro precizní svařování legovaných ocelí, hliníku a speciálních slitin.",
     "image": "/images/product-new-1.png",
     "specs": [
       { "label": "Proudový rozsah", "value": "5 – 350 A" },
-      { "label": "Účinnost", "value": "0.88" },
+      { "label": "Účinnost", "value": "88 %" },
       { "label": "Napájecí napětí", "value": "3 × 400 V" },
-      { "label": "Použitý proces", "value": "TIG-A-Tack™ (neviditelné spoje)" },
-      { "label": "Ochrana", "value": "IP 23" }
+      { "label": "Klíčová funkce", "value": "TIG-A-Tack™ (rychlé stehování)" },
+      { "label": "Krytí", "value": "IP 23" }
     ]
   },
   {
     "id": "migatronic-sigma-select-400",
     "name": "Migatronic Sigma Select 400 C",
-    "badge": "MIG/MAG SVÁŘECÍ SYSTÉM",
-    "description": "Modulární systém pro metody MIG/MAG s funkcí DUO Plus™. Automaticky simuluje vzhled TIG svarů při zachování rychlosti MIG procesu.",
+    "badge": "MIG/MAG SVAŘOVACÍ SYSTÉM",
+    "description": "Modulární svařovací systém pro metody MIG/MAG. Funkce DUO Plus™ vytváří svary se vzhledem blízkým metodě TIG při zachování rychlosti procesu MIG.",
     "image": "/images/product-new-3.png",
     "specs": [
       { "label": "Proudový rozsah", "value": "15 – 400 A" },
-      { "label": "Účinnost", "value": "0.85" },
+      { "label": "Účinnost", "value": "85 %" },
       { "label": "Napájecí napětí", "value": "3 × 400 V" },
-      { "label": "Použitý proces", "value": "PowerArc™ (hlubký průvar)" },
-      { "label": "Ochrana", "value": "IP 23" }
+      { "label": "Klíčová funkce", "value": "PowerArc™ (hluboký závar)" },
+      { "label": "Krytí", "value": "IP 23" }
     ]
   },
   {
     "id": "pilous-arg-220",
     "name": "Pilous ARG 220 Plus",
-    "badge": "REVOLÚČNÉ PÁSOVÁ PÍLA",
-    "description": "Robustní konstrukce z šedé litiny efektivně pohlcuje vibrace, což zvyšuje přesnost řezu na desetiny milimetru. Plynulé nastavení úhlů 90° – 60°.",
+    "badge": "PÁSOVÁ PILA",
+    "description": "Robustní pásová pila s ramenem z šedé litiny, které účinně tlumí vibrace a umožňuje řez s přesností na desetiny milimetru. Plynulé nastavení úhlu řezu v rozsahu 90° až 60°.",
     "image": "/images/product-new-2.png",
     "specs": [
-      { "label": "Rozmítí řezu", "value": "90° – 60°" },
-      { "label": "Obrácený", "value": "Vysoká (desetiny mm)" },
-      { "label": "Šedá litina", "value": "Šedá litina" },
-      { "label": "Vlastní", "value": "Přihradová konstrukce, složité rámy" }
+      { "label": "Úhel řezu", "value": "90° – 60°" },
+      { "label": "Max. průřez při 90°", "value": "⌀ 220 mm" },
+      { "label": "Konstrukce ramene", "value": "Šedá litina" },
+      { "label": "Přesnost řezu", "value": "Desetiny mm" }
     ]
   }
 ]

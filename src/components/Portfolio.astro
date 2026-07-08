@@ -7,12 +7,12 @@ import projects from '../data/projects.json';
     <div class="mb-20">
       <div class="inline-flex items-center gap-2 bg-gradient-to-r from-orange-500/10 to-amber-500/10 border border-orange-500/20 rounded-full px-4 py-2 mb-6">
         <p class="text-orange-400 uppercase tracking-wider text-sm font-medium">
-          Vybrané projekty
+          Reference
         </p>
       </div>
       <h2 class="text-4xl md:text-5xl lg:text-6xl font-bold">
-        <span class="text-white">Referenční</span>{" "}
-        <span class="bg-gradient-to-r from-slate-400 to-slate-500 bg-clip-text text-transparent">inženýrská díla.</span>
+        <span class="text-white">Vybrané</span>{" "}
+        <span class="bg-gradient-to-r from-slate-400 to-slate-500 bg-clip-text text-transparent">realizace.</span>
       </h2>
     </div>
 
@@ -24,9 +24,10 @@ import projects from '../data/projects.json';
           {project.image ? (
             <div class="relative h-64 overflow-hidden flex-shrink-0">
               <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent z-10"></div>
-              <img 
-                src={project.image} 
-                alt={project.title}
+              <img
+                src={project.image}
+                alt={`Realizace: ${project.title}`}
+                loading="lazy"
                 class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
               />
             </div>
