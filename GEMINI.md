@@ -21,4 +21,4 @@
 ## Technology Stack
 - **Framework:** Astro
 - **Styling:** Tailwind CSS
-- **Deployment:** Cloudflare Pages
+- **Deployment:** Cloudflare Workers
