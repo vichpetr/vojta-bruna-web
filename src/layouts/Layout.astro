@@ -1,18 +1,28 @@
 ---
 import '../styles/global.css';
+import faqs from '../data/faq.json';
 
 interface Props {
 	title: string;
 	description?: string;
 }
 
-const { title, description = "Expert na kovo-výrobu, strojní inženýrství a precizní sváření TIG/MIG s technologií Migatronic ve Vysokém Mýtě." } = Astro.props;
+const { title, description = "BRUTECH – svařování TIG/MIG, zámečnictví a inženýrské projektování. Zakázková výroba ocelových konstrukcí s technologiemi Migatronic ve Vysokém Mýtě a okolí." } = Astro.props;
+
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const ogImageURL = new URL('/og-image.png', Astro.site);
+const logoURL = new URL('/logo-brutech.png', Astro.site);
 
 // JSON-LD LocalBusiness Schema
-const schemaData = {
+const businessSchema = {
   "@context": "https://schema.org",
   "@type": "LocalBusiness",
-  "name": "Vojtěch Brůna - Sváření a zámečnictví",
+  "@id": new URL('/#firma', Astro.site).href,
+  "name": "BRUTECH – Vojtěch Brůna, sváření a zámečnictví",
+  "url": canonicalURL.href,
+  "image": ogImageURL.href,
+  "logo": logoURL.href,
+  "description": description,
   "address": {
     "@type": "PostalAddress",
     "streetAddress": "Libecina 29",
@@ -25,10 +35,46 @@ const schemaData = {
     "latitude": "49.919",
     "longitude": "16.142"
   },
-  "description": description,
-  "openingHours": "Mo-Fr 07:00-16:00",
   "telephone": "+420776023295",
-  "url": Astro.url.href
+  "email": "vojtech.bruna@seznam.cz",
+  "identifier": {
+    "@type": "PropertyValue",
+    "propertyID": "IČO",
+    "value": "05997194"
+  },
+  "vatID": "CZ8802073830",
+  "openingHours": "Mo-Fr 07:00-16:00",
+  "areaServed": [
+    { "@type": "AdministrativeArea", "name": "Pardubický kraj" },
+    { "@type": "AdministrativeArea", "name": "Královéhradecký kraj" }
+  ],
+  "founder": {
+    "@type": "Person",
+    "name": "Vojtěch Brůna",
+    "jobTitle": "Svářeč a strojní inženýr"
+  },
+  "knowsAbout": [
+    "Svařování TIG",
+    "Svařování MIG/MAG",
+    "Zámečnictví",
+    "Kovové konstrukce",
+    "Inženýrské projektování",
+    "3D modelování"
+  ]
+};
+
+// JSON-LD FAQPage Schema (generováno z FAQ sekce)
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": faqs.map((faq) => ({
+    "@type": "Question",
+    "name": faq.question,
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": faq.answer
+    }
+  }))
 };
 ---
 
@@ -37,13 +83,36 @@ const schemaData = {
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width" />
+		<link rel="icon" href="/favicon.ico" sizes="48x48" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 		<meta name="generator" content={Astro.generator} />
 		<title>{title}</title>
 		<meta name="description" content={description} />
-		
+		<link rel="canonical" href={canonicalURL.href} />
+		<link rel="sitemap" href="/sitemap-index.xml" />
+
+		<!-- Open Graph -->
+		<meta property="og:type" content="website" />
+		<meta property="og:url" content={canonicalURL.href} />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:image" content={ogImageURL.href} />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta property="og:image:alt" content="Logo BRUTECH – sváření a zámečnictví" />
+		<meta property="og:locale" content="cs_CZ" />
+		<meta property="og:site_name" content="BRUTECH" />
+
+		<!-- Twitter Card -->
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:title" content={title} />
+		<meta name="twitter:description" content={description} />
+		<meta name="twitter:image" content={ogImageURL.href} />
+
 		<!-- Schema.org JSON-LD -->
-		<script is:inline type="application/ld+json" set:html={JSON.stringify(schemaData)} />
+		<script is:inline type="application/ld+json" set:html={JSON.stringify(businessSchema)} />
+		<script is:inline type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
 	</head>
 	<body class="bg-background text-foreground font-sans selection:bg-primary selection:text-primary-foreground pt-16 md:pt-20">
 		<slot />

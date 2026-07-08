@@ -1,13 +1,13 @@
 [
   {
     "id": "welding",
-    "title": "Sváření TIG / MIG / MAG",
-    "description": "Specializujeme se na precizní svářecí metody TIG a technologii TIG-A-Tack® pro neviditelné a pevné spoje. Díky špičkovému vybavení Migatronic dosahujeme perfektních výsledků u nerezi i hliníku.",
+    "title": "Svařování TIG / MIG / MAG",
+    "description": "Specializujeme se na precizní svařování metodou TIG. Funkce TIG-A-Tack® nám navíc umožňuje rychlé a čisté stehování sestav bez dodatečného broušení. Díky špičkovému vybavení Migatronic dosahujeme prvotřídních výsledků u nerezové oceli i hliníku.",
     "features": [
-      "Svařování nerezové oceli",
-      "Vysoká estetika svarů",
-      "Certifikovaná kvalita",
-      "Konzultace a návrh"
+      "Svařování nerezové oceli a hliníku",
+      "Vysoká estetika pohledových svarů",
+      "Rychlé stehování TIG-A-Tack®",
+      "Konzultace a návrh technologie"
     ]
   },
   {
@@ -15,20 +15,20 @@
     "title": "Inženýrské projektování",
     "description": "Nabízíme komplexní řešení od prvotního návrhu až po realizaci. Projektujeme složité celky a vytváříme přesné 3D modely a technickou dokumentaci, která je základem úspěšných projektů.",
     "features": [
-      "3D Modelování",
-      "Technická dokumentace",
-      "Statická posouzení",
+      "3D modelování",
+      "Výkresová dokumentace",
+      "Statické posouzení",
       "Optimalizace nákladů"
     ]
   },
   {
     "id": "locksmithing",
-    "title": "Zámečnictví & Kovovýroba",
-    "description": "Realizujeme široké spektrum zámečnických prací. Od ocelových konstrukcí a příhradových nosníků až po detailní interiérové prvky. Vše provádíme s důrazem na přesnost a dlouhou životnost.",
+    "title": "Zámečnictví & kovové konstrukce",
+    "description": "Realizujeme široké spektrum zámečnických prací – od ocelových konstrukcí a příhradových nosníků až po detailní interiérové prvky. Vše provádíme s důrazem na přesnost a dlouhou životnost.",
     "features": [
-      "Ocelová schodiště",
+      "Ocelová schodiště a zábradlí",
       "Brány a ploty",
-      "Konstrukce hal",
+      "Ocelové konstrukce a přístřešky",
       "Nerezové prvky"
     ]
   }

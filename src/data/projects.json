@@ -14,14 +14,14 @@
     "title": "Průmyslová brána s pohonem",
     "description": "Kompletní realizace vjezdové brány včetně 3D inženýrského návrhu a statického výpočtu.",
     "method": "MIG",
-    "material": "Ocel + Zinek"
+    "material": "Ocel, žárový zinek"
   },
   {
     "id": "tank",
     "badge": "NEREZOVÁ VÝROBA",
     "title": "Zásobník pro potravinářství",
-    "description": "Svařování nerezové nádrže s vysokými nároky na hygienu a precizní kvalitu svarů.",
-    "method": "TIG (TIG-A-Tack)",
+    "description": "Svařování nerezové nádrže s vysokými nároky na hygienu provedení a kvalitu svarů.",
+    "method": "TIG",
     "material": "Nerez AISI 304L"
   }
 ]

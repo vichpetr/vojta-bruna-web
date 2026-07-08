@@ -1,0 +1,37 @@
+import type { APIRoute } from 'astro';
+import services from '../data/services.json';
+import machines from '../data/machines.json';
+import faqs from '../data/faq.json';
+
+export const GET: APIRoute = ({ site }) => {
+  const body = `# BRUTECH – sváření a zámečnictví (Vojtěch Brůna)
+
+> Řemeslná firma zaměřená na svařování TIG/MIG/MAG, zámečnictví, výrobu ocelových konstrukcí
+> a inženýrské projektování (3D modely, výkresová dokumentace, statické posouzení).
+> Sídlo: Libecina 29, 566 01 Vysoké Mýto, Česká republika.
+> Působnost: Pardubický a Královéhradecký kraj, u větších celků celá ČR.
+
+## Kontakt
+
+- Kontaktní osoba: Vojtěch Brůna (svářeč a strojní inženýr)
+- IČO: 05997194, DIČ: CZ8802073830
+- Telefon: +420 776 023 295
+- E-mail: vojtech.bruna@seznam.cz
+- Web: ${site?.href ?? ''}
+
+## Služby
+
+${services.map((s) => `### ${s.title}\n\n${s.description}\n\n${s.features.map((f) => `- ${f}`).join('\n')}`).join('\n\n')}
+
+## Strojní vybavení
+
+${machines.map((m) => `- ${m.name} (${m.badge.toLowerCase()}): ${m.description}`).join('\n')}
+
+## Časté dotazy
+
+${faqs.map((f) => `### ${f.question}\n\n${f.answer}`).join('\n\n')}
+`;
+  return new Response(body, {
+    headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+  });
+};
