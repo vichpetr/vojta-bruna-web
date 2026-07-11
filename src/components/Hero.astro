@@ -9,13 +9,13 @@ import heroImage from '../../public/images/hero-welding.jpg';
     <Image 
       src={heroImage} 
       alt="Svářeč při svařování kovové konstrukce metodou TIG"
-      class="w-full h-full object-cover object-left opacity-80"
+      class="w-full h-full object-cover object-right opacity-90"
       width={1920}
       height={1080}
       loading="eager"
     />
-    <div class="absolute inset-0 bg-gradient-to-br from-slate-950/80 via-slate-900/60 to-slate-950/40"></div>
-    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent"></div>
+    <div class="absolute inset-0 bg-gradient-to-r from-slate-50 via-slate-50/92 to-slate-50/30"></div>
+    <div class="absolute inset-0 bg-gradient-to-t from-slate-50 via-transparent to-transparent"></div>
   </div>
 
   <!-- Content -->
@@ -23,25 +23,25 @@ import heroImage from '../../public/images/hero-welding.jpg';
     <div class="max-w-4xl">
       <div class="inline-flex items-center gap-2 bg-gradient-to-r from-orange-500/10 to-amber-500/10 border border-orange-500/20 rounded-full px-4 py-2 mb-8">
         <div class="w-2 h-2 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 animate-pulse"></div>
-        <p class="text-orange-400 uppercase tracking-wider text-sm font-medium">
-          Svařování · Projektování · Zámečnictví
+        <p class="text-orange-700 uppercase tracking-wider text-sm font-medium">
+          Svařování · Zámečnictví
         </p>
       </div>
       
-      <h1 class="text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-8 leading-tight">
-        Kov si zaslouží<br />
-        <span class="bg-gradient-to-r from-blue-500 via-purple-500 to-orange-500 bg-clip-text text-transparent">návrh i preciznost.</span>
+      <h1 class="text-5xl md:text-6xl lg:text-7xl font-bold text-slate-900 mb-8 leading-tight">
+        Ocel si zaslouží<br />
+        <span class="bg-gradient-to-r from-orange-600 to-amber-500 bg-clip-text text-transparent">návrh i preciznost.</span>
       </h1>
       
-      <p class="text-slate-300 text-lg md:text-xl mb-10 max-w-2xl leading-relaxed">
-        Inženýrské projektování a technické svařování TIG/MIG.
-        Od precizního 3D návrhu až po finální montáž ocelových konstrukcí.
+      <p class="text-slate-700 text-lg md:text-xl mb-10 max-w-2xl leading-relaxed">
+        Prototypování a technické svařování TIG/MIG.
+        Od precizního zpracování až po finální instrukce pro montáž ocelových konstrukcí.
       </p>
 
       <div class="flex flex-wrap gap-4">
         <a 
           href="#kontakt"
-          class="group bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-slate-950 px-8 py-4 rounded-xl transition-all font-bold shadow-xl shadow-orange-500/25 hover:shadow-2xl hover:shadow-orange-500/40 hover:-translate-y-0.5"
+          class="group bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-slate-900 px-8 py-4 rounded-xl transition-all font-bold shadow-xl shadow-orange-500/25 hover:shadow-2xl hover:shadow-orange-500/40 hover:-translate-y-0.5"
         >
           <span class="flex items-center gap-2">
             Konzultace zdarma
@@ -52,50 +52,10 @@ import heroImage from '../../public/images/hero-welding.jpg';
         </a>
         <a 
           href="#sluzby"
-          class="border-2 border-slate-700 hover:border-slate-600 bg-slate-900/50 hover:bg-slate-800/50 text-white px-8 py-4 rounded-xl transition-all font-semibold backdrop-blur-sm hover:-translate-y-0.5"
+          class="border-2 border-sky-500/40 hover:border-sky-500 bg-sky-50 hover:bg-sky-100 text-sky-700 px-8 py-4 rounded-xl transition-all font-semibold backdrop-blur-sm hover:-translate-y-0.5"
         >
           Proč si nás vybrat?
         </a>
-      </div>
-
-      <!-- Features -->
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mt-16">
-        <div class="group">
-          <div class="flex items-start gap-3 p-4 rounded-xl bg-gradient-to-br from-slate-800/50 to-slate-900/30 border border-slate-700/50 backdrop-blur-sm hover:border-orange-500/50 transition-all">
-            <div class="w-1 h-12 rounded-full bg-gradient-to-b from-orange-500 to-amber-500"></div>
-            <div>
-              <p class="text-white font-semibold mb-1">TIG / MIG / MAG</p>
-              <p class="text-slate-400 text-sm">Precizní svařování</p>
-            </div>
-          </div>
-        </div>
-        <div class="group">
-          <div class="flex items-start gap-3 p-4 rounded-xl bg-gradient-to-br from-slate-800/50 to-slate-900/30 border border-slate-700/50 backdrop-blur-sm hover:border-orange-500/50 transition-all">
-            <div class="w-1 h-12 rounded-full bg-gradient-to-b from-orange-500 to-amber-500"></div>
-            <div>
-              <p class="text-white font-semibold mb-1">3D projektování</p>
-              <p class="text-slate-400 text-sm">Návrh a dokumentace</p>
-            </div>
-          </div>
-        </div>
-        <div class="group">
-          <div class="flex items-start gap-3 p-4 rounded-xl bg-gradient-to-br from-slate-800/50 to-slate-900/30 border border-slate-700/50 backdrop-blur-sm hover:border-orange-500/50 transition-all">
-            <div class="w-1 h-12 rounded-full bg-gradient-to-b from-orange-500 to-amber-500"></div>
-            <div>
-              <p class="text-white font-semibold mb-1">Vysoké Mýto</p>
-              <p class="text-slate-400 text-sm">Působíme v celém regionu</p>
-            </div>
-          </div>
-        </div>
-        <div class="group">
-          <div class="flex items-start gap-3 p-4 rounded-xl bg-gradient-to-br from-slate-800/50 to-slate-900/30 border border-slate-700/50 backdrop-blur-sm hover:border-orange-500/50 transition-all">
-            <div class="w-1 h-12 rounded-full bg-gradient-to-b from-orange-500 to-amber-500"></div>
-            <div>
-              <p class="text-white font-semibold mb-1">Moderní strojní park</p>
-              <p class="text-slate-400 text-sm">Migatronic · Pilous</p>
-            </div>
-          </div>
-        </div>
       </div>
     </div>
   </div>

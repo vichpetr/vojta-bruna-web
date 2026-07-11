@@ -2,30 +2,30 @@
 import faqs from '../data/faq.json';
 ---
 
-<section id="faq" class="py-32 bg-slate-950">
+<section id="faq" class="py-32 bg-slate-50">
   <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
     <div class="mb-20 text-center">
       <div class="inline-flex items-center gap-2 bg-gradient-to-r from-orange-500/10 to-amber-500/10 border border-orange-500/20 rounded-full px-4 py-2 mb-6">
-        <p class="text-orange-400 uppercase tracking-wider text-sm font-medium">
+        <p class="text-orange-700 uppercase tracking-wider text-sm font-medium">
           Časté dotazy
         </p>
       </div>
       <h2 class="text-4xl md:text-5xl lg:text-6xl font-bold">
-        <span class="text-white">Odpovídáme na vaše</span>{" "}
-        <span class="bg-gradient-to-r from-slate-400 to-slate-500 bg-clip-text text-transparent">technické dotazy.</span>
+        <span class="text-slate-900">Odpovídáme na vaše</span>{" "}
+        <span class="bg-gradient-to-r from-sky-500 to-sky-600 bg-clip-text text-transparent">technické dotazy.</span>
       </h2>
     </div>
 
     <div class="space-y-4">
       {faqs.map((faq) => (
-        <details class="group bg-gradient-to-br from-slate-800/40 to-slate-900/40 backdrop-blur-sm border border-slate-700/50 rounded-xl px-6 transition-all open:border-orange-500/50 open:shadow-lg open:shadow-orange-500/10">
-          <summary class="flex justify-between items-center text-left text-white hover:text-orange-400 py-6 transition-colors cursor-pointer list-none font-semibold text-lg">
+        <details class="group bg-gradient-to-br from-white to-white backdrop-blur-sm border border-slate-200 rounded-xl px-6 transition-all open:border-orange-500/50 open:shadow-lg open:shadow-orange-500/10">
+          <summary class="flex justify-between items-center text-left text-slate-900 hover:text-orange-700 py-6 transition-colors cursor-pointer list-none font-semibold text-lg">
             <span>{faq.question}</span>
             <span class="ml-4 flex-shrink-0 transition-transform group-open:rotate-180">
               <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down"><path d="m6 9 6 6 6-6"/></svg>
             </span>
           </summary>
-          <div class="text-slate-400 pb-6 leading-relaxed text-base">
+          <div class="text-slate-600 pb-6 leading-relaxed text-base">
             {faq.answer}
           </div>
         </details>

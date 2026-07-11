@@ -79,7 +79,7 @@ const faqSchema = {
 ---
 
 <!doctype html>
-<html lang="cs" class="dark">
+<html lang="cs">
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width" />
@@ -114,7 +114,7 @@ const faqSchema = {
 		<script is:inline type="application/ld+json" set:html={JSON.stringify(businessSchema)} />
 		<script is:inline type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
 	</head>
-	<body class="bg-background text-foreground font-sans selection:bg-primary selection:text-primary-foreground pt-16 md:pt-20">
+	<body class="bg-slate-50 text-slate-900 font-sans selection:bg-orange-500 selection:text-white pt-16 md:pt-20">
 		<slot />
 	</body>
 </html>
