@@ -9,12 +9,15 @@ import heroImage from '../../public/images/hero-welding.jpg';
     <Image 
       src={heroImage} 
       alt="Svářeč při svařování kovové konstrukce metodou TIG"
-      class="w-full h-full object-cover object-right opacity-90"
+      class="w-full h-full object-cover object-right"
       width={1920}
       height={1080}
       loading="eager"
     />
-    <div class="absolute inset-0 bg-gradient-to-r from-slate-50 via-slate-50/92 to-slate-50/30"></div>
+    <!-- Tmavý ocelově-modrý nádech přes fotku (vpravo), aby nezanikala -->
+    <div class="absolute inset-0 bg-gradient-to-l from-[#0f2a45]/70 via-[#0f2a45]/25 to-transparent"></div>
+    <!-- Světlý přechod pod textem (vlevo) pro čitelnost -->
+    <div class="absolute inset-0 bg-gradient-to-r from-slate-50 via-slate-50/88 to-slate-50/10"></div>
     <div class="absolute inset-0 bg-gradient-to-t from-slate-50 via-transparent to-transparent"></div>
   </div>
 
