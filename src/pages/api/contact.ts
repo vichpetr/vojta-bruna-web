@@ -9,6 +9,28 @@ const FROM_NAME = 'BRUTECH';
 const TO_EMAIL = 'vojtech.bruna@bru-tech.cz';
 const TO_NAME = 'Vojtěch Brůna';
 
+const SITE_URL = 'https://bru-tech.cz';
+const LOGO_URL = `${SITE_URL}/logo-brutech-email.png`;
+const PHONE = '+420 776 023 295';
+const ADDRESS = 'Libecina 29, 566 01 Vysoké Mýto';
+
+/**
+ * Email clients strip <style> blocks and ignore flexbox/grid, so the templates
+ * below are table-based with inline styles only. Webfonts do not load either —
+ * the stack falls back to whatever the client has.
+ */
+const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+const NAVY = '#1e3a5f';
+const INK = '#0f172a';
+const BODY_TEXT = '#334155';
+const MUTED = '#64748b';
+const HAIRLINE = '#e2e8f0';
+const WASH = '#f8fafc';
+
+/** Outlook ignores linear-gradient and falls back to the solid background-color. */
+const ORANGE_GRADIENT =
+  'background-color:#f97316;background-image:linear-gradient(to right,#f97316,#f59e0b);';
+
 const MAX_LENGTHS = { name: 100, email: 254, service: 100, message: 5000 };
 
 type ContactPayload = {
@@ -84,7 +106,73 @@ async function sendViaBrevo(apiKey: string, payload: Record<string, unknown>): P
   }
 }
 
-function notificationEmail({ name, email, service, message }: ContactPayload) {
+/** Wraps content in the branded shell: navy header, orange rule, card, footer. */
+function emailLayout({
+  preheader,
+  heading,
+  content,
+}: {
+  preheader: string;
+  heading: string;
+  content: string;
+}): string {
+  return `<!DOCTYPE html>
+<html lang="cs" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<title>${escapeHtml(heading)}</title>
+</head>
+<body style="margin:0;padding:0;width:100%;background-color:#f1f5f9;">
+<div style="display:none;max-height:0;max-width:0;overflow:hidden;opacity:0;font-size:1px;line-height:1px;color:#f1f5f9;">${escapeHtml(preheader)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f1f5f9;">
+<tr><td align="center" style="padding:24px 12px;">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="600" style="width:600px;max-width:100%;background-color:#ffffff;border:1px solid ${HAIRLINE};border-radius:16px;overflow:hidden;">
+  <tr><td align="center" style="background-color:${NAVY};padding:28px 24px;">
+    <img src="${LOGO_URL}" width="220" alt="BRUTECH" style="display:block;border:0;outline:none;text-decoration:none;width:220px;max-width:220px;height:auto;">
+  </td></tr>
+  <tr><td style="height:4px;line-height:4px;font-size:0;${ORANGE_GRADIENT}">&nbsp;</td></tr>
+  <tr><td style="padding:32px 32px 0;">
+    <h1 style="margin:0;font-family:${FONT};font-size:22px;line-height:1.35;font-weight:700;color:${INK};">${escapeHtml(heading)}</h1>
+  </td></tr>
+  <tr><td style="padding:20px 32px 32px;font-family:${FONT};font-size:15px;line-height:1.7;color:${BODY_TEXT};">${content}</td></tr>
+  <tr><td style="background-color:${WASH};border-top:1px solid ${HAIRLINE};padding:20px 32px;font-family:${FONT};font-size:12px;line-height:1.7;color:${MUTED};">
+    <strong style="color:${INK};">BRUTECH – ${TO_NAME}</strong><br>
+    ${ADDRESS} · IČO: 05997194 · DIČ: CZ8802073830<br>
+    Tel.: ${PHONE} · <a href="mailto:${TO_EMAIL}" style="color:${MUTED};text-decoration:underline;">${TO_EMAIL}</a> · <a href="${SITE_URL}" style="color:${MUTED};text-decoration:underline;">bru-tech.cz</a>
+  </td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>`;
+}
+
+/** Label above value, matching the uppercase field labels on the site. */
+function field(label: string, valueHtml: string): string {
+  return `<div style="padding-bottom:16px;">
+  <div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;font-weight:600;color:${MUTED};padding-bottom:3px;">${escapeHtml(label)}</div>
+  <div style="font-size:15px;font-weight:600;color:${INK};">${valueHtml}</div>
+</div>`;
+}
+
+/** Free-text block: washed panel with the orange rule from the site's accents. */
+function messagePanel(label: string, message: string): string {
+  return `<div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;font-weight:600;color:${MUTED};padding-bottom:6px;">${escapeHtml(label)}</div>
+<div style="background-color:${WASH};border-left:3px solid #f97316;border-radius:0 8px 8px 0;padding:16px 18px;font-size:15px;line-height:1.7;color:${BODY_TEXT};">${escapeHtml(message).replace(/\n/g, '<br>')}</div>`;
+}
+
+/** Bulletproof-ish button: the <a> carries the padding so Outlook still fills it. */
+function button(href: string, label: string): string {
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:24px 0 4px;">
+  <tr><td align="center" style="${ORANGE_GRADIENT}border-radius:12px;">
+    <a href="${href}" style="display:inline-block;padding:14px 28px;font-family:${FONT};font-size:15px;font-weight:700;color:${INK};text-decoration:none;">${escapeHtml(label)}</a>
+  </td></tr>
+</table>`;
+}
+
+export function notificationEmail({ name, email, service, message }: ContactPayload) {
   return {
     sender: { name: `${FROM_NAME} web`, email: FROM_EMAIL },
     to: [{ email: TO_EMAIL, name: TO_NAME }],
@@ -98,26 +186,30 @@ function notificationEmail({ name, email, service, message }: ContactPayload) {
       '',
       message,
     ].join('\n'),
-    htmlContent: `<html><body style="font-family:sans-serif;line-height:1.6">
-<h2 style="margin:0 0 16px">Nová poptávka z webu</h2>
-<p><strong>Jméno:</strong> ${escapeHtml(name)}<br>
-<strong>E-mail:</strong> <a href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a><br>
-<strong>Typ služby:</strong> ${escapeHtml(service)}</p>
-<p><strong>Popis projektu:</strong><br>${escapeHtml(message).replace(/\n/g, '<br>')}</p>
-</body></html>`,
+    htmlContent: emailLayout({
+      preheader: `${name} – ${service}`,
+      heading: 'Nová poptávka z webu',
+      content: `${field('Jméno a příjmení', escapeHtml(name))}
+${field('E-mail', `<a href="mailto:${escapeHtml(email)}" style="color:#c2410c;text-decoration:underline;">${escapeHtml(email)}</a>`)}
+${field('Typ služby', escapeHtml(service))}
+${messagePanel('Popis projektu', message)}
+${button(`mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(`Re: Poptávka – ${service}`)}`, 'Odpovědět zákazníkovi')}`,
+    }),
   };
 }
 
-function autoreplyEmail({ name, email, service, message }: ContactPayload) {
+export function autoreplyEmail({ name, email, service, message }: ContactPayload) {
   return {
     sender: { name: FROM_NAME, email: FROM_EMAIL },
     to: [{ email, name }],
     replyTo: { email: TO_EMAIL, name: TO_NAME },
     subject: 'Potvrzení poptávky – BRUTECH',
     textContent: [
-      `Dobrý den ${name},`,
+      // Nominative after an address reads wrong in Czech and the vocative cannot
+      // be derived reliably from an arbitrary name, so the greeting omits it.
+      'Dobrý den,',
       '',
-      'děkujeme za vaši poptávku. Přijali jsme ji a ozveme se vám nejpozději do dvou pracovních dnů.',
+      'vaši poptávku jsme přijali a ozveme se vám nejpozději do dvou pracovních dnů.',
       '',
       'Souhrn vaší poptávky:',
       `Typ služby: ${service}`,
@@ -131,19 +223,18 @@ function autoreplyEmail({ name, email, service, message }: ContactPayload) {
       'Tato zpráva byla vygenerována automaticky, neodpovídejte na ni prosím přímo –',
       `odpověď směřujte na ${TO_EMAIL}.`,
     ].join('\n'),
-    htmlContent: `<html><body style="font-family:sans-serif;line-height:1.6">
-<p>Dobrý den ${escapeHtml(name)},</p>
-<p>děkujeme za vaši poptávku. Přijali jsme ji a ozveme se vám nejpozději do dvou pracovních dnů.</p>
-<p><strong>Souhrn vaší poptávky:</strong><br>
-<strong>Typ služby:</strong> ${escapeHtml(service)}<br>
-<strong>Popis projektu:</strong><br>${escapeHtml(message).replace(/\n/g, '<br>')}</p>
-<p>S pozdravem<br>
-<strong>Vojtěch Brůna, BRUTECH</strong><br>
-Libecina 29, 566 01 Vysoké Mýto<br>
-Tel.: +420 776 023 295</p>
-<p style="color:#64748b;font-size:12px">Tato zpráva byla vygenerována automaticky, neodpovídejte na ni prosím přímo –
-odpověď směřujte na <a href="mailto:${TO_EMAIL}">${TO_EMAIL}</a>.</p>
-</body></html>`,
+    htmlContent: emailLayout({
+      preheader: 'Vaši poptávku jsme přijali, ozveme se do dvou pracovních dnů.',
+      heading: 'Děkujeme za vaši poptávku',
+      content: `<p style="margin:0 0 16px;">Dobrý den,</p>
+<p style="margin:0 0 24px;">vaši poptávku jsme přijali a ozveme se vám nejpozději <strong style="color:${INK};">do dvou pracovních dnů</strong>.</p>
+${field('Typ služby', escapeHtml(service))}
+${messagePanel('Popis projektu', message)}
+<p style="margin:24px 0 0;">Máte-li mezitím doplňující informace, stačí na tento e-mail odpovědět — odpověď přijde přímo Vojtěchovi.</p>
+${button(`tel:${PHONE.replace(/\s/g, '')}`, `Zavolat: ${PHONE}`)}
+<p style="margin:24px 0 0;">S pozdravem<br><strong style="color:${INK};">${TO_NAME}</strong>, BRUTECH</p>
+<p style="margin:24px 0 0;padding-top:16px;border-top:1px solid ${HAIRLINE};font-size:12px;color:${MUTED};">Tato zpráva byla vygenerována automaticky na základě formuláře na <a href="${SITE_URL}" style="color:${MUTED};text-decoration:underline;">bru-tech.cz</a>. Odpověď na ni míří na ${TO_EMAIL}.</p>`,
+    }),
   };
 }
 
