@@ -9,8 +9,8 @@ import sitemap from '@astrojs/sitemap';
 
 // https://astro.build/config
 export default defineConfig({
-  // TODO: nahradit skutečnou produkční doménou (odvozuje se z ní canonical, sitemap i OG obrázek)
-  site: 'https://brutech.cz',
+  // Odvozuje se z ní canonical, sitemap i absolutní URL OG obrázku
+  site: 'https://bru-tech.cz',
   integrations: [sitemap()],
   vite: {
     plugins: [tailwindcss()]
