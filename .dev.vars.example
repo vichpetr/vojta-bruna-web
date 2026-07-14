@@ -1,0 +1,6 @@
+# Copy to `.dev.vars` for local development (`.dev.vars` is gitignored).
+# In production set the real value as a Worker secret, never in this file:
+#   npx wrangler secret put BREVO_API_KEY
+#
+# Create the key at https://app.brevo.com → SMTP & API → API Keys
+BREVO_API_KEY="xkeysib-your-key-here"
