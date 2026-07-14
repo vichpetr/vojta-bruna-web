@@ -73,7 +73,7 @@
                 E-mail
               </p>
               <p class="text-slate-900 font-semibold text-lg">
-                vojtech.bruna@seznam.cz
+                vojtech.bruna@bru-tech.cz
               </p>
             </div>
           </div>
@@ -166,17 +166,25 @@
 
           <button
             type="submit"
-            class="group w-full bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-slate-900 px-8 py-4 rounded-xl transition-all font-bold shadow-xl shadow-orange-500/25 hover:shadow-2xl hover:shadow-orange-500/40 hover:-translate-y-0.5 flex items-center justify-center gap-2"
+            id="contact-submit"
+            class="group w-full bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-slate-900 px-8 py-4 rounded-xl transition-all font-bold shadow-xl shadow-orange-500/25 hover:shadow-2xl hover:shadow-orange-500/40 hover:-translate-y-0.5 flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:translate-y-0"
           >
-            Odeslat nezávaznou poptávku
+            <span id="contact-submit-label">Odeslat nezávaznou poptávku</span>
             <svg class="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
             </svg>
           </button>
 
+          <p
+            id="contact-status"
+            role="status"
+            aria-live="polite"
+            class="hidden text-sm leading-relaxed rounded-xl px-4 py-3"
+          />
+
           <p class="text-slate-500 text-xs leading-relaxed">
-            Odesláním se otevře váš e-mailový klient s předvyplněnou zprávou na
-            vojtech.bruna@seznam.cz.
+            Poptávku odešleme přímo Vojtěchu Brůnovi a na vaši adresu zašleme
+            potvrzení o přijetí.
           </p>
         </form>
       </div>
@@ -186,24 +194,64 @@
 
 <script>
   const form = document.getElementById('contact-form') as HTMLFormElement | null;
+  const button = document.getElementById('contact-submit') as HTMLButtonElement | null;
+  const label = document.getElementById('contact-submit-label');
+  const status = document.getElementById('contact-status');
 
-  form?.addEventListener('submit', (event) => {
+  const SUCCESS_CLASSES = ['bg-emerald-50', 'text-emerald-800', 'border', 'border-emerald-200'];
+  const ERROR_CLASSES = ['bg-red-50', 'text-red-800', 'border', 'border-red-200'];
+
+  function showStatus(message: string, kind: 'success' | 'error') {
+    if (!status) return;
+    status.textContent = message;
+    status.classList.remove('hidden', ...SUCCESS_CLASSES, ...ERROR_CLASSES);
+    status.classList.add(...(kind === 'success' ? SUCCESS_CLASSES : ERROR_CLASSES));
+  }
+
+  form?.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (!form.reportValidity()) return;
+
     const data = new FormData(form);
-    const name = String(data.get('name') ?? '');
-    const email = String(data.get('email') ?? '');
-    const service = String(data.get('service') ?? '');
-    const message = String(data.get('message') ?? '');
+    const payload = {
+      name: String(data.get('name') ?? ''),
+      email: String(data.get('email') ?? ''),
+      service: String(data.get('service') ?? ''),
+      message: String(data.get('message') ?? ''),
+      gdpr: data.get('gdpr') !== null,
+    };
 
-    const subject = `Poptávka z webu – ${service}`;
-    const body = [
-      `Jméno: ${name}`,
-      `E-mail: ${email}`,
-      `Typ služby: ${service}`,
-      '',
-      message,
-    ].join('\n');
+    if (button) button.disabled = true;
+    if (label) label.textContent = 'Odesílám…';
+    status?.classList.add('hidden');
 
-    window.location.href = `mailto:vojtech.bruna@seznam.cz?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const result = (await response.json().catch(() => ({}))) as { error?: string };
+
+      if (!response.ok) {
+        throw new Error(result.error ?? 'Zprávu se nepodařilo odeslat.');
+      }
+
+      form.reset();
+      showStatus(
+        'Děkujeme, vaše poptávka byla odeslána. Potvrzení jsme vám zaslali e-mailem a ozveme se do dvou pracovních dnů.',
+        'success',
+      );
+    } catch (error) {
+      showStatus(
+        error instanceof Error
+          ? error.message
+          : 'Zprávu se nepodařilo odeslat. Zkuste to prosím znovu.',
+        'error',
+      );
+    } finally {
+      if (button) button.disabled = false;
+      if (label) label.textContent = 'Odeslat nezávaznou poptávku';
+    }
   });
 </script>
