@@ -77,18 +77,14 @@ here. This step is not optional.
    DNS for `bru-tech.cz`.
 3. Wait for Brevo to show the domain as **Authenticated** before relying on the form.
 
-### 3. Cloudflare — required for deploying
+### 3. Cloudflare — for deploying
 
-`.github/workflows/deploy.yml` deploys on every push to `main`. It needs two
-**GitHub repository secrets** (Settings → Secrets and variables → Actions):
+Deploys are handled by **Cloudflare's own Git integration** (Workers Builds),
+configured in the Cloudflare dashboard — there is no CI config in this repo and no
+GitHub secrets are needed. See [Deployment](#deployment).
 
-| Secret                 | Where to get it                                                                   |
-| ---------------------- | --------------------------------------------------------------------------------- |
-| `CLOUDFLARE_API_TOKEN` | Cloudflare dashboard → My Profile → API Tokens → Create Token → *Edit Cloudflare Workers* template |
-| `CLOUDFLARE_ACCOUNT_ID`| Cloudflare dashboard → Workers & Pages → Account ID (right sidebar)                |
-
-These are for CI only. `BREVO_API_KEY` is **not** a GitHub secret — it lives in
-Cloudflare via `wrangler secret put` and is read at runtime.
+`BREVO_API_KEY` is set on the Worker itself (`wrangler secret put`), not in Git or
+in GitHub, and is read at runtime.
 
 ## Commands
 
@@ -109,7 +105,6 @@ Run from the project root:
 
 ```text
 .
-├── .github/workflows/deploy.yml   # auto-deploy to Cloudflare on push to main
 ├── astro.config.mjs               # site URL, adapter, Tailwind, sitemap
 ├── wrangler.jsonc                 # Cloudflare Worker config
 ├── .dev.vars.example              # template for local secrets
@@ -169,18 +164,26 @@ Sender and recipient are constants at the top of `src/pages/api/contact.ts`.
 
 ## Deployment
 
-Push to `main` → GitHub Actions builds and deploys to Cloudflare Workers.
-Deploy manually with `npm run deploy`.
+Deployment is wired up on the **Cloudflare side** (Workers Builds connected to this
+repository), so pushing to the production branch is what ships. There is no workflow
+file in this repo to maintain — the build command and branch live in the Cloudflare
+dashboard under the Worker's **Settings → Builds**.
+
+To deploy manually from your machine:
+
+```sh
+npx wrangler login   # once
+npm run deploy       # builds, then wrangler deploy
+```
 
 Note that `npm run preview` runs the actual Worker through Wrangler, which is a
 closer approximation of production than `npm run dev`.
 
+Remember that `BREVO_API_KEY` is a Worker secret, not part of the build — a fresh
+Worker will deploy fine and the contact form will return 500 until the secret is set.
+
 ## Notes & known TODOs
 
-- **Domain mismatch:** `astro.config.mjs` sets `site: 'https://brutech.cz'` (and still
-  carries a TODO to confirm it), but the contact email is on **`bru-tech.cz`**. `site`
-  drives canonical URLs, the sitemap and absolute OG image URLs, so if the live domain
-  is `bru-tech.cz` this must be corrected — otherwise SEO metadata points at the wrong host.
 - **No spam protection.** `/api/contact` is a public endpoint with no CAPTCHA or rate
   limiting; a bot can drain the 300/day Brevo quota. Cloudflare Turnstile is the natural fix.
 - **Images are not optimised at runtime.** The Cloudflare adapter can't run `sharp`, so
