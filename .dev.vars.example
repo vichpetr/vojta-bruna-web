@@ -4,3 +4,17 @@
 #
 # Create the key at https://app.brevo.com → SMTP & API → API Keys
 BREVO_API_KEY="xkeysib-your-key-here"
+
+# --- Cloudflare Turnstile (ochrana kontaktního formuláře proti botům) ---
+# Vytvoř widget na https://dash.cloudflare.com → Turnstile (dostaneš Site Key + Secret Key).
+#
+# Secret Key (runtime) – v produkci nastav jako Worker secret:
+#   npx wrangler secret put TURNSTILE_SECRET_KEY
+# Pokud NENÍ nastavený, Turnstile se přeskočí a spoléhá se na honeypot + časový limit.
+# Pro lokální test lze použít testovací secret, který vždy projde:
+TURNSTILE_SECRET_KEY="1x0000000000000000000000000000000AA"
+
+# Site Key (veřejný, build-time) – buď nastav při buildu jako PUBLIC_TURNSTILE_SITE_KEY,
+# nebo nahraď testovací klíč přímo v src/components/Contact.astro.
+# Testovací site key (vždy projde): 1x00000000000000000000AA
+# PUBLIC_TURNSTILE_SITE_KEY="0x-your-real-site-key"

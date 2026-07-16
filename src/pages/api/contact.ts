@@ -103,6 +103,26 @@ function validate(data: unknown): { ok: true; value: ContactPayload } | { ok: fa
   return { ok: true, value: fields };
 }
 
+const TURNSTILE_VERIFY_ENDPOINT = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
+
+/** Verifies the Cloudflare Turnstile token server-side. Returns false on any failure. */
+async function verifyTurnstile(secret: string, token: string, ip?: string): Promise<boolean> {
+  const body = new URLSearchParams({ secret, response: token });
+  if (ip) body.append('remoteip', ip);
+  try {
+    const response = await fetch(TURNSTILE_VERIFY_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body,
+    });
+    const data = (await response.json()) as { success?: boolean };
+    return data.success === true;
+  } catch (error) {
+    console.error('Turnstile verification failed:', error);
+    return false;
+  }
+}
+
 async function sendViaBrevo(apiKey: string, payload: Record<string, unknown>): Promise<void> {
   const response = await fetch(BREVO_ENDPOINT, {
     method: 'POST',
@@ -271,6 +291,21 @@ export const POST: APIRoute = async ({ request, locals }) => {
   const elapsedMs = typeof raw.elapsedMs === 'number' ? raw.elapsedMs : 0;
   if (honeypot !== '' || elapsedMs < MIN_ELAPSED_MS) {
     return json({ ok: true }, 200);
+  }
+
+  // Cloudflare Turnstile – ověřujeme jen když je nastavený secret, aby formulář
+  // fungoval i před dokončením konfigurace (spoléhá pak na honeypot + časový limit).
+  const turnstileSecret =
+    locals.runtime?.env?.TURNSTILE_SECRET_KEY ?? import.meta.env.TURNSTILE_SECRET_KEY;
+  if (turnstileSecret) {
+    const token = typeof raw.turnstileToken === 'string' ? raw.turnstileToken : '';
+    const ip = request.headers.get('CF-Connecting-IP') ?? undefined;
+    if (!token || !(await verifyTurnstile(turnstileSecret, token, ip))) {
+      return json(
+        { error: 'Ověření proti robotům selhalo. Načtěte prosím stránku a zkuste to znovu.' },
+        400,
+      );
+    }
   }
 
   const result = validate(body);
