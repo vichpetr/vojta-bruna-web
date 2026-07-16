@@ -4,7 +4,7 @@
     "name": "Migatronic Pi 350 AC/DC",
     "badge": "TIG SVAŘOVACÍ INVERTOR",
     "description": "Vysokovýkonný invertor pro nejnáročnější úlohy svařované metodou TIG. Ideální pro precizní svařování legovaných ocelí, hliníku a speciálních slitin.",
-    "image": "/images/product-new-1.png",
+    "image": "/images/migatronic_pi_350.jpg",
     "specs": [
       { "label": "Proudový rozsah", "value": "5 – 350 A" },
       { "label": "Účinnost", "value": "88 %" },
@@ -18,7 +18,7 @@
     "name": "Migatronic Sigma Select 400 C",
     "badge": "MIG/MAG SVAŘOVACÍ SYSTÉM",
     "description": "Modulární svařovací systém pro metody MIG/MAG. Funkce DUO Plus™ vytváří svary se vzhledem blízkým metodě TIG při zachování rychlosti procesu MIG.",
-    "image": "/images/product-new-3.png",
+    "image": "/images/migatronic_sigma_select_400.jpg",
     "specs": [
       { "label": "Proudový rozsah", "value": "15 – 400 A" },
       { "label": "Účinnost", "value": "85 %" },
@@ -32,7 +32,7 @@
     "name": "Pilous ARG 220 Plus",
     "badge": "PÁSOVÁ PILA",
     "description": "Robustní pásová pila s ramenem z šedé litiny, které účinně tlumí vibrace a umožňuje řez s přesností na desetiny milimetru. Plynulé nastavení úhlu řezu v rozsahu 90° až 60°.",
-    "image": "/images/product-new-2.png",
+    "image": "/images/pilous_arg_220.jpg",
     "specs": [
       { "label": "Úhel řezu", "value": "90° – 60°" },
       { "label": "Max. průřez při 90°", "value": "⌀ 220 mm" },
