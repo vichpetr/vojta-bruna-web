@@ -37,15 +37,18 @@ The site renders fine without a Brevo key — only the contact form will fail
 
 ## Configuration & secrets
 
-There is exactly **one application secret**: the Brevo API key. Everything else
+The one **required** application secret is the Brevo API key. Cloudflare Turnstile
+adds an **optional** second secret for bot protection. Everything else
 (sender/recipient addresses) is a constant in `src/pages/api/contact.ts`.
 
 Secrets are **never committed**. `.gitignore` excludes `.dev.vars*`; only the
-placeholder `.dev.vars.example` is tracked.
+placeholder `.dev.vars.example` is tracked. The Turnstile **site** key is public
+(baked into the page), not a secret.
 
-| Name             | Used by         | Local (`.dev.vars`) | Production                        |
-| ---------------- | --------------- | ------------------- | --------------------------------- |
-| `BREVO_API_KEY`  | contact form    | ✅                  | `wrangler secret put BREVO_API_KEY` |
+| Name                   | Used by                   | Local (`.dev.vars`) | Production                                |
+| ---------------------- | ------------------------- | ------------------- | ----------------------------------------- |
+| `BREVO_API_KEY`        | contact form              | required            | `wrangler secret put BREVO_API_KEY`        |
+| `TURNSTILE_SECRET_KEY` | contact form (bot check)  | optional            | `wrangler secret put TURNSTILE_SECRET_KEY` |
 
 ### 1. Brevo API key — required for the contact form
 
@@ -77,7 +80,31 @@ here. This step is not optional.
    DNS for `bru-tech.cz`.
 3. Wait for Brevo to show the domain as **Authenticated** before relying on the form.
 
-### 3. Cloudflare — for deploying
+### 3. Cloudflare Turnstile — optional bot protection
+
+The contact form ships with two zero-config bot defences: a hidden **honeypot**
+field and a **minimum time-to-submit** check. For a stronger, still
+privacy-friendly layer, wire up **Cloudflare Turnstile**:
+
+1. In the Cloudflare dashboard: **Turnstile → Add widget**, hostname `bru-tech.cz`.
+   You get a **Site Key** (public) and a **Secret Key** (private).
+2. **Site Key** (public, baked into the page at build time) — either set
+   `PUBLIC_TURNSTILE_SITE_KEY` in the build environment, or replace the test key in
+   `src/components/Contact.astro` (the `TURNSTILE_SITE_KEY` constant).
+3. **Secret Key** (private, verified at runtime):
+
+   ```sh
+   npx wrangler secret put TURNSTILE_SECRET_KEY
+   ```
+
+The server verifies Turnstile **only when `TURNSTILE_SECRET_KEY` is set** — until
+then the form keeps working on the honeypot + timing checks alone, so a half-finished
+setup never breaks the form. The code ships with Cloudflare's
+[test keys](https://developers.cloudflare.com/turnstile/troubleshooting/testing/) as
+a fallback, so the widget renders and passes in local dev with no setup (you'll see a
+"testing only" note under it — that disappears once the real keys are in place).
+
+### 4. Cloudflare — for deploying
 
 Deploys are handled by **Cloudflare's own Git integration** (Workers Builds),
 configured in the Cloudflare dashboard — there is no CI config in this repo and no
@@ -125,7 +152,7 @@ Run from the project root:
     │   ├── llms.txt.ts            # machine-readable site summary for LLMs
     │   └── robots.txt.ts
     ├── styles/global.css          # @font-face, Tailwind theme tokens, CSS vars
-    └── env.d.ts                   # types for the Worker env (BREVO_API_KEY)
+    └── env.d.ts                   # types for the Worker env (Brevo + Turnstile keys)
 ```
 
 ## Editing content
@@ -147,9 +174,11 @@ keep them in sync:
 ## How the contact form works
 
 1. `Contact.astro` POSTs the form as JSON to `/api/contact`.
-2. `src/pages/api/contact.ts` (server-rendered, `prerender = false`) validates the
-   payload — all fields present, valid email, GDPR consent ticked, length limits —
-   and returns Czech error messages on failure.
+2. `src/pages/api/contact.ts` (server-rendered, `prerender = false`) runs the bot
+   checks (see below), then validates the payload — name/email/message present, valid
+   email, optional phone format, GDPR consent ticked, length limits — and returns Czech
+   error messages on failure. The same rules run client-side in `Contact.astro` with
+   inline errors (`novalidate`, so no native HTML5 bubbles).
 3. It then calls the Brevo API twice:
    - **Notification** → `vojtech.bruna@bru-tech.cz`, `Reply-To` = the visitor, so
      hitting reply answers the customer directly.
@@ -161,6 +190,12 @@ keep them in sync:
 All user input is HTML-escaped before being embedded in the HTML email body.
 
 Sender and recipient are constants at the top of `src/pages/api/contact.ts`.
+
+**Bot protection.** Before anything is sent, `/api/contact` silently drops (returns
+200, sends nothing) submissions that fill the hidden honeypot field or arrive sooner
+than `MIN_ELAPSED_MS` after the form rendered. When `TURNSTILE_SECRET_KEY` is set it
+additionally rejects any request without a valid Cloudflare Turnstile token (see
+[Configuration](#3-cloudflare-turnstile--optional-bot-protection)).
 
 ## Deployment
 
@@ -184,7 +219,10 @@ Worker will deploy fine and the contact form will return 500 until the secret is
 
 ## Notes & known TODOs
 
-- **No spam protection.** `/api/contact` is a public endpoint with no CAPTCHA or rate
-  limiting; a bot can drain the 300/day Brevo quota. Cloudflare Turnstile is the natural fix.
+- **Spam protection is layered, but keyless by default.** `/api/contact` uses a
+  honeypot + a time-to-submit check with no config, and adds Cloudflare Turnstile once
+  `TURNSTILE_SECRET_KEY` is set (see [Configuration](#3-cloudflare-turnstile--optional-bot-protection)).
+  There is still no per-IP rate limiting, so a determined bot with a solved token could
+  chip away at the 300/day Brevo quota.
 - **Images are not optimised at runtime.** The Cloudflare adapter can't run `sharp`, so
   only prerendered pages get build-time optimisation (the build warns about this).
