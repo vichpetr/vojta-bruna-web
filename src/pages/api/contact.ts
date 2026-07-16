@@ -14,6 +14,9 @@ const LOGO_URL = `${SITE_URL}/logo-brutech-email.png`;
 const PHONE = '+420 776 023 295';
 const ADDRESS = 'Libecina 29, 566 01 Vysoké Mýto';
 
+/** Reject submissions sent sooner than this after the form rendered (bots are instant). */
+const MIN_ELAPSED_MS = 2500;
+
 /**
  * Email clients strip <style> blocks and ignore flexbox/grid, so the templates
  * below are table-based with inline styles only. Webfonts do not load either —
@@ -31,12 +34,13 @@ const WASH = '#f8fafc';
 const ORANGE_GRADIENT =
   'background-color:#f97316;background-image:linear-gradient(to right,#f97316,#f59e0b);';
 
-const MAX_LENGTHS = { name: 100, email: 254, service: 100, message: 5000 };
+const REQUIRED_MAX_LENGTHS = { name: 100, email: 254, message: 5000 };
+const PHONE_MAX_LENGTH = 40;
 
 type ContactPayload = {
   name: string;
   email: string;
-  service: string;
+  phone: string;
   message: string;
 };
 
@@ -52,6 +56,10 @@ function escapeHtml(value: string): string {
 
 function isValidEmail(value: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+}
+
+function isValidPhone(value: string): boolean {
+  return /^[+()\d\s-]{6,}$/.test(value);
 }
 
 function json(body: unknown, status: number): Response {
@@ -70,7 +78,7 @@ function validate(data: unknown): { ok: true; value: ContactPayload } | { ok: fa
   const fields: ContactPayload = {
     name: typeof raw.name === 'string' ? raw.name.trim() : '',
     email: typeof raw.email === 'string' ? raw.email.trim() : '',
-    service: typeof raw.service === 'string' ? raw.service.trim() : '',
+    phone: typeof raw.phone === 'string' ? raw.phone.trim() : '',
     message: typeof raw.message === 'string' ? raw.message.trim() : '',
   };
 
@@ -78,13 +86,18 @@ function validate(data: unknown): { ok: true; value: ContactPayload } | { ok: fa
     return { ok: false, error: 'Je nutné potvrdit souhlas se zpracováním osobních údajů.' };
   }
 
-  for (const [key, limit] of Object.entries(MAX_LENGTHS) as [keyof ContactPayload, number][]) {
-    if (!fields[key]) return { ok: false, error: 'Vyplňte prosím všechna pole formuláře.' };
+  for (const [key, limit] of Object.entries(REQUIRED_MAX_LENGTHS) as [keyof ContactPayload, number][]) {
+    if (!fields[key]) return { ok: false, error: 'Vyplňte prosím jméno, e-mail a popis projektu.' };
     if (fields[key].length > limit) return { ok: false, error: 'Některé pole je příliš dlouhé.' };
   }
 
   if (!isValidEmail(fields.email)) {
     return { ok: false, error: 'Zadejte prosím platnou e-mailovou adresu.' };
+  }
+
+  if (fields.phone) {
+    if (fields.phone.length > PHONE_MAX_LENGTH) return { ok: false, error: 'Telefonní číslo je příliš dlouhé.' };
+    if (!isValidPhone(fields.phone)) return { ok: false, error: 'Zadejte prosím platné telefonní číslo.' };
   }
 
   return { ok: true, value: fields };
@@ -172,33 +185,33 @@ function button(href: string, label: string): string {
 </table>`;
 }
 
-export function notificationEmail({ name, email, service, message }: ContactPayload) {
+export function notificationEmail({ name, email, phone, message }: ContactPayload) {
   return {
     sender: { name: `${FROM_NAME} web`, email: FROM_EMAIL },
     to: [{ email: TO_EMAIL, name: TO_NAME }],
     // Lets Vojtěch hit reply and reach the customer, while the envelope stays on our domain.
     replyTo: { email, name },
-    subject: `Nová poptávka z webu – ${service}`,
+    subject: `Nová poptávka z webu – ${name}`,
     textContent: [
       `Jméno: ${name}`,
       `E-mail: ${email}`,
-      `Typ služby: ${service}`,
+      ...(phone ? [`Telefon: ${phone}`] : []),
       '',
       message,
     ].join('\n'),
     htmlContent: emailLayout({
-      preheader: `${name} – ${service}`,
+      preheader: `Nová poptávka od ${name}`,
       heading: 'Nová poptávka z webu',
       content: `${field('Jméno a příjmení', escapeHtml(name))}
 ${field('E-mail', `<a href="mailto:${escapeHtml(email)}" style="color:#c2410c;text-decoration:underline;">${escapeHtml(email)}</a>`)}
-${field('Typ služby', escapeHtml(service))}
+${phone ? field('Telefon', `<a href="tel:${escapeHtml(phone.replace(/\s/g, ''))}" style="color:#c2410c;text-decoration:underline;">${escapeHtml(phone)}</a>`) : ''}
 ${messagePanel('Popis projektu', message)}
-${button(`mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(`Re: Poptávka – ${service}`)}`, 'Odpovědět zákazníkovi')}`,
+${button(`mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent('Re: Vaše poptávka')}`, 'Odpovědět zákazníkovi')}`,
     }),
   };
 }
 
-export function autoreplyEmail({ name, email, service, message }: ContactPayload) {
+export function autoreplyEmail({ name, email, message }: ContactPayload) {
   return {
     sender: { name: FROM_NAME, email: FROM_EMAIL },
     to: [{ email, name }],
@@ -212,8 +225,7 @@ export function autoreplyEmail({ name, email, service, message }: ContactPayload
       'vaši poptávku jsme přijali a ozveme se vám nejpozději do dvou pracovních dnů.',
       '',
       'Souhrn vaší poptávky:',
-      `Typ služby: ${service}`,
-      `Popis projektu: ${message}`,
+      message,
       '',
       'S pozdravem',
       'Vojtěch Brůna, BRUTECH',
@@ -228,7 +240,6 @@ export function autoreplyEmail({ name, email, service, message }: ContactPayload
       heading: 'Děkujeme za vaši poptávku',
       content: `<p style="margin:0 0 16px;">Dobrý den,</p>
 <p style="margin:0 0 24px;">vaši poptávku jsme přijali a ozveme se vám nejpozději <strong style="color:${INK};">do dvou pracovních dnů</strong>.</p>
-${field('Typ služby', escapeHtml(service))}
 ${messagePanel('Popis projektu', message)}
 <p style="margin:24px 0 0;">Máte-li mezitím doplňující informace, stačí na tento e-mail odpovědět — odpověď přijde přímo Vojtěchovi.</p>
 ${button(`tel:${PHONE.replace(/\s/g, '')}`, `Zavolat: ${PHONE}`)}
@@ -251,6 +262,15 @@ export const POST: APIRoute = async ({ request, locals }) => {
     body = await request.json();
   } catch {
     return json({ error: 'Neplatný formát požadavku.' }, 400);
+  }
+
+  // Bot traps: a filled honeypot or a near-instant submit is silently accepted
+  // (200 so the bot does not retry) but nothing is sent.
+  const raw = (typeof body === 'object' && body !== null ? body : {}) as Record<string, unknown>;
+  const honeypot = typeof raw.website === 'string' ? raw.website.trim() : '';
+  const elapsedMs = typeof raw.elapsedMs === 'number' ? raw.elapsedMs : 0;
+  if (honeypot !== '' || elapsedMs < MIN_ELAPSED_MS) {
+    return json({ ok: true }, 200);
   }
 
   const result = validate(body);

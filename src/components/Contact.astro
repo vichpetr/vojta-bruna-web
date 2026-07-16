@@ -85,6 +85,12 @@
         <div class="absolute inset-0 bg-gradient-to-br from-orange-500/5 to-amber-500/5 rounded-2xl"></div>
 
         <form id="contact-form" novalidate class="relative space-y-6">
+          <!-- Honeypot proti botům: skryté pole, které člověk nevidí ani nevyplní -->
+          <div class="absolute left-[-9999px] top-0 w-px h-px overflow-hidden" aria-hidden="true">
+            <label for="contact-website">Toto pole nevyplňujte</label>
+            <input type="text" id="contact-website" name="website" tabindex="-1" autocomplete="off" />
+          </div>
+
           <div class="grid md:grid-cols-2 gap-6">
             <div>
               <label for="contact-name" class="text-slate-600 text-sm uppercase tracking-wider mb-3 block font-medium">
@@ -122,23 +128,20 @@
           </div>
 
           <div>
-            <label for="contact-service" class="text-slate-600 text-sm uppercase tracking-wider mb-3 block font-medium">
-              Typ služby
+            <label for="contact-phone" class="text-slate-600 text-sm uppercase tracking-wider mb-3 block font-medium">
+              Telefon <span class="text-slate-400 normal-case tracking-normal">(nepovinné)</span>
             </label>
-            <select
-              id="contact-service"
-              name="service"
-              required
-              aria-describedby="error-service"
-              class="w-full bg-white border border-slate-300 rounded-xl px-4 py-3.5 text-slate-900 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20 transition-all aria-[invalid=true]:border-red-500 aria-[invalid=true]:focus:border-red-500 aria-[invalid=true]:focus:ring-red-500/30"
-            >
-              <option value="">Vyberte službu</option>
-              <option value="Svařování TIG / MIG / MAG">Svařování TIG / MIG / MAG</option>
-              <option value="Inženýrské projektování">Inženýrské projektování</option>
-              <option value="Zámečnictví & kovové konstrukce">Zámečnictví & kovové konstrukce</option>
-              <option value="Jiné">Jiné</option>
-            </select>
-            <p id="error-service" class="hidden text-red-600 text-sm mt-2"></p>
+            <input
+              type="tel"
+              id="contact-phone"
+              name="phone"
+              autocomplete="tel"
+              inputmode="tel"
+              aria-describedby="error-phone"
+              placeholder="+420 777 123 456"
+              class="w-full bg-white border border-slate-300 rounded-xl px-4 py-3.5 text-slate-900 placeholder:text-slate-600 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20 transition-all aria-[invalid=true]:border-red-500 aria-[invalid=true]:focus:border-red-500 aria-[invalid=true]:focus:ring-red-500/30"
+            />
+            <p id="error-phone" class="hidden text-red-600 text-sm mt-2"></p>
           </div>
 
           <div>
@@ -205,6 +208,9 @@
   const label = document.getElementById('contact-submit-label');
   const status = document.getElementById('contact-status');
 
+  // Bot ochrana: kolik uplynulo od vykreslení formuláře (roboti odesílají okamžitě).
+  const renderedAt = Date.now();
+
   const SUCCESS_CLASSES = ['bg-emerald-50', 'text-emerald-800', 'border', 'border-emerald-200'];
   const ERROR_CLASSES = ['bg-red-50', 'text-red-800', 'border', 'border-red-200'];
 
@@ -236,9 +242,13 @@
       },
     },
     {
-      el: byId<HTMLSelectElement>('contact-service')!,
-      err: byId('error-service'),
-      validate: (el) => (el.value ? '' : 'Vyberte prosím typ služby.'),
+      el: byId<HTMLInputElement>('contact-phone')!,
+      err: byId('error-phone'),
+      validate: (el) => {
+        const v = el.value.trim();
+        if (!v) return ''; // telefon je nepovinný
+        return /^[+()\d\s-]{6,}$/.test(v) ? '' : 'Zadejte prosím platné telefonní číslo.';
+      },
     },
     {
       el: byId<HTMLTextAreaElement>('contact-message')!,
@@ -316,9 +326,11 @@
     const payload = {
       name: String(data.get('name') ?? ''),
       email: String(data.get('email') ?? ''),
-      service: String(data.get('service') ?? ''),
+      phone: String(data.get('phone') ?? ''),
       message: String(data.get('message') ?? ''),
       gdpr: data.get('gdpr') !== null,
+      website: String(data.get('website') ?? ''),
+      elapsedMs: Date.now() - renderedAt,
     };
 
     if (button) button.disabled = true;
