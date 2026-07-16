@@ -88,9 +88,12 @@ privacy-friendly layer, wire up **Cloudflare Turnstile**:
 
 1. In the Cloudflare dashboard: **Turnstile → Add widget**, hostname `bru-tech.cz`.
    You get a **Site Key** (public) and a **Secret Key** (private).
-2. **Site Key** (public, baked into the page at build time) — either set
-   `PUBLIC_TURNSTILE_SITE_KEY` in the build environment, or replace the test key in
-   `src/components/Contact.astro` (the `TURNSTILE_SITE_KEY` constant).
+2. **Site Key** (public) — it is baked into the static page **at build time**, so it
+   lives in the code: the `TURNSTILE_SITE_KEY` constant in `src/components/Contact.astro`.
+   It is safe to commit (it is visible in the page HTML anyway). If you would rather not
+   hard-code it, set `PUBLIC_TURNSTILE_SITE_KEY` as a **Build variable** (Workers Builds →
+   Settings → Build) — **not** in the Worker's runtime *Variables and secrets*, which the
+   build never sees, so the page would silently fall back to the test key.
 3. **Secret Key** (private, verified at runtime):
 
    ```sh

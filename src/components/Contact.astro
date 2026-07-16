@@ -1,9 +1,10 @@
 ---
-// Cloudflare Turnstile – ochrana formuláře proti botům.
-// TODO: nahradit testovací site key skutečným z Cloudflare (Dashboard → Turnstile).
-// Testovací klíč widget vždy propustí; reálná ochrana funguje s produkčním site key
-// a nastaveným secretem TURNSTILE_SECRET_KEY v prostředí (stejně jako BREVO_API_KEY).
-const TURNSTILE_SITE_KEY = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '1x00000000000000000000AA';
+// Cloudflare Turnstile site key – VEŘEJNÝ klíč, klidně v repu (stejně je vidět v HTML).
+// Zapéká se do statické stránky při buildu, takže musí být znám v době buildu:
+// buď zde natvrdo, nebo přes build variable PUBLIC_TURNSTILE_SITE_KEY
+// (NE runtime „Variables and secrets" Workeru – ty se do buildu nedostanou).
+// Secret ke klíči je TURNSTILE_SECRET_KEY (runtime secret), ověřuje se v api/contact.ts.
+const TURNSTILE_SITE_KEY = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '0x4AAAAAAD3MOJDxVNkiruk0';
 ---
 
 <section id="kontakt" class="py-32 bg-gradient-to-b from-slate-50 via-white to-slate-50">
