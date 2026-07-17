@@ -213,8 +213,6 @@ const TURNSTILE_SITE_KEY = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '0x4AAAA
   </div>
 </section>
 
-<script is:inline async defer src="https://challenges.cloudflare.com/turnstile/v0/api.js"></script>
-
 <script>
   const form = document.getElementById('contact-form') as HTMLFormElement | null;
   const button = document.getElementById('contact-submit') as HTMLButtonElement | null;
@@ -223,6 +221,53 @@ const TURNSTILE_SITE_KEY = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '0x4AAAA
 
   // Bot ochrana: kolik uplynulo od vykreslení formuláře (roboti odesílají okamžitě).
   const renderedAt = Date.now();
+
+  type Turnstile = {
+    render: (el: HTMLElement, opts: Record<string, unknown>) => string;
+    reset: (id?: string) => void;
+  };
+  const win = window as unknown as { turnstile?: Turnstile };
+  let turnstileWidgetId: string | undefined;
+
+  // Turnstile (skript + widget ≈ 125 kB) načítáme až když se formulář blíží do
+  // viewportu – na kritické cestě úvodní stránky nemá co dělat.
+  const turnstileEl = document.querySelector<HTMLElement>('.cf-turnstile');
+  if (turnstileEl) {
+    let requested = false;
+    const loadTurnstile = () => {
+      if (requested) return;
+      requested = true;
+      const script = document.createElement('script');
+      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      script.async = true;
+      script.defer = true;
+      script.onload = () => {
+        turnstileWidgetId = win.turnstile?.render(turnstileEl, {
+          sitekey: turnstileEl.dataset.sitekey,
+          language: turnstileEl.dataset.language ?? 'cs',
+          theme: turnstileEl.dataset.theme ?? 'light',
+        });
+      };
+      document.head.appendChild(script);
+    };
+
+    // Sledujeme formulář, ne samotný widget: prázdný .cf-turnstile má nulovou výšku
+    // a IntersectionObserver u prvku s nulovou plochou protnutí spolehlivě nehlásí.
+    const observed = form ?? turnstileEl;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          loadTurnstile();
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '400px' },
+    );
+    observer.observe(observed);
+
+    // Pojistka: jakmile uživatel na formuláři cokoli udělá, token musí být na cestě.
+    form?.addEventListener('focusin', loadTurnstile, { once: true });
+  }
 
   const SUCCESS_CLASSES = ['bg-emerald-50', 'text-emerald-800', 'border', 'border-emerald-200'];
   const ERROR_CLASSES = ['bg-red-50', 'text-red-800', 'border', 'border-red-200'];
@@ -379,7 +424,7 @@ const TURNSTILE_SITE_KEY = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '0x4AAAA
       if (button) button.disabled = false;
       if (label) label.textContent = 'Odeslat nezávaznou poptávku';
       // Token je jednorázový – po každém pokusu vyžádat nový.
-      (window as unknown as { turnstile?: { reset?: () => void } }).turnstile?.reset?.();
+      win.turnstile?.reset(turnstileWidgetId);
     }
   });
 </script>
