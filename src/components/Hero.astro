@@ -6,13 +6,16 @@ import heroImage from '../../public/images/hero-welder.jpg';
 <section id="hero" class="relative min-h-screen flex items-center overflow-hidden">
   <!-- Background Image -->
   <div class="absolute inset-0 z-0">
-    <Image 
-      src={heroImage} 
+    <Image
+      src={heroImage}
       alt="Vojtěch Brůna při svařování ocelové konstrukce metodou TIG ve své dílně"
       class="w-full h-full object-cover object-[62%_center]"
+      widths={[640, 960, 1280, 1600, 2000]}
+      sizes="100vw"
       width={2000}
       height={1624}
       loading="eager"
+      fetchpriority="high"
     />
     <!-- Jemný ocelově-modrý nádech přes fotku (vpravo) -->
     <div class="absolute inset-0 bg-gradient-to-l from-[#0f2a45]/40 via-[#0f2a45]/10 to-transparent"></div>
