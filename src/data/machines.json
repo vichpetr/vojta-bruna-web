@@ -28,16 +28,16 @@
     ]
   },
   {
-    "id": "pilous-arg-220",
-    "name": "Pilous ARG 220 Plus",
-    "badge": "PÁSOVÁ PILA",
-    "description": "Robustní pásová pila s ramenem z šedé litiny, které účinně tlumí vibrace a umožňuje řez s přesností na desetiny milimetru. Plynulé nastavení úhlu řezu v rozsahu 90° až 60°.",
-    "image": "/images/pilous_arg_220.jpg",
+    "id": "sloupova-vrtacka",
+    "name": "Sloupová převodová vrtačka",
+    "badge": "VRTÁNÍ",
+    "description": "Robustní sloupová převodová vrtačka s litinovým stojanem a převodovou hlavou. Stůl s T-drážkami umožňuje pevné upnutí obrobku pro přesné vrtání otvorů do ocelových dílů a konstrukcí.",
+    "image": "/images/vrtacka.jpg",
     "specs": [
-      { "label": "Úhel řezu", "value": "90° – 60°" },
-      { "label": "Max. průřez při 90°", "value": "⌀ 220 mm" },
-      { "label": "Konstrukce ramene", "value": "Šedá litina" },
-      { "label": "Přesnost řezu", "value": "Desetiny mm" }
+      { "label": "Typ", "value": "Sloupová převodová" },
+      { "label": "Konstrukce", "value": "Litinový stojan a hlava" },
+      { "label": "Upínací stůl", "value": "S T-drážkami" },
+      { "label": "Bezpečnost", "value": "Total-stop vypínání" }
     ]
   }
 ]
