@@ -17,7 +17,7 @@ export const GET: APIRoute = ({ site }) => {
 - IČO: 05997194, DIČ: CZ8802073830
 - Telefon: +420 776 023 295
 - E-mail: vojtech.bruna@bru-tech.cz
-- Web: ${site?.href ?? ''}
+- Web: [bru-tech.cz](${site?.href ?? 'https://bru-tech.cz/'})
 
 ## Služby
 
