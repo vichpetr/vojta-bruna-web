@@ -39,5 +39,18 @@
       { "label": "Upínací stůl", "value": "S T-drážkami" },
       { "label": "Bezpečnost", "value": "Total-stop vypínání" }
     ]
+  },
+  {
+    "id": "pilous-arg-220",
+    "name": "Pilous ARG 220 Plus",
+    "badge": "PÁSOVÁ PILA",
+    "description": "Gravitační pásová pila na kov s výkyvným ramenem z šedé litiny pro rovné i pokosové řezy. Robustní konstrukce s chlazením pásu zajišťuje přesné a čisté dělení profilů, trubek a tyčí.",
+    "image": "/images/pila.jpg",
+    "specs": [
+      { "label": "Max. průřez při 90°", "value": "⌀ 220 mm" },
+      { "label": "Řez obdélníku", "value": "270 × 150 mm" },
+      { "label": "Rychlost pásu", "value": "40 / 80 m/min" },
+      { "label": "Konstrukce ramene", "value": "Šedá litina" }
+    ]
   }
 ]
