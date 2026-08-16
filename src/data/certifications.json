@@ -1,0 +1,92 @@
+[
+  {
+    "id": "en-iso-9606-1-141-fm5-d10-ped",
+    "image": "en-iso-9606-1-141-fm5-d10-ped.jpg",
+    "title": "EN ISO 9606-1 – TIG, tenkostěnné nerezové trubky",
+    "badge": "TLAKOVÁ ZAŘÍZENÍ (PED)",
+    "issuer": "STAVCERT Praha",
+    "code": "141 T BW FM5 S s1,0 D10 PH-L045 ss gb",
+    "year": "2026",
+    "description": "Kvalifikační zkouška svářeče pro metodu TIG na tenkostěnných nerezových trubkách průměru 10–20 mm, včetně schválení pro výrobu tlakových zařízení dle směrnice PED 2014/68/EU."
+  },
+  {
+    "id": "en-iso-9606-1-141-fm5-d50-ped",
+    "image": "en-iso-9606-1-141-fm5-d50-ped.jpg",
+    "title": "EN ISO 9606-1 – TIG, silnostěnné nerezové trubky",
+    "badge": "TLAKOVÁ ZAŘÍZENÍ (PED)",
+    "issuer": "STAVCERT Praha",
+    "code": "141 T BW FM5 S s12 D50 PH-L045 ss gb",
+    "year": "2026",
+    "description": "Kvalifikace pro svařování TIG silnostěnných nerezových trubek od průměru 25 mm a tloušťky stěny 3 mm výše, rovněž s platností pro tlaková zařízení dle PED 2014/68/EU."
+  },
+  {
+    "id": "en-iso-9606-1-141-fm5-anb",
+    "image": "en-iso-9606-1-141-fm5-anb.jpg",
+    "title": "EN ISO 9606-1 – TIG, korozivzdorné oceli",
+    "badge": "CERTIFIKÁT SVÁŘEČE",
+    "issuer": "Česká svářečská společnost ANB",
+    "code": "141 T BW FM5 S s1,5 D50,0 PH-L045 ss gb",
+    "year": "2023",
+    "description": "Certifikát pro svařování TIG trubek a plechů z korozivzdorných ocelí ve všech svařovacích polohách včetně náročné polohy PH-L045."
+  },
+  {
+    "id": "en-iso-9606-1-141-fm1-anb",
+    "image": "en-iso-9606-1-141-fm1-anb.jpg",
+    "title": "EN ISO 9606-1 – TIG, nelegované oceli",
+    "badge": "CERTIFIKÁT SVÁŘEČE",
+    "issuer": "Česká svářečská společnost ANB",
+    "code": "141 T BW FM1 S s1,5 D50,0 PH-L045 ss nb",
+    "year": "2023",
+    "description": "Certifikát pro svařování TIG trubek i plechů z nelegovaných konstrukčních ocelí ve všech polohách, s rozsahem platnosti pro metody 141, 142, 143 a 145."
+  },
+  {
+    "id": "en-iso-9606-2-141-hlinik",
+    "image": "en-iso-9606-2-141-hlinik.jpg",
+    "title": "EN ISO 9606-2 – TIG, hliník a jeho slitiny",
+    "badge": "CERTIFIKÁT SVÁŘEČE",
+    "issuer": "Česká svářečská společnost ANB",
+    "code": "141 P BW 23 S t6 PF ss nb",
+    "year": "2023",
+    "description": "Certifikát pro svařování hliníku a jeho slitin metodou TIG na plechu tloušťky 3 až 12 mm v polohách PA, PB a PF."
+  },
+  {
+    "id": "en-287-1-135-nerez",
+    "image": "en-287-1-135-nerez.jpg",
+    "title": "ČSN EN 287-1 – MAG, korozivzdorné oceli",
+    "badge": "KVALIFIKAČNÍ ZKOUŠKA",
+    "issuer": "STAVCERT Praha",
+    "code": "135 T BW 8 S t1,5 D50 PA ss nb",
+    "year": "2014",
+    "description": "Kvalifikační zkouška svářeče pro poloautomatické svařování MAG tupých i koutových svarů z korozivzdorných ocelí."
+  },
+  {
+    "id": "en-1418-svarecsky-operator",
+    "image": "en-1418-svarecsky-operator.jpg",
+    "title": "ČSN EN 1418 – svářečský operátor",
+    "badge": "AUTOMATIZOVANÉ SVAŘOVÁNÍ",
+    "issuer": "STAVCERT Praha",
+    "code": "135 G – BW v poloze PA",
+    "year": "2013",
+    "description": "Osvědčení způsobilosti svářečského operátora pro obsluhu svařovacího robota MOTOMAN při automatizovaném svařování metodou 135."
+  },
+  {
+    "id": "zk-141-w01-zakladni-kurz-tig",
+    "image": "zk-141-w01-zakladni-kurz-tig.jpg",
+    "title": "ČSN 05 0705 – základní kurz TIG",
+    "badge": "ZÁKLADNÍ KURZ",
+    "issuer": "ISŠ technická Vysoké Mýto",
+    "code": "ZK 141 W01",
+    "year": "2006",
+    "description": "Základní kurz svařování elektrickým obloukem wolframovou elektrodou v inertním plynu, zakončený zkouškou dle ČSN 05 0705."
+  },
+  {
+    "id": "zk-135-w01-zakladni-kurz-mig-mag",
+    "image": "zk-135-w01-zakladni-kurz-mig-mag.jpg",
+    "title": "ČSN 05 0705 – základní kurz MIG/MAG",
+    "badge": "ZÁKLADNÍ KURZ",
+    "issuer": "ISŠT Vysoké Mýto",
+    "code": "ZK 135 W01",
+    "year": "2005",
+    "description": "Základní kurz svařování tavící se elektrodou v aktivním plynu pro tupé i koutové spoje plechů, zakončený zkouškou dle ČSN 05 0705."
+  }
+]

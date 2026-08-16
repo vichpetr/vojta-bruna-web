@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import services from '../data/services.json';
 import machines from '../data/machines.json';
+import certifications from '../data/certifications.json';
 import faqs from '../data/faq.json';
 
 export const GET: APIRoute = ({ site }) => {
@@ -26,6 +27,10 @@ ${services.map((s) => `### ${s.title}\n\n${s.description}\n\n${s.features.map((f
 ## Strojní vybavení
 
 ${machines.map((m) => `- ${m.name} (${m.badge.toLowerCase()}): ${m.description}`).join('\n')}
+
+## Certifikace a kvalifikace
+
+${certifications.map((c) => `- ${c.title} (${c.code}), ${c.issuer}, ${c.year}: ${c.description}`).join('\n')}
 
 ## Časté dotazy
 
