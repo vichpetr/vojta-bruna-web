@@ -1,0 +1,27 @@
+[
+  {
+    "id": "realtime",
+    "name": "Realtime Technologies",
+    "description": "Technologie a služby pro elektrotechnický a automobilový průmysl",
+    "url": "https://www.realtimetec.cz/",
+    "logo": "/images/partners/realtime.svg",
+    "logoClass": "h-14"
+  },
+  {
+    "id": "kobit-thz",
+    "name": "KOBIT THZ Slatiňany",
+    "description": "Výrobce hasičské techniky na míru",
+    "url": "https://www.kobit-thz.cz/",
+    "logo": "/images/partners/kobit-thz.svg",
+    "logoClass": "h-20"
+  },
+  {
+    "id": "farma-bruna",
+    "name": "Farma Brůna – Javorník",
+    "description": "Rodinná farma v Javorníku u Vysokého Mýta",
+    "url": "https://farmabruna.cz/",
+    "logo": "/images/partners/farma-bruna.png",
+    "logoClass": "h-14",
+    "wordmark": "Farma Brůna"
+  }
+]

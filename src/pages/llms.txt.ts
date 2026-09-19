@@ -3,6 +3,7 @@ import services from '../data/services.json';
 import machines from '../data/machines.json';
 import certifications from '../data/certifications.json';
 import faqs from '../data/faq.json';
+import partners from '../data/partners.json';
 
 export const GET: APIRoute = ({ site }) => {
   const body = `# BRUTECH – sváření a zámečnictví (Vojtěch Brůna)
@@ -31,6 +32,10 @@ ${machines.map((m) => `- ${m.name} (${m.badge.toLowerCase()}): ${m.description}`
 ## Certifikace a kvalifikace
 
 ${certifications.map((c) => `- ${c.title} (${c.code}), ${c.issuer}, ${c.year}: ${c.description}`).join('\n')}
+
+## Spolupracujeme s
+
+${partners.map((p) => `- [${p.name}](${p.url}): ${p.description}`).join('\n')}
 
 ## Časté dotazy
 
