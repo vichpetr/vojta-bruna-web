@@ -1,5 +1,32 @@
 ---
+import { Image, getImage } from 'astro:assets';
 import projects from '../data/projects.json';
+
+// Fotky žijí v src/assets, aby je Astro při buildu zmenšilo a převedlo do WebP.
+// Nová realizace = nahrát soubor sem a přidat záznam do src/data/projects.json.
+const sources = import.meta.glob<{ default: ImageMetadata }>(
+  '../assets/projects/*.{jpg,jpeg,png,webp}',
+  { eager: true }
+);
+
+const items = await Promise.all(
+  projects.map(async (project) => {
+    const source = sources[`../assets/projects/${project.image}`];
+    if (!source) {
+      throw new Error(
+        `Realizace "${project.id}": chybí obrázek src/assets/projects/${project.image}`
+      );
+    }
+    // Velká verze pro lightbox – načítá se až po otevření, proto jen URL.
+    const full = await getImage({
+      src: source.default,
+      width: Math.min(1600, source.default.width),
+      format: 'webp',
+      quality: 80,
+    });
+    return { ...project, thumb: source.default, fullSrc: full.src };
+  })
+);
 ---
 
 <section id="projekty" class="py-32 bg-gradient-to-b from-slate-50 via-white to-slate-50">
@@ -16,44 +43,42 @@ import projects from '../data/projects.json';
       </h2>
     </div>
 
-    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
-      {projects.map((project) => (
-        <div class="group relative flex flex-col bg-gradient-to-br from-white to-white rounded-2xl overflow-hidden border border-slate-200 hover:border-orange-500/50 transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl hover:shadow-orange-500/10">
+    <ul class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
+      {items.map((project, index) => (
+        <li class="group relative flex flex-col bg-gradient-to-br from-white to-white rounded-2xl overflow-hidden border border-slate-200 hover:border-orange-500/50 transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl hover:shadow-orange-500/10 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-4 has-[:focus-visible]:outline-orange-500">
           <div class="absolute inset-0 bg-gradient-to-br from-orange-500/0 to-amber-500/0 group-hover:from-orange-500/5 group-hover:to-amber-500/5 transition-all duration-300"></div>
-          
-          {project.image ? (
-            <div class="relative h-64 overflow-hidden flex-shrink-0">
-              <div class="absolute inset-0 bg-gradient-to-t from-white/30 via-transparent to-transparent z-10"></div>
-              <img
-                src={project.image}
-                alt={`Realizace: ${project.title}`}
-                loading="lazy"
-                class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-              />
-            </div>
-          ) : (
-            <div class="relative h-64 bg-gradient-to-br from-slate-700 to-slate-800 flex-shrink-0">
-              <div class="absolute inset-0 opacity-20">
-                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-32 bg-gradient-to-br from-orange-500 to-amber-500 rounded-full blur-3xl"></div>
+
+          <div class="relative h-64 overflow-hidden flex-shrink-0">
+            <div class="absolute inset-0 bg-gradient-to-t from-white/30 via-transparent to-transparent z-10"></div>
+            <Image
+              src={project.thumb}
+              alt={`Realizace: ${project.title}`}
+              width={640}
+              loading="lazy"
+              class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+            />
+            <div class="absolute inset-0 z-10 flex items-center justify-center bg-[#1e3a5f]/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+              <div class="flex items-center justify-center w-12 h-12 rounded-full bg-orange-500 text-slate-900 shadow-lg">
+                <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M11 8v6"/><path d="M8 11h6"/></svg>
               </div>
             </div>
-          )}
-          
+          </div>
+
           <div class="relative p-8 flex flex-col flex-grow">
             <div class="mb-4">
               <span class="inline-flex items-center text-orange-800 text-xs uppercase tracking-wider border border-orange-500/30 bg-orange-500/10 px-3 py-1.5 rounded-full font-medium">
                 {project.badge}
               </span>
             </div>
-            
+
             <h3 class="text-xl font-bold text-slate-900 mb-3 min-h-[3.5rem] flex items-center">
               {project.title}
             </h3>
-            
+
             <p class="text-slate-600 mb-6 leading-relaxed text-sm line-clamp-3 flex-grow">
               {project.description}
             </p>
-            
+
             <div class="flex justify-between pt-6 border-t border-slate-200 mt-auto">
               <div>
                 <p class="text-slate-500 text-xs uppercase tracking-wider mb-1.5 font-medium">
@@ -69,8 +94,185 @@ import projects from '../data/projects.json';
               </div>
             </div>
           </div>
-        </div>
+
+          <button
+            type="button"
+            class="project-card absolute inset-0 z-20 cursor-pointer focus:outline-none"
+            data-index={index}
+            aria-label={`Zvětšit realizaci: ${project.title}`}
+          ></button>
+        </li>
       ))}
+    </ul>
+  </div>
+
+  <!-- Lightbox -->
+  <div
+    id="project-lightbox"
+    class="fixed inset-0 z-[60] hidden overflow-y-auto bg-slate-950/90 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="project-lightbox-title"
+  >
+    <button
+      type="button"
+      id="project-lightbox-close"
+      class="fixed top-4 right-4 z-10 p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors"
+      aria-label="Zavřít"
+    >
+      <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+
+    <div id="project-lightbox-scroller" class="min-h-full flex items-center justify-center p-4 pt-20 sm:p-6 sm:pt-20 lg:pt-6">
+      <div class="w-full max-w-7xl grid lg:grid-cols-[minmax(0,1fr)_20rem] gap-6 lg:gap-10 items-center">
+        <div class="relative flex items-center justify-center">
+          <img
+            id="project-lightbox-image"
+            src=""
+            alt=""
+            class="max-h-[50vh] lg:max-h-[85vh] w-auto rounded-lg shadow-2xl"
+          />
+
+          <button
+            type="button"
+            id="project-lightbox-prev"
+            class="absolute left-0 top-1/2 -translate-y-1/2 p-2 sm:p-3 rounded-full bg-slate-900/60 hover:bg-slate-900/90 text-white transition-colors"
+            aria-label="Předchozí realizace"
+          >
+            <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+
+          <button
+            type="button"
+            id="project-lightbox-next"
+            class="absolute right-0 top-1/2 -translate-y-1/2 p-2 sm:p-3 rounded-full bg-slate-900/60 hover:bg-slate-900/90 text-white transition-colors"
+            aria-label="Další realizace"
+          >
+            <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+
+        <div class="text-left">
+          <span
+            id="project-lightbox-badge"
+            class="inline-flex items-center text-orange-300 text-xs uppercase tracking-wider border border-orange-500/30 bg-orange-500/10 px-3 py-1.5 rounded-full font-medium"
+          ></span>
+          <h3 id="project-lightbox-title" class="text-xl md:text-2xl font-bold text-white mt-4 mb-3"></h3>
+          <p id="project-lightbox-description" class="text-slate-300 leading-relaxed text-sm md:text-base"></p>
+          <dl class="mt-6 pt-6 border-t border-white/10 space-y-4">
+            <div>
+              <dt class="text-slate-400 text-xs uppercase tracking-wider mb-1 font-medium">Metoda</dt>
+              <dd id="project-lightbox-method" class="text-white text-sm font-semibold"></dd>
+            </div>
+            <div>
+              <dt class="text-slate-400 text-xs uppercase tracking-wider mb-1 font-medium">Materiál</dt>
+              <dd id="project-lightbox-material" class="text-white text-sm font-semibold"></dd>
+            </div>
+          </dl>
+          <p id="project-lightbox-counter" class="mt-6 text-slate-500 text-xs tracking-wider"></p>
+        </div>
+      </div>
     </div>
   </div>
+
+  <script
+    is:inline
+    type="application/json"
+    id="project-lightbox-data"
+    set:html={JSON.stringify(
+      items.map((project) => ({
+        src: project.fullSrc,
+        title: project.title,
+        badge: project.badge,
+        method: project.method,
+        material: project.material,
+        description: project.description,
+      }))
+    )}
+  />
 </section>
+
+<script>
+  type ProjectData = {
+    src: string;
+    title: string;
+    badge: string;
+    method: string;
+    material: string;
+    description: string;
+  };
+
+  const dataEl = document.getElementById('project-lightbox-data');
+  const lightbox = document.getElementById('project-lightbox');
+  const image = document.getElementById('project-lightbox-image') as HTMLImageElement | null;
+  const badge = document.getElementById('project-lightbox-badge');
+  const title = document.getElementById('project-lightbox-title');
+  const description = document.getElementById('project-lightbox-description');
+  const method = document.getElementById('project-lightbox-method');
+  const material = document.getElementById('project-lightbox-material');
+  const counter = document.getElementById('project-lightbox-counter');
+  const closeButton = document.getElementById('project-lightbox-close');
+  const prevButton = document.getElementById('project-lightbox-prev');
+  const nextButton = document.getElementById('project-lightbox-next');
+  const cards = Array.from(document.querySelectorAll<HTMLButtonElement>('.project-card'));
+
+  if (dataEl && lightbox && image && badge && title && description && method && material) {
+    const projects: ProjectData[] = JSON.parse(dataEl.textContent || '[]');
+    let current = 0;
+    let lastFocused: HTMLElement | null = null;
+
+    function render(index: number) {
+      const project = projects[index];
+      if (!project) return;
+      current = index;
+      image!.src = project.src;
+      image!.alt = `Realizace: ${project.title}`;
+      badge!.textContent = project.badge;
+      title!.textContent = project.title;
+      description!.textContent = project.description;
+      method!.textContent = project.method;
+      material!.textContent = project.material;
+      if (counter) counter.textContent = `${index + 1} / ${projects.length}`;
+      lightbox!.scrollTop = 0;
+    }
+
+    function open(index: number) {
+      lastFocused = document.activeElement as HTMLElement | null;
+      render(index);
+      lightbox!.classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+      closeButton?.focus();
+    }
+
+    function close() {
+      lightbox!.classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+      lastFocused?.focus();
+    }
+
+    function step(delta: number) {
+      render((current + delta + projects.length) % projects.length);
+    }
+
+    cards.forEach((card) => {
+      card.addEventListener('click', () => open(Number(card.dataset.index)));
+    });
+
+    closeButton?.addEventListener('click', close);
+    prevButton?.addEventListener('click', () => step(-1));
+    nextButton?.addEventListener('click', () => step(1));
+
+    // Klik mimo obsah zavře, klik na obrázek nebo panel ne.
+    const scroller = document.getElementById('project-lightbox-scroller');
+    lightbox.addEventListener('click', (event) => {
+      if (event.target === lightbox || event.target === scroller) close();
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (lightbox.classList.contains('hidden')) return;
+      if (event.key === 'Escape') close();
+      if (event.key === 'ArrowLeft') step(-1);
+      if (event.key === 'ArrowRight') step(1);
+    });
+  }
+</script>
