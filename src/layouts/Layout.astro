@@ -7,7 +7,7 @@ interface Props {
 	description?: string;
 }
 
-const { title, description = "BRUTECH – svařování TIG/MIG, zámečnictví a inženýrské projektování. Zakázková výroba ocelových konstrukcí s technologiemi Migatronic ve Vysokém Mýtě a okolí." } = Astro.props;
+const { title, description = "BRUTECH – svařování TIG/MIG a zámečnictví. Zakázková výroba ocelových konstrukcí s technologiemi Migatronic ve Vysokém Mýtě a okolí." } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const ogImageURL = new URL('/og-image.png', Astro.site);
@@ -57,9 +57,8 @@ const businessSchema = {
     "Svařování TIG",
     "Svařování MIG/MAG",
     "Zámečnictví",
-    "Kovové konstrukce",
-    "Inženýrské projektování",
-    "3D modelování"
+    "Ocelové konstrukce",
+    "Svařence"
   ]
 };
 

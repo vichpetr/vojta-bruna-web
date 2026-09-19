@@ -11,23 +11,11 @@
     ]
   },
   {
-    "id": "engineering",
-    "title": "Inženýrské projektování",
-    "description": "Nabízíme komplexní řešení od prvotního návrhu až po realizaci. Projektujeme složité celky a vytváříme přesné 3D modely a technickou dokumentaci, která je základem úspěšných projektů.",
-    "features": [
-      "3D modelování",
-      "Výkresová dokumentace",
-      "Statické posouzení",
-      "Optimalizace nákladů"
-    ]
-  },
-  {
     "id": "locksmithing",
-    "title": "Zámečnictví & kovové konstrukce",
+    "title": "Zámečnictví & ocelové konstrukce",
     "description": "Realizujeme široké spektrum zámečnických prací – od ocelových konstrukcí a příhradových nosníků až po detailní interiérové prvky. Vše provádíme s důrazem na přesnost a dlouhou životnost.",
     "features": [
       "Ocelová schodiště a zábradlí",
-      "Brány a ploty",
       "Ocelové konstrukce a přístřešky",
       "Nerezové prvky"
     ]
