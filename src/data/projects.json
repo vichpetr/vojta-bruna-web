@@ -1,29 +1,74 @@
 [
   {
-    "id": "mailbox",
-    "badge": "ZAKÁZKOVÁ VÝROBA",
-    "title": "Designová ocelová schránka",
-    "description": "Návrh a výroba moderní poštovní schránky z lakované oceli s laserem pálenými detaily.",
-    "method": "TIG / MIG",
-    "material": "Ocel S235",
-    "image": "/images/project-mailbox.jpg"
-  },
-  {
-    "id": "gate",
-    "badge": "VYSOKÁ PŘESNOST",
-    "title": "Průmyslová brána s pohonem",
-    "description": "Kompletní realizace vjezdové brány od výroby ocelové konstrukce po osazení pohonu.",
-    "method": "MIG",
-    "material": "Ocel, žárový zinek",
-    "image": "/images/project-gate.jpg"
-  },
-  {
-    "id": "tank",
-    "badge": "NEREZOVÁ VÝROBA",
-    "title": "Zásobník pro potravinářství",
-    "description": "Svařování nerezové nádrže s vysokými nároky na hygienu provedení a kvalitu svarů.",
+    "id": "nerezove-potrubi-300mm",
+    "badge": "POTRUBNÍ ROZVODY",
+    "title": "Nerezové potrubí velkých průměrů",
+    "description": "Výroba nerezového potrubního dílu o průměru 300 mm s odbočkami a přírubovými spoji.",
     "method": "TIG",
-    "material": "Nerez AISI 304L",
-    "image": "/images/project-tank.jpg"
+    "material": "Nerez 1.4301",
+    "image": "nerezove-potrubi-300mm.jpg"
+  },
+  {
+    "id": "podstavec-varnice",
+    "badge": "POTRAVINÁŘSTVÍ",
+    "title": "Nerezový podstavec pod várnice",
+    "description": "Nosný podstavec pod várnice pro gastronomický provoz s čistě provedenými pohledovými svary.",
+    "method": "TIG",
+    "material": "Nerez",
+    "image": "podstavec-varnice.jpg"
+  },
+  {
+    "id": "forma-zavazi",
+    "badge": "ZAKÁZKOVÁ VÝROBA",
+    "title": "Ocelová forma závaží",
+    "description": "Svařovaná ocelová forma pro výrobu závaží včetně úchytů pro manipulaci.",
+    "method": "MIG / MAG",
+    "material": "Konstrukční ocel",
+    "image": "forma-zavazi.jpg"
+  },
+  {
+    "id": "cerpaci-stanice",
+    "badge": "POTRUBNÍ ROZVODY",
+    "title": "Čerpací stanice – nerezové potrubí",
+    "description": "Výroba a montáž nerezových potrubních rozvodů v technologické místnosti čerpací stanice.",
+    "method": "TIG",
+    "material": "Nerez",
+    "image": "cerpaci-stanice.jpg"
+  },
+  {
+    "id": "svarenec-strojirenstvi",
+    "badge": "STROJÍRENSTVÍ",
+    "title": "Ocelový svařenec pro strojírenský podnik",
+    "description": "Zakázková výroba nosného svařence z ocelových plechů s obrobeným pouzdrem pro strojírenského zákazníka.",
+    "method": "MAG",
+    "material": "Konstrukční ocel",
+    "image": "svarenec-strojirenstvi.jpg"
+  },
+  {
+    "id": "nerezova-udirna",
+    "badge": "POTRAVINÁŘSTVÍ",
+    "title": "Celonerezová udírna",
+    "description": "Udírna kompletně z nerezové oceli s kapacitou až 300 kg masa, včetně dvířek a topeniště.",
+    "method": "TIG",
+    "material": "Nerez",
+    "image": "nerezova-udirna.jpg"
+  },
+  {
+    "id": "podesta-nadrze",
+    "badge": "NEREZOVÁ VÝROBA",
+    "title": "Nerezová podesta k nádržím",
+    "description": "Obslužná nerezová podesta pro přístup k technologickým nádržím.",
+    "method": "TIG",
+    "material": "Nerez",
+    "image": "podesta-nadrze.jpg"
+  },
+  {
+    "id": "vyfuk-hayabusa",
+    "badge": "MOTORSPORT",
+    "title": "Nerezový výfuk pro závodní speciál",
+    "description": "Ručně skládaný nerezový výfuk na závodní speciál Hayabusa, svařovaný ze segmentů trubek.",
+    "method": "TIG",
+    "material": "Nerez",
+    "image": "vyfuk-hayabusa.jpg"
   }
 ]
