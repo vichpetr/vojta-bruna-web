@@ -4,7 +4,7 @@
     "name": "Migatronic Pi 350 AC/DC",
     "badge": "TIG SVAŘOVACÍ INVERTOR",
     "description": "Vysokovýkonný invertor pro nejnáročnější úlohy svařované metodou TIG. Ideální pro precizní svařování legovaných ocelí, hliníku a speciálních slitin.",
-    "image": "/images/migatronic_pi_350.jpg",
+    "image": "migatronic_pi_350.jpg",
     "specs": [
       { "label": "Proudový rozsah", "value": "5 – 350 A" },
       { "label": "Účinnost", "value": "88 %" },
@@ -18,7 +18,7 @@
     "name": "Migatronic Sigma Select 400 C",
     "badge": "MIG/MAG SVAŘOVACÍ SYSTÉM",
     "description": "Modulární svařovací systém pro metody MIG/MAG. Funkce DUO Plus™ vytváří svary se vzhledem blízkým metodě TIG při zachování rychlosti procesu MIG.",
-    "image": "/images/migatronic_sigma_select_400.jpg",
+    "image": "migatronic_sigma_select_400.jpg",
     "specs": [
       { "label": "Proudový rozsah", "value": "15 – 400 A" },
       { "label": "Účinnost", "value": "85 %" },
@@ -32,7 +32,7 @@
     "name": "Sloupová převodová vrtačka",
     "badge": "VRTÁNÍ",
     "description": "Robustní sloupová převodová vrtačka s litinovým stojanem a převodovou hlavou. Stůl s T-drážkami umožňuje pevné upnutí obrobku pro přesné vrtání otvorů do ocelových dílů a konstrukcí.",
-    "image": "/images/vrtacka.jpg",
+    "image": "vrtacka.jpg",
     "specs": [
       { "label": "Typ", "value": "Sloupová převodová" },
       { "label": "Konstrukce", "value": "Litinový stojan a hlava" },
@@ -45,7 +45,7 @@
     "name": "Pilous ARG 220 Plus",
     "badge": "PÁSOVÁ PILA",
     "description": "Gravitační pásová pila na kov s výkyvným ramenem z šedé litiny pro rovné i pokosové řezy. Robustní konstrukce s chlazením pásu zajišťuje přesné a čisté dělení profilů, trubek a tyčí.",
-    "image": "/images/pila.jpg",
+    "image": "pila.jpg",
     "specs": [
       { "label": "Max. průřez při 90°", "value": "⌀ 220 mm" },
       { "label": "Řez obdélníku", "value": "270 × 150 mm" },

@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import faqs from '../data/faq.json';
 import certifications from '../data/certifications.json';
+import services from '../data/services.json';
 
 interface Props {
 	title: string;
@@ -67,7 +68,15 @@ const businessSchema = {
     "Zámečnictví",
     "Ocelové konstrukce",
     "Svařence"
-  ]
+  ],
+  "makesOffer": services.map((service) => ({
+    "@type": "Offer",
+    "itemOffered": {
+      "@type": "Service",
+      "name": service.title,
+      "description": service.description
+    }
+  }))
 };
 
 // JSON-LD FAQPage Schema (generováno z FAQ sekce)
