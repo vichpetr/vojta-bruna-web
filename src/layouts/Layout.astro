@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import faqs from '../data/faq.json';
+import certifications from '../data/certifications.json';
 
 interface Props {
 	title: string;
@@ -51,7 +52,14 @@ const businessSchema = {
   "founder": {
     "@type": "Person",
     "name": "Vojtěch Brůna",
-    "jobTitle": "Svářeč a strojní inženýr"
+    "jobTitle": "Svářeč a strojní inženýr",
+    "hasCredential": certifications.map((cert) => ({
+      "@type": "EducationalOccupationalCredential",
+      "name": cert.title,
+      "credentialCategory": cert.badge,
+      "recognizedBy": { "@type": "Organization", "name": cert.issuer },
+      "dateCreated": cert.year
+    }))
   },
   "knowsAbout": [
     "Svařování TIG",
