@@ -1,5 +1,24 @@
 ---
+import { Image } from 'astro:assets';
 import machines from '../data/machines.json';
+
+// Fotky strojů žijí v src/assets, aby je Astro při buildu zmenšilo a převedlo do WebP.
+// Nový stroj = nahrát soubor sem a přidat záznam do src/data/machines.json.
+const sources = import.meta.glob<{ default: ImageMetadata }>(
+  '../assets/machines/*.{jpg,jpeg,png,webp}',
+  { eager: true }
+);
+
+const items = machines.map((machine) => {
+  if (!machine.image) return { ...machine, thumb: null };
+  const source = sources[`../assets/machines/${machine.image}`];
+  if (!source) {
+    throw new Error(
+      `Stroj "${machine.id}": chybí obrázek src/assets/machines/${machine.image}`
+    );
+  }
+  return { ...machine, thumb: source.default };
+});
 ---
 
 <section id="technologie" class="py-32 bg-slate-50">
@@ -17,16 +36,18 @@ import machines from '../data/machines.json';
     </div>
 
     <div class="space-y-24">
-      {machines.map((machine, index) => (
+      {items.map((machine, index) => (
         <div class="grid lg:grid-cols-2 gap-12 items-center">
           {index % 2 === 0 ? (
             <>
-              {machine.image && (
+              {machine.thumb && (
                 <div class="relative rounded-2xl overflow-hidden group">
                   <div class="absolute inset-0 bg-gradient-to-br from-orange-500/20 to-amber-500/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10"></div>
-                  <img
-                    src={machine.image}
+                  <Image
+                    src={machine.thumb}
                     alt={`${machine.name} – ${machine.badge.toLowerCase()}`}
+                    widths={[640, 960, 1280]}
+                    sizes="(min-width: 1024px) 50vw, 100vw"
                     loading="lazy"
                     class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-500"
                   />
@@ -77,12 +98,14 @@ import machines from '../data/machines.json';
                   ))}
                 </div>
               </div>
-              {machine.image && (
+              {machine.thumb && (
                 <div class="relative rounded-2xl overflow-hidden group">
                   <div class="absolute inset-0 bg-gradient-to-br from-orange-500/20 to-amber-500/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10"></div>
-                  <img
-                    src={machine.image}
+                  <Image
+                    src={machine.thumb}
                     alt={`${machine.name} – ${machine.badge.toLowerCase()}`}
+                    widths={[640, 960, 1280]}
+                    sizes="(min-width: 1024px) 50vw, 100vw"
                     loading="lazy"
                     class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-500"
                   />
