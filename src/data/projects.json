@@ -1,5 +1,15 @@
 [
   {
+    "id": "ramy-real-time",
+    "badge": "STROJÍRENSTVÍ",
+    "title": "Výroba rámů pro Real Time",
+    "description": "Výroba nosných rámů pro robotické pracoviště společnosti Real Time.",
+    "method": "Svařování",
+    "material": "Ocel",
+    "image": "ramy-real-time.jpg",
+    "additionalImages": ["ramy-real-time-detail.jpg"]
+  },
+  {
     "id": "nerezove-potrubi-300mm",
     "badge": "POTRUBNÍ ROZVODY",
     "title": "Nerezové potrubí velkých průměrů",
