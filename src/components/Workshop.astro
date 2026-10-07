@@ -35,15 +35,18 @@ const photos = [
     <div class="grid md:grid-cols-2 gap-8">
       {photos.map((photo) => (
         <figure class="overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
-          <Image
-            src={photo.image}
-            alt={photo.alt}
-            widths={[480, 768, 1024, 1280]}
-            sizes="(min-width: 1280px) 608px, (min-width: 768px) 50vw, 100vw"
-            format="webp"
-            loading="lazy"
-            class="w-full aspect-[4/3] object-cover"
-          />
+          <div class="relative overflow-hidden group">
+            <div class="absolute inset-0 bg-gradient-to-br from-orange-500/20 to-amber-500/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10"></div>
+            <Image
+              src={photo.image}
+              alt={photo.alt}
+              widths={[480, 768, 1024, 1280]}
+              sizes="(min-width: 1280px) 608px, (min-width: 768px) 50vw, 100vw"
+              format="webp"
+              loading="lazy"
+              class="w-full aspect-[4/3] object-cover transform group-hover:scale-105 transition-transform duration-500"
+            />
+          </div>
           <figcaption class="px-6 py-5 text-slate-600 text-sm leading-relaxed">{photo.caption}</figcaption>
         </figure>
       ))}
