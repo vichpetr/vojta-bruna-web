@@ -17,14 +17,20 @@ const items = await Promise.all(
         `Realizace "${project.id}": chybí obrázek src/assets/projects/${project.image}`
       );
     }
-    // Velká verze pro lightbox – načítá se až po otevření, proto jen URL.
-    const full = await getImage({
-      src: source.default,
-      width: Math.min(1600, source.default.width),
-      format: 'webp',
-      quality: 80,
-    });
-    return { ...project, thumb: source.default, fullSrc: full.src };
+    const fullImages = await Promise.all(
+      [project.image, ...(project.additionalImages ?? [])].map(async (filename) => {
+        const image = sources[`../assets/projects/${filename}`];
+        if (!image) throw new Error(`Realizace "${project.id}": chybí obrázek ${filename}`);
+        const full = await getImage({
+          src: image.default,
+          width: Math.min(1600, image.default.width),
+          format: 'webp',
+          quality: 80,
+        });
+        return full.src;
+      })
+    );
+    return { ...project, thumb: source.default, fullImages };
   })
 );
 ---
@@ -98,7 +104,7 @@ const items = await Promise.all(
           <button
             type="button"
             class="project-card absolute inset-0 z-20 cursor-pointer focus:outline-none"
-            data-index={index}
+            data-index={items.slice(0, index).reduce((total, item) => total + item.fullImages.length, 0)}
             aria-label={`Zvětšit realizaci: ${project.title}`}
           ></button>
         </li>
@@ -137,7 +143,7 @@ const items = await Promise.all(
             type="button"
             id="project-lightbox-prev"
             class="absolute left-0 top-1/2 -translate-y-1/2 p-2 sm:p-3 rounded-full bg-slate-900/60 hover:bg-slate-900/90 text-white transition-colors"
-            aria-label="Předchozí realizace"
+            aria-label="Předchozí fotografie"
           >
             <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
           </button>
@@ -146,7 +152,7 @@ const items = await Promise.all(
             type="button"
             id="project-lightbox-next"
             class="absolute right-0 top-1/2 -translate-y-1/2 p-2 sm:p-3 rounded-full bg-slate-900/60 hover:bg-slate-900/90 text-white transition-colors"
-            aria-label="Další realizace"
+            aria-label="Další fotografie"
           >
             <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
           </button>
@@ -180,14 +186,14 @@ const items = await Promise.all(
     type="application/json"
     id="project-lightbox-data"
     set:html={JSON.stringify(
-      items.map((project) => ({
-        src: project.fullSrc,
+      items.flatMap((project) => project.fullImages.map((src) => ({
+        src,
         title: project.title,
         badge: project.badge,
         method: project.method,
         material: project.material,
         description: project.description,
-      }))
+      })))
     )}
   />
 </section>

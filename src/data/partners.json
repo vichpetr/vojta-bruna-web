@@ -23,5 +23,30 @@
     "logo": "/images/partners/farma-bruna.png",
     "logoClass": "h-14",
     "wordmark": "Farma Brůna"
+  },
+  {
+    "id": "domino-hluboka",
+    "name": "Táborová základna DOMINO Hluboká",
+    "description": "Táborová základna v Hluboké u Skutče – Březinách",
+    "url": "https://www.dominohluboka.cz/",
+    "logo": "",
+    "logoClass": "",
+    "wordmark": "DOMINO Hluboká"
+  },
+  {
+    "id": "ala-repniky",
+    "name": "A L A, a.s. Řepníky",
+    "description": "Zemědělská společnost zaměřená na rostlinnou a živočišnou výrobu",
+    "url": "https://www.alarepniky.cz/",
+    "logo": "/images/partners/ala-repniky.png",
+    "logoClass": "max-h-14"
+  },
+  {
+    "id": "ekomonitor",
+    "name": "Vodní zdroje Ekomonitor spol. s r.o.",
+    "description": "Vodní hospodářství a ochrana životního prostředí",
+    "url": "https://www.ekomonitor.cz/",
+    "logo": "/images/partners/ekomonitor.svg",
+    "logoClass": "max-h-14"
   }
 ]

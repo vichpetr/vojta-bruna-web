@@ -24,13 +24,13 @@ import partners from '../data/partners.json';
             rel="noopener"
             class="group flex h-full flex-col items-center justify-between gap-6 rounded-2xl border border-slate-200 bg-white px-6 py-8 text-center transition-all duration-300 hover:-translate-y-1 hover:border-orange-500/50 hover:shadow-2xl hover:shadow-orange-500/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-500"
           >
-            <div class="flex h-20 items-center justify-center gap-3">
-              <img
+            <div class="flex h-20 w-full min-w-0 items-center justify-center gap-3">
+              {partner.logo && <img
                 src={partner.logo}
                 alt={partner.wordmark ? '' : `Logo ${partner.name}`}
                 loading="lazy"
                 class={`${partner.logoClass} w-auto max-w-full`}
-              />
+              />}
               {partner.wordmark && (
                 <span class="text-slate-900 text-2xl font-bold leading-tight">{partner.wordmark}</span>
               )}
