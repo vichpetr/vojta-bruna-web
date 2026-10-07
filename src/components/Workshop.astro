@@ -1,0 +1,52 @@
+---
+import { Image } from 'astro:assets';
+import overview from '../assets/workshop/dilna-celkovy-pohled.jpg';
+import workstation from '../assets/workshop/dilna-pracoviste.jpg';
+
+const photos = [
+  {
+    image: overview,
+    alt: 'Celkový pohled do dílny BRUTECH s pilou, pracovními stoly a svařovacím vybavením',
+    caption: 'Zázemí pro přípravu materiálu, svařování a sestavování konstrukcí.',
+  },
+  {
+    image: workstation,
+    alt: 'Pracoviště v dílně BRUTECH s rozpracovanými díly, nářadím a svařovací technikou',
+    caption: 'Pracovní stoly a svařovací technika při každodenní zakázkové výrobě.',
+  },
+];
+---
+
+<section id="dilna" class="py-24 bg-white" aria-labelledby="workshop-title">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="mb-12 max-w-3xl">
+      <div class="inline-flex items-center bg-orange-500/10 border border-orange-500/20 rounded-full px-4 py-2 mb-6">
+        <p class="text-orange-700 uppercase tracking-wider text-sm font-medium">Naše dílna</p>
+      </div>
+      <h2 id="workshop-title" class="text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
+        <span class="text-slate-900">Místo, kde vaše zakázka</span>{" "}
+        <span class="bg-gradient-to-r from-sky-500 to-sky-600 bg-clip-text text-transparent">dostává tvar.</span>
+      </h2>
+      <p class="text-slate-600 text-lg leading-relaxed">
+        V naší dílně připravujeme materiál, svařujeme jednotlivé díly a sestavujeme konstrukce.
+        Pracovní zázemí nám umožňuje navázat na každý krok výroby a věnovat pozornost detailům i výslednému zpracování.
+      </p>
+    </div>
+    <div class="grid md:grid-cols-2 gap-8">
+      {photos.map((photo) => (
+        <figure class="overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
+          <Image
+            src={photo.image}
+            alt={photo.alt}
+            widths={[480, 768, 1024, 1280]}
+            sizes="(min-width: 1280px) 608px, (min-width: 768px) 50vw, 100vw"
+            format="webp"
+            loading="lazy"
+            class="w-full aspect-[4/3] object-cover"
+          />
+          <figcaption class="px-6 py-5 text-slate-600 text-sm leading-relaxed">{photo.caption}</figcaption>
+        </figure>
+      ))}
+    </div>
+  </div>
+</section>
