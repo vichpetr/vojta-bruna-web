@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import overview from '../assets/workshop/dilna-celkovy-pohled.jpg';
 import workstation from '../assets/workshop/dilna-pracoviste.jpg';
+import construction from '../assets/workshop/dilna-vyroba-konstrukce.jpg';
 
 const photos = [
   {
@@ -13,6 +14,11 @@ const photos = [
     image: workstation,
     alt: 'Pracoviště v dílně BRUTECH s rozpracovanými díly, nářadím a svařovací technikou',
     caption: 'Pracovní stoly a svařovací technika při každodenní zakázkové výrobě.',
+  },
+  {
+    image: construction,
+    alt: 'Rozpracovaná ocelová rámová konstrukce v dílně BRUTECH',
+    caption: 'Sestavování ocelové konstrukce přímo v naší dílně.',
   },
 ];
 ---
@@ -32,7 +38,7 @@ const photos = [
         Pracovní zázemí nám umožňuje navázat na každý krok výroby a věnovat pozornost detailům i výslednému zpracování.
       </p>
     </div>
-    <div class="grid md:grid-cols-2 gap-8">
+    <div class="grid md:grid-cols-3 gap-6">
       {photos.map((photo) => (
         <figure class="overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
           <div class="relative overflow-hidden group">
@@ -41,7 +47,7 @@ const photos = [
               src={photo.image}
               alt={photo.alt}
               widths={[480, 768, 1024, 1280]}
-              sizes="(min-width: 1280px) 608px, (min-width: 768px) 50vw, 100vw"
+              sizes="(min-width: 1280px) 400px, (min-width: 768px) 33vw, 100vw"
               format="webp"
               loading="lazy"
               class="w-full aspect-[4/3] object-cover transform group-hover:scale-105 transition-transform duration-500"
