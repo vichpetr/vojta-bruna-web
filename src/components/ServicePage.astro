@@ -1,0 +1,107 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Layout from '../layouts/Layout.astro';
+import Navbar from './Navbar.astro';
+import Footer from './Footer.astro';
+import projects from '../data/projects.json';
+import services from '../data/services.json';
+import { serviceDetails } from '../data/service-details';
+
+interface Props {
+  detail: typeof serviceDetails[number];
+}
+const { detail } = Astro.props;
+const sources = import.meta.glob<{ default: ImageMetadata }>('../assets/projects/*.{jpg,jpeg,png,webp}', { eager: true });
+const references = detail.projectIds.map(id => {
+  const project = projects.find(item => item.id === id);
+  if (!project) throw new Error(`Neznámá reference: ${id}`);
+  const source = sources[`../assets/projects/${project.image}`];
+  if (!source) throw new Error(`Chybí obrázek reference: ${project.image}`);
+  return { ...project, image: source.default };
+});
+const related = serviceDetails.find(item => item.slug !== detail.slug)!;
+const service = services.find(item => item.id === detail.serviceId)!;
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  '@id': new URL(`/${detail.slug}/#sluzba`, Astro.site).href,
+  name: detail.heading,
+  description: detail.description,
+  url: new URL(`/${detail.slug}/`, Astro.site).href,
+  provider: { '@id': new URL('/#firma', Astro.site).href },
+  areaServed: ['Pardubický kraj', 'Královéhradecký kraj']
+};
+---
+
+<Layout title={detail.title} description={detail.description} includeFAQ={false}>
+  <Navbar />
+  <main>
+    <section class="bg-gradient-to-br from-slate-50 to-sky-50 pt-16 pb-20 md:pt-24 md:pb-28">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <nav aria-label="Drobečková navigace" class="text-sm text-slate-600 mb-10">
+          <a href="/" class="hover:text-orange-700 underline">BRUTECH</a>
+          <span aria-hidden="true" class="mx-2">/</span>
+          <a href="/#sluzby" class="hover:text-orange-700 underline">Služby</a>
+          <span aria-hidden="true" class="mx-2">/</span>
+          <span aria-current="page">{service.title}</span>
+        </nav>
+        <p class="text-orange-700 text-sm font-semibold uppercase tracking-wider mb-5">Libecina · Vysoké Mýto</p>
+        <h1 class="max-w-5xl text-4xl md:text-5xl lg:text-6xl leading-tight font-bold text-slate-900 mb-8">{detail.heading}</h1>
+        <p class="max-w-3xl text-lg md:text-xl text-slate-700 leading-relaxed mb-10">{detail.intro}</p>
+        <a href="/#kontakt" class="inline-block bg-orange-500 hover:bg-orange-600 text-slate-900 px-7 py-4 rounded-xl font-bold">Probrat zakázku</a>
+      </div>
+    </section>
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+      <div class="grid md:grid-cols-3 gap-8">
+        {detail.sections.map(section => (
+          <article class="bg-white border border-slate-200 rounded-2xl p-7">
+            <h2 class="text-2xl font-bold mb-4">{section.heading}</h2>
+            <p class="text-slate-600 leading-relaxed">{section.text}</p>
+          </article>
+        ))}
+      </div>
+      <a href="/#technologie" class="inline-block mt-8 text-orange-700 font-semibold underline">Prohlédnout vybavení dílny</a>
+      <a href="/#certifikace" class="inline-block mt-8 ml-0 sm:ml-6 text-orange-700 font-semibold underline">Svářečské certifikáty</a>
+    </section>
+    <section class="bg-white py-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h2 class="text-3xl md:text-4xl font-bold mb-10">Ukázky naší práce</h2>
+        <div class="grid md:grid-cols-3 gap-8">
+          {references.map(project => (
+            <article class="border border-slate-200 rounded-2xl overflow-hidden">
+              <Image src={project.image} alt={project.title} widths={[480, 768]} sizes="(min-width: 768px) 33vw, 100vw" width={768} format="webp" loading="lazy" class="w-full aspect-[4/3] object-cover" />
+              <div class="p-6">
+                <h3 class="text-xl font-bold mb-3">{project.title}</h3>
+                <p class="text-slate-600 leading-relaxed">{project.description}</p>
+                <p class="text-sm text-slate-600 mt-4">{project.method} · {project.material}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+        <a href="/#projekty" class="inline-block mt-8 text-orange-700 font-semibold underline">Všechny realizace</a>
+      </div>
+    </section>
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+      <div class="grid md:grid-cols-2 gap-12">
+        <div>
+          <h2 class="text-3xl font-bold mb-6">Co připravit k poptávce</h2>
+          <ul class="space-y-3 text-slate-700 list-disc pl-5">{detail.inputs.map(input => <li>{input}</li>)}</ul>
+        </div>
+        <div>
+          <h2 class="text-3xl font-bold mb-6">Domluvme se na provedení</h2>
+          <p class="text-slate-600 leading-relaxed mb-6">{detail.closing}</p>
+          <a href="/#kontakt" class="inline-block bg-orange-500 hover:bg-orange-600 text-slate-900 px-7 py-4 rounded-xl font-bold">Odeslat nezávaznou poptávku</a>
+          <p class="mt-6 text-slate-600">Vojtěch Brůna · Libecina 29</p>
+          <a href="tel:+420776023295" class="text-orange-700 underline">+420 776 023 295</a>
+        </div>
+      </div>
+      <div class="border-t border-slate-200 mt-16 pt-8">
+        <h2 class="text-xl font-bold mb-3">Další služby BRUTECH</h2>
+        <a href={`/${related.slug}/`} class="text-orange-700 font-semibold underline">{related.heading}</a>
+      </div>
+    </section>
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />
+  </main>
+  <Footer />
+</Layout>

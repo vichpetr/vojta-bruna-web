@@ -1,4 +1,5 @@
 ---
+const homePrefix = Astro.url.pathname === "/" ? "" : "/";
 ---
 
 <header class="fixed top-0 left-0 right-0 z-50 bg-[#1e3a5f]/95 backdrop-blur-md border-b border-white/10">
@@ -6,7 +7,7 @@
     <div class="flex justify-between items-center h-20">
       <!-- Logo -->
       <div class="flex-shrink-0">
-        <a href="#hero" class="flex items-center group">
+        <a href={`${homePrefix}#hero`} class="flex items-center group">
           <img
             src="/logo-brutech-white.svg"
             alt="BRUTECH – sváření a zámečnictví"
@@ -19,44 +20,44 @@
 
       <!-- Desktop Navigation -->
       <div class="hidden lg:flex items-center gap-1">
-        <a 
-          href="#sluzby" 
+        <a
+          href={`${homePrefix}#sluzby`}
           class="text-slate-300 hover:text-white transition-all px-4 py-2 rounded-lg hover:bg-white/10 text-sm font-medium"
         >
           Služby
         </a>
-        <a 
-          href="#technologie" 
+        <a
+          href={`${homePrefix}#technologie`}
           class="text-slate-300 hover:text-white transition-all px-4 py-2 rounded-lg hover:bg-white/10 text-sm font-medium"
         >
           Technologie
         </a>
         <a
-          href="#certifikace"
+          href={`${homePrefix}#certifikace`}
           class="text-slate-300 hover:text-white transition-all px-4 py-2 rounded-lg hover:bg-white/10 text-sm font-medium"
         >
           Certifikace
         </a>
         <a
-          href="#projekty"
+          href={`${homePrefix}#projekty`}
           class="text-slate-300 hover:text-white transition-all px-4 py-2 rounded-lg hover:bg-white/10 text-sm font-medium"
         >
           Reference
         </a>
-        <a 
-          href="#faq" 
+        <a
+          href={`${homePrefix}#faq`}
           class="text-slate-300 hover:text-white transition-all px-4 py-2 rounded-lg hover:bg-white/10 text-sm font-medium"
         >
           FAQ
         </a>
         <a
-          href="#spoluprace"
+          href={`${homePrefix}#spoluprace`}
           class="text-slate-300 hover:text-white transition-all px-4 py-2 rounded-lg hover:bg-white/10 text-sm font-medium"
         >
           Spolupráce
         </a>
-        <a 
-          href="#kontakt" 
+        <a
+          href={`${homePrefix}#kontakt`}
           class="bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-slate-900 px-6 py-2.5 rounded-lg transition-all shadow-lg shadow-orange-500/25 hover:shadow-orange-500/40 ml-2 text-sm font-bold"
         >
           Kontakt
@@ -78,45 +79,45 @@
 
     <!-- Mobile Navigation -->
     <div id="mobile-menu" class="hidden lg:hidden py-4 space-y-2 border-t border-white/10">
-      <a 
-        href="#sluzby" 
+      <a
+        href={`${homePrefix}#sluzby`}
         class="block w-full text-left text-slate-300 hover:text-white hover:bg-white/10 transition-all py-3 px-4 rounded-lg mobile-link"
       >
         Služby
       </a>
-      <a 
-        href="#technologie" 
+      <a
+        href={`${homePrefix}#technologie`}
         class="block w-full text-left text-slate-300 hover:text-white hover:bg-white/10 transition-all py-3 px-4 rounded-lg mobile-link"
       >
         Technologie
       </a>
       <a
-        href="#certifikace"
+        href={`${homePrefix}#certifikace`}
         class="block w-full text-left text-slate-300 hover:text-white hover:bg-white/10 transition-all py-3 px-4 rounded-lg mobile-link"
       >
         Certifikace
       </a>
       <a
-        href="#projekty"
+        href={`${homePrefix}#projekty`}
         class="block w-full text-left text-slate-300 hover:text-white hover:bg-white/10 transition-all py-3 px-4 rounded-lg mobile-link"
       >
         Reference
       </a>
-      <a 
-        href="#faq" 
+      <a
+        href={`${homePrefix}#faq`}
         class="block w-full text-left text-slate-300 hover:text-white hover:bg-white/10 transition-all py-3 px-4 rounded-lg mobile-link"
       >
         FAQ
       </a>
       <a
-        href="#spoluprace"
+        href={`${homePrefix}#spoluprace`}
         class="block w-full text-left text-slate-300 hover:text-white hover:bg-white/10 transition-all py-3 px-4 rounded-lg mobile-link"
       >
         Spolupráce
       </a>
       <div class="px-4 pt-2">
-        <a 
-          href="#kontakt" 
+        <a
+          href={`${homePrefix}#kontakt`}
           class="block w-full text-center bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-slate-900 px-6 py-3 rounded-lg transition-all shadow-lg shadow-orange-500/25 mobile-link font-bold"
         >
           Kontakt

@@ -7,9 +7,10 @@ import services from '../data/services.json';
 interface Props {
 	title: string;
 	description?: string;
+	includeFAQ?: boolean;
 }
 
-const { title, description = "BRUTECH – svařování TIG/MIG a zámečnictví. Zakázková výroba ocelových konstrukcí s technologiemi Migatronic ve Vysokém Mýtě a okolí." } = Astro.props;
+const { title, includeFAQ = true, description = "BRUTECH – svařování TIG/MIG a zámečnictví. Zakázková výroba ocelových konstrukcí s technologiemi Migatronic ve Vysokém Mýtě a okolí." } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const ogImageURL = new URL('/og-image.png', Astro.site);
@@ -21,7 +22,7 @@ const businessSchema = {
   "@type": "LocalBusiness",
   "@id": new URL('/#firma', Astro.site).href,
   "name": "BRUTECH – Vojtěch Brůna, sváření a zámečnictví",
-  "url": canonicalURL.href,
+  "url": new URL("/", Astro.site).href,
   "image": ogImageURL.href,
   "logo": logoURL.href,
   "description": description,
@@ -131,7 +132,7 @@ const faqSchema = {
 
 		<!-- Schema.org JSON-LD -->
 		<script is:inline type="application/ld+json" set:html={JSON.stringify(businessSchema)} />
-		<script is:inline type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+		{includeFAQ && <script is:inline type="application/ld+json" set:html={JSON.stringify(faqSchema)} />}
 	</head>
 	<body class="bg-slate-50 text-slate-900 font-sans selection:bg-orange-500 selection:text-white pt-16 md:pt-20">
 		<slot />

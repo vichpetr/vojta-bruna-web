@@ -1,0 +1,6 @@
+---
+import ServicePage from '../components/ServicePage.astro';
+import { serviceDetails } from '../data/service-details';
+const detail = serviceDetails.find(item => item.slug === 'svarovani')!;
+---
+<ServicePage detail={detail} />
