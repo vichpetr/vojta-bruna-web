@@ -1,22 +1,67 @@
 [
   {
     "id": "welding",
+    "slug": "svarovani",
     "title": "Svařování TIG / MIG / MAG",
+    "pageTitle": "Svařování TIG, MIG a MAG ve Vysokém Mýtě",
+    "metaDescription": "Svařování TIG/MIG/MAG nerezové oceli a hliníku ve Vysokém Mýtě. Technika Migatronic, stehování TIG-A-Tack®, zakázky v Pardubickém a Královéhradeckém kraji.",
     "description": "Specializujeme se na precizní svařování metodou TIG. Funkce TIG-A-Tack® nám navíc umožňuje rychlé a čisté stehování sestav bez dodatečného broušení. Díky špičkovému vybavení Migatronic dosahujeme prvotřídních výsledků u nerezové oceli i hliníku.",
     "features": [
       "Svařování nerezové oceli a hliníku",
       "Vysoká estetika pohledových svarů",
       "Rychlé stehování TIG-A-Tack®",
       "Konzultace a návrh technologie"
+    ],
+    "machines": [
+      "migatronic-pi-350",
+      "migatronic-sigma-select-400"
+    ],
+    "certifications": [
+      "en-iso-9606-1-141-fm5-d10-ped",
+      "en-iso-9606-1-141-fm5-d50-ped",
+      "en-iso-9606-1-141-fm5-anb",
+      "en-iso-9606-1-141-fm1-anb",
+      "en-iso-9606-2-141-hlinik",
+      "en-287-1-135-nerez",
+      "en-1418-svarecsky-operator",
+      "zk-141-w01-zakladni-kurz-tig",
+      "zk-135-w01-zakladni-kurz-mig-mag"
+    ],
+    "projects": [
+      "nerezove-potrubi-300mm",
+      "cerpaci-stanice",
+      "nerezova-udirna",
+      "podstavec-varnice",
+      "podesta-nadrze",
+      "vyfuk-hayabusa",
+      "forma-zavazi",
+      "svarenec-strojirenstvi"
     ]
   },
   {
     "id": "locksmithing",
+    "slug": "zamecnictvi",
     "title": "Zámečnictví & ocelové konstrukce",
+    "pageTitle": "Zámečnictví a ocelové konstrukce ve Vysokém Mýtě",
+    "metaDescription": "Zámečnické práce a ocelové konstrukce na zakázku ve Vysokém Mýtě: přístřešky, příhradové nosníky, nerezové prvky. Pardubický a Královéhradecký kraj.",
     "description": "Realizujeme široké spektrum zámečnických prací – od ocelových konstrukcí a příhradových nosníků až po detailní interiérové prvky. Vše provádíme s důrazem na přesnost a dlouhou životnost.",
     "features": [
       "Ocelové konstrukce a přístřešky",
       "Nerezové prvky"
+    ],
+    "machines": [
+      "migatronic-sigma-select-400",
+      "sloupova-vrtacka",
+      "pilous-arg-220"
+    ],
+    "certifications": [
+      "en-iso-9606-1-141-fm1-anb",
+      "en-287-1-135-nerez"
+    ],
+    "projects": [
+      "ramy-real-time",
+      "forma-zavazi",
+      "svarenec-strojirenstvi"
     ]
   }
 ]

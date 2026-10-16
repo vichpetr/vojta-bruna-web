@@ -1,0 +1,180 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Navbar from '../../components/Navbar.astro';
+import Footer from '../../components/Footer.astro';
+import services from '../../data/services.json';
+import machines from '../../data/machines.json';
+import certifications from '../../data/certifications.json';
+import projects from '../../data/projects.json';
+
+type Service = (typeof services)[number];
+
+export function getStaticPaths() {
+  const pick = <T extends { id: string }>(source: T[], ids: string[], service: string, kind: string) =>
+    ids.map((id) => {
+      const item = source.find((entry) => entry.id === id);
+      if (!item) throw new Error(`Služba "${service}": neznámé ${kind} "${id}"`);
+      return item;
+    });
+
+  return services.map((service) => ({
+    params: { slug: service.slug },
+    props: {
+      service,
+      relatedMachines: pick(machines, service.machines, service.id, 'zařízení'),
+      relatedCertifications: pick(certifications, service.certifications, service.id, 'osvědčení'),
+      relatedProjects: pick(projects, service.projects, service.id, 'realizace'),
+      otherServices: services.filter((other) => other.id !== service.id),
+    },
+  }));
+}
+
+const { service, relatedMachines, relatedCertifications, relatedProjects, otherServices } = Astro.props;
+
+const pageURL = new URL(Astro.url.pathname, Astro.site).href;
+const businessId = new URL('/#firma', Astro.site).href;
+
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: service.pageTitle,
+    description: service.description,
+    url: pageURL,
+    provider: { '@id': businessId },
+    areaServed: [
+      { '@type': 'AdministrativeArea', name: 'Pardubický kraj' },
+      { '@type': 'AdministrativeArea', name: 'Královéhradecký kraj' },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'BRUTECH', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: service.title, item: pageURL },
+    ],
+  },
+];
+---
+
+<Layout
+  title={`${service.pageTitle} | BRUTECH`}
+  description={service.metaDescription}
+  includeFaq={false}
+  structuredData={structuredData}
+>
+  <Navbar />
+  <main>
+    <section class="bg-gradient-to-b from-slate-50 to-white pt-16 pb-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <nav aria-label="Drobečková navigace" class="text-sm text-slate-600 mb-8">
+          <a href="/" class="hover:text-orange-700 underline-offset-4 hover:underline">BRUTECH</a>
+          <span aria-hidden="true" class="mx-2">/</span>
+          <span>{service.title}</span>
+        </nav>
+
+        <div class="max-w-3xl">
+          <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold text-slate-900 mb-8 leading-tight">
+            {service.pageTitle}
+          </h1>
+          <p class="text-slate-700 text-lg md:text-xl leading-relaxed mb-8">
+            {service.description}
+          </p>
+          <ul class="space-y-3 mb-10">
+            {service.features.map((feature) => (
+              <li class="flex items-start gap-3 text-slate-700">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-orange-700 flex-shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                  <polyline points="22 4 12 14.01 9 11.01" />
+                </svg>
+                <span>{feature}</span>
+              </li>
+            ))}
+          </ul>
+          <a
+            href="/#kontakt"
+            class="inline-block bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-slate-900 px-8 py-4 rounded-xl transition-all font-bold shadow-xl shadow-orange-500/25"
+          >
+            Konzultace zdarma
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-20 bg-white">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h2 class="text-3xl md:text-4xl font-bold text-slate-900 mb-10">Na čem pracujeme</h2>
+        <div class="grid md:grid-cols-2 gap-8">
+          {relatedMachines.map((machine) => (
+            <article class="border border-slate-200 rounded-2xl p-8">
+              <p class="text-orange-800 text-xs uppercase tracking-wider font-medium mb-3">{machine.badge}</p>
+              <h3 class="text-2xl font-bold text-slate-900 mb-3">{machine.name}</h3>
+              <p class="text-slate-600 leading-relaxed mb-6">{machine.description}</p>
+              <dl class="grid grid-cols-2 gap-6">
+                {machine.specs.map((spec) => (
+                  <div class="border-l-2 border-orange-500 pl-4">
+                    <dt class="text-slate-500 text-xs uppercase tracking-wider mb-1">{spec.label}</dt>
+                    <dd class="text-slate-900 font-semibold">{spec.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="py-20 bg-slate-50">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h2 class="text-3xl md:text-4xl font-bold text-slate-900 mb-10">Kvalifikace svářeče</h2>
+        <ul class="grid md:grid-cols-2 gap-6">
+          {relatedCertifications.map((cert) => (
+            <li class="bg-white border border-slate-200 rounded-2xl p-6">
+              <p class="text-orange-800 text-xs uppercase tracking-wider font-medium mb-2">{cert.badge}</p>
+              <h3 class="text-lg font-bold text-slate-900 mb-2">{cert.title}</h3>
+              <p class="text-slate-600 leading-relaxed mb-3">{cert.description}</p>
+              <p class="text-slate-500 text-sm">{cert.issuer}, {cert.year}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="py-20 bg-white">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-wrap items-baseline justify-between gap-4 mb-10">
+          <h2 class="text-3xl md:text-4xl font-bold text-slate-900">Vybrané realizace</h2>
+          <a href="/#projekty" class="text-orange-800 font-medium underline underline-offset-4">Všechny reference</a>
+        </div>
+        <ul class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {relatedProjects.map((project) => (
+            <li class="border border-slate-200 rounded-2xl p-6">
+              <p class="text-orange-800 text-xs uppercase tracking-wider font-medium mb-2">{project.badge}</p>
+              <h3 class="text-lg font-bold text-slate-900 mb-2">{project.title}</h3>
+              <p class="text-slate-600 leading-relaxed mb-4">{project.description}</p>
+              <p class="text-slate-500 text-sm">{project.method} · {project.material}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="py-20 bg-slate-50">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-6">
+        <p class="text-slate-700 text-lg max-w-2xl">
+          Působíme ve Vysokém Mýtě a v Pardubickém a Královéhradeckém kraji, u větších celků v celé ČR.
+        </p>
+        <div class="flex flex-wrap gap-4">
+          {otherServices.map((other: Service) => (
+            <a href={`/sluzby/${other.slug}/`} class="border-2 border-sky-500/40 hover:border-sky-500 bg-sky-50 text-sky-700 px-6 py-3 rounded-xl font-semibold">
+              {other.title}
+            </a>
+          ))}
+          <a href="/#kontakt" class="bg-slate-900 text-white px-6 py-3 rounded-xl font-semibold">Napsat poptávku</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</Layout>
