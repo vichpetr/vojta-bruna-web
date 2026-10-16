@@ -1,4 +1,4 @@
-# Project Rules: Vojtěch Brůna - Sváření a zámečnictví
+# Project Rules: Vojtěch Brůna - Svařování a zámečnictví
 
 ## Development Principles
 - **Semantic HTML5:** Always use correct semantic tags (header, main, section, footer, article, etc.).
