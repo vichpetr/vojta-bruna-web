@@ -46,6 +46,9 @@ import services from '../data/services.json';
                 </li>
               ))}
             </ul>
+            <a href={`/sluzby/${service.slug}/`} class="inline-block mt-8 text-orange-800 font-semibold underline underline-offset-4 hover:text-orange-900">
+              Více o službě: {service.pageTitle}
+            </a>
           </div>
         </div>
       ))}
