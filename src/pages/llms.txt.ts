@@ -6,7 +6,7 @@ import faqs from '../data/faq.json';
 import partners from '../data/partners.json';
 
 export const GET: APIRoute = ({ site }) => {
-  const body = `# BRUTECH – sváření a zámečnictví (Vojtěch Brůna)
+  const body = `# BRUTECH – svařování a zámečnictví (Vojtěch Brůna)
 
 > Řemeslná firma zaměřená na svařování TIG/MIG/MAG, zámečnictví, výrobu ocelových konstrukcí
 > a svařenců.
