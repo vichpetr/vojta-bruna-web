@@ -4,7 +4,7 @@
     "slug": "arcan",
     "name": "ARCAN",
     "badge": "Nový produkt",
-    "status": "Hotový prototyp",
+    "status": "Funkční výrobek",
     "tagline": "Nářadí, hygiena a pitná voda po ruce. Opravy přímo u stroje.",
     "pageTitle": "ARCAN – závaží na traktor s mobilní dílnou",
     "h1": "ARCAN – multifunkční závaží na traktor s mobilní dílnou, vodou a světlem",
@@ -135,7 +135,7 @@
       }
     ],
     "specs": [
-      { "label": "Stav", "value": "Hotový prototyp, hledáme první zákazníky" },
+      { "label": "Stav", "value": "Funkční výrobek, hledáme první zákazníky" },
       { "label": "Celková hmotnost", "value": "až 1 500 kg" },
       { "label": "Uchycení", "value": "Přední i zadní tříbodový závěs" },
       { "label": "Konstrukce", "value": "Robustní svařená ocel" },
@@ -178,7 +178,7 @@
       },
       {
         "question": "Kdy lze ARCAN dodat?",
-        "answer": "Prototyp je hotový a hledáme první zákazníky. Termín dodání závisí na konfiguraci, a proto ho domluvíme v nabídce. V poptávce můžete uvést požadovaný termín."
+        "answer": "ARCAN je funkční výrobek a hledáme první zákazníky. Termín dodání závisí na konfiguraci, a proto ho domluvíme v nabídce. V poptávce můžete uvést požadovaný termín."
       }
     ]
   }
