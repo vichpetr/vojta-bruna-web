@@ -1,0 +1,375 @@
+---
+import { TURNSTILE_SITE_KEY } from '../lib/turnstile';
+
+interface Props {
+  productId: string;
+  productName: string;
+}
+
+const { productId, productName } = Astro.props;
+
+const labelClass = 'text-slate-600 text-sm uppercase tracking-wider mb-3 block font-medium';
+const inputClass =
+  'w-full bg-white border border-slate-300 rounded-xl px-4 py-3.5 text-slate-900 placeholder:text-slate-600 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20 transition-all aria-[invalid=true]:border-red-500 aria-[invalid=true]:focus:border-red-500 aria-[invalid=true]:focus:ring-red-500/30';
+const optional = '<span class="text-slate-500 normal-case tracking-normal">(nepovinné)</span>';
+---
+
+<section id="poptavka" class="py-24 bg-gradient-to-b from-slate-50 via-white to-slate-50" aria-labelledby="quote-title">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid lg:grid-cols-2 gap-16">
+      <div>
+        <div class="inline-flex items-center gap-2 bg-gradient-to-r from-orange-500/10 to-amber-500/10 border border-orange-500/20 rounded-full px-4 py-2 mb-6">
+          <p class="text-orange-700 uppercase tracking-wider text-sm font-medium">Cenová nabídka</p>
+        </div>
+        <h2 id="quote-title" class="text-3xl md:text-4xl lg:text-5xl font-bold mb-8 leading-tight">
+          <span class="text-slate-900">Poptejte</span>{" "}
+          <span class="bg-gradient-to-r from-sky-500 to-sky-600 bg-clip-text text-transparent">{productName}.</span>
+        </h2>
+        <p class="text-slate-600 text-lg mb-10 leading-relaxed">
+          Cena závisí na konfiguraci a počtu kusů. Zadejte, kolik kusů potřebujete, a do poznámky napište typ stroje
+          a požadované vybavení. Nabídku vám připravíme na míru.
+        </p>
+
+        <ol class="space-y-6 mb-12">
+          <li class="flex items-start gap-4">
+            <span class="flex-shrink-0 w-9 h-9 rounded-full bg-orange-500 text-slate-900 font-bold flex items-center justify-center" aria-hidden="true">1</span>
+            <p class="text-slate-700 leading-relaxed pt-1"><strong class="text-slate-900">Odešlete nezávaznou poptávku.</strong> Stačí kontakt a počet kusů, zbytek je nepovinný.</p>
+          </li>
+          <li class="flex items-start gap-4">
+            <span class="flex-shrink-0 w-9 h-9 rounded-full bg-orange-500 text-slate-900 font-bold flex items-center justify-center" aria-hidden="true">2</span>
+            <p class="text-slate-700 leading-relaxed pt-1"><strong class="text-slate-900">Ozveme se do dvou pracovních dnů</strong> a doladíme konfiguraci a uchycení na váš stroj.</p>
+          </li>
+          <li class="flex items-start gap-4">
+            <span class="flex-shrink-0 w-9 h-9 rounded-full bg-orange-500 text-slate-900 font-bold flex items-center justify-center" aria-hidden="true">3</span>
+            <p class="text-slate-700 leading-relaxed pt-1"><strong class="text-slate-900">Dostanete cenovou nabídku</strong> s termínem dodání.</p>
+          </li>
+        </ol>
+
+        <p class="text-slate-600 leading-relaxed">
+          Raději mluvíte? Zavolejte Vojtěchu Brůnovi na
+          <a href="tel:+420776023295" class="text-orange-800 font-semibold underline underline-offset-4 hover:text-orange-900">+420 776 023 295</a>
+          nebo napište na
+          <a href="mailto:vojtech.bruna@bru-tech.cz" class="text-orange-800 font-semibold underline underline-offset-4 hover:text-orange-900">vojtech.bruna@bru-tech.cz</a>.
+        </p>
+      </div>
+
+      <div class="relative bg-white border border-slate-200 rounded-2xl p-8 lg:p-10">
+        <div class="absolute inset-0 bg-gradient-to-br from-orange-500/5 to-amber-500/5 rounded-2xl"></div>
+
+        <form id="quote-form" novalidate class="relative space-y-6" data-product={productId}>
+          <div class="absolute left-[-9999px] top-0 w-px h-px overflow-hidden" aria-hidden="true">
+            <label for="quote-website">Toto pole nevyplňujte</label>
+            <input type="text" id="quote-website" name="website" tabindex="-1" autocomplete="off" />
+          </div>
+
+          <div class="grid md:grid-cols-2 gap-6">
+            <div>
+              <label for="quote-name" class={labelClass}>Jméno a příjmení</label>
+              <input type="text" id="quote-name" name="name" autocomplete="name" required aria-describedby="quote-error-name" placeholder="Jan Novák" class={inputClass} />
+              <p id="quote-error-name" class="hidden text-red-600 text-sm mt-2"></p>
+            </div>
+            <div>
+              <label for="quote-email" class={labelClass}>E-mail</label>
+              <input type="email" id="quote-email" name="email" autocomplete="email" required aria-describedby="quote-error-email" placeholder="email@priklad.cz" class={inputClass} />
+              <p id="quote-error-email" class="hidden text-red-600 text-sm mt-2"></p>
+            </div>
+          </div>
+
+          <div class="grid md:grid-cols-2 gap-6">
+            <div>
+              <label for="quote-phone" class={labelClass}>Telefon <Fragment set:html={optional} /></label>
+              <input type="tel" id="quote-phone" name="phone" autocomplete="tel" inputmode="tel" aria-describedby="quote-error-phone" placeholder="+420 777 123 456" class={inputClass} />
+              <p id="quote-error-phone" class="hidden text-red-600 text-sm mt-2"></p>
+            </div>
+            <div>
+              <label for="quote-company" class={labelClass}>Firma <Fragment set:html={optional} /></label>
+              <input type="text" id="quote-company" name="company" autocomplete="organization" maxlength="150" placeholder="Název firmy" class={inputClass} />
+            </div>
+          </div>
+
+          <div class="grid md:grid-cols-2 gap-6">
+            <div>
+              <label for="quote-quantity" class={labelClass}>Počet kusů</label>
+              <input type="number" id="quote-quantity" name="quantity" value="1" min="1" max="999" step="1" inputmode="numeric" required aria-describedby="quote-error-quantity" class={inputClass} />
+              <p id="quote-error-quantity" class="hidden text-red-600 text-sm mt-2"></p>
+            </div>
+            <div>
+              <label for="quote-date" class={labelClass}>Termín dodání <Fragment set:html={optional} /></label>
+              <input type="date" id="quote-date" name="deliveryDate" aria-describedby="quote-error-date" class={inputClass} />
+              <p id="quote-error-date" class="hidden text-red-600 text-sm mt-2"></p>
+            </div>
+          </div>
+
+          <div>
+            <label for="quote-message" class={labelClass}>Konfigurace a poznámky <Fragment set:html={optional} /></label>
+            <textarea
+              id="quote-message"
+              name="message"
+              rows={4}
+              maxlength="5000"
+              placeholder="Typ stroje, počet zásuvek, modul vody, svěrák, barva…"
+              class={`${inputClass} resize-none`}
+            ></textarea>
+          </div>
+
+          <div>
+            <div class="flex items-start gap-3">
+              <input
+                type="checkbox"
+                id="quote-gdpr"
+                name="gdpr"
+                required
+                aria-describedby="quote-error-gdpr"
+                class="mt-1 w-5 h-5 shrink-0 rounded border border-slate-300 bg-white accent-orange-500 focus:ring-2 focus:ring-orange-500/20 aria-[invalid=true]:border-red-500 aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-red-500/40"
+              />
+              <label for="quote-gdpr" class="text-slate-600 text-sm leading-relaxed">
+                Souhlasím se zpracováním osobních údajů (jméno, e-mail, telefon, firma) za účelem
+                vyřízení této poptávky. Údaje nebudou předány třetím stranám ani
+                použity k marketingovým účelům.
+              </label>
+            </div>
+            <p id="quote-error-gdpr" class="hidden text-red-600 text-sm mt-2"></p>
+          </div>
+
+          <div>
+            <div class="cf-turnstile" data-sitekey={TURNSTILE_SITE_KEY} data-language="cs" data-theme="light"></div>
+          </div>
+
+          <button
+            type="submit"
+            id="quote-submit"
+            class="group w-full bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-slate-900 px-8 py-4 rounded-xl transition-all font-bold shadow-xl shadow-orange-500/25 hover:shadow-2xl hover:shadow-orange-500/40 hover:-translate-y-0.5 flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:translate-y-0"
+          >
+            <span id="quote-submit-label">Odeslat nezávaznou poptávku</span>
+            <svg class="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </button>
+
+          <p id="quote-status" role="status" aria-live="polite" class="hidden text-sm leading-relaxed rounded-xl px-4 py-3"></p>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const form = document.getElementById('quote-form') as HTMLFormElement | null;
+  const button = document.getElementById('quote-submit') as HTMLButtonElement | null;
+  const label = document.getElementById('quote-submit-label');
+  const status = document.getElementById('quote-status');
+  const dateInput = document.getElementById('quote-date') as HTMLInputElement | null;
+
+  const renderedAt = Date.now();
+
+  // Dnešní datum v místním čase – toISOString() by kolem půlnoci vracel včerejšek.
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const now = new Date();
+  const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  if (dateInput) dateInput.min = today;
+
+  type Turnstile = {
+    render: (el: HTMLElement, opts: Record<string, unknown>) => string;
+    reset: (id?: string) => void;
+  };
+  const win = window as unknown as { turnstile?: Turnstile };
+  let turnstileWidgetId: string | undefined;
+
+  // Turnstile (≈ 125 kB) načítáme až když se formulář blíží do viewportu.
+  const turnstileEl = document.querySelector<HTMLElement>('#quote-form .cf-turnstile');
+  if (turnstileEl && form) {
+    let requested = false;
+    const loadTurnstile = () => {
+      if (requested) return;
+      requested = true;
+      const script = document.createElement('script');
+      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      script.async = true;
+      script.defer = true;
+      script.onload = () => {
+        turnstileWidgetId = win.turnstile?.render(turnstileEl, {
+          sitekey: turnstileEl.dataset.sitekey,
+          language: turnstileEl.dataset.language ?? 'cs',
+          theme: turnstileEl.dataset.theme ?? 'light',
+        });
+      };
+      document.head.appendChild(script);
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          loadTurnstile();
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '400px' },
+    );
+    observer.observe(form);
+    form.addEventListener('focusin', loadTurnstile, { once: true });
+  }
+
+  const SUCCESS_CLASSES = ['bg-emerald-50', 'text-emerald-800', 'border', 'border-emerald-200'];
+  const ERROR_CLASSES = ['bg-red-50', 'text-red-800', 'border', 'border-red-200'];
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  type Field = {
+    el: HTMLInputElement;
+    err: HTMLElement | null;
+    validate: (el: HTMLInputElement) => string;
+  };
+
+  const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T | null;
+
+  const rawFields: { id: string; err: string; validate: Field['validate'] }[] = [
+    {
+      id: 'quote-name',
+      err: 'quote-error-name',
+      validate: (el) => (el.value.trim() ? '' : 'Zadejte prosím jméno a příjmení.'),
+    },
+    {
+      id: 'quote-email',
+      err: 'quote-error-email',
+      validate: (el) => {
+        const v = el.value.trim();
+        if (!v) return 'Zadejte prosím e-mail.';
+        return EMAIL_RE.test(v) ? '' : 'Zadejte platnou e-mailovou adresu.';
+      },
+    },
+    {
+      id: 'quote-phone',
+      err: 'quote-error-phone',
+      validate: (el) => {
+        const v = el.value.trim();
+        if (!v) return '';
+        return /^[+()\d\s-]{6,}$/.test(v) ? '' : 'Zadejte prosím platné telefonní číslo.';
+      },
+    },
+    {
+      id: 'quote-quantity',
+      err: 'quote-error-quantity',
+      validate: (el) => {
+        const n = Number(el.value);
+        return Number.isInteger(n) && n >= 1 && n <= 999 ? '' : 'Zadejte prosím počet kusů od 1 do 999.';
+      },
+    },
+    {
+      id: 'quote-date',
+      err: 'quote-error-date',
+      validate: (el) => {
+        if (!el.value) return '';
+        return el.value >= today ? '' : 'Požadovaný termín dodání nemůže být v minulosti.';
+      },
+    },
+    {
+      id: 'quote-gdpr',
+      err: 'quote-error-gdpr',
+      validate: (el) => (el.checked ? '' : 'Bez souhlasu se zpracováním osobních údajů nelze formulář odeslat.'),
+    },
+  ];
+
+  const fields: Field[] = rawFields.flatMap(({ id, err, validate }) => {
+    const el = byId<HTMLInputElement>(id);
+    return el ? [{ el, err: byId(err), validate }] : [];
+  });
+
+  function setError(field: Field, message: string) {
+    if (message) {
+      field.el.setAttribute('aria-invalid', 'true');
+      if (field.err) {
+        field.err.textContent = message;
+        field.err.classList.remove('hidden');
+      }
+    } else {
+      field.el.removeAttribute('aria-invalid');
+      if (field.err) {
+        field.err.textContent = '';
+        field.err.classList.add('hidden');
+      }
+    }
+  }
+
+  function validateField(field: Field): boolean {
+    const message = field.validate(field.el);
+    setError(field, message);
+    return message === '';
+  }
+
+  // Pole, které už bylo označeno chybou, se překontroluje při každé opravě.
+  fields.forEach((field) => {
+    const evt = field.el.type === 'checkbox' || field.el.type === 'date' ? 'change' : 'input';
+    field.el.addEventListener(evt, () => {
+      if (field.el.getAttribute('aria-invalid') === 'true') validateField(field);
+    });
+  });
+
+  function showStatus(message: string, kind: 'success' | 'error') {
+    if (!status) return;
+    status.textContent = message;
+    status.classList.remove('hidden', ...SUCCESS_CLASSES, ...ERROR_CLASSES);
+    status.classList.add(...(kind === 'success' ? SUCCESS_CLASSES : ERROR_CLASSES));
+  }
+
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    status?.classList.add('hidden');
+
+    let firstInvalid: HTMLElement | null = null;
+    for (const field of fields) {
+      if (!validateField(field) && !firstInvalid) firstInvalid = field.el;
+    }
+    if (firstInvalid) {
+      firstInvalid.focus();
+      return;
+    }
+
+    const data = new FormData(form);
+    const payload = {
+      product: form.dataset.product,
+      name: String(data.get('name') ?? ''),
+      email: String(data.get('email') ?? ''),
+      phone: String(data.get('phone') ?? ''),
+      company: String(data.get('company') ?? ''),
+      quantity: Number(data.get('quantity')),
+      deliveryDate: String(data.get('deliveryDate') ?? ''),
+      message: String(data.get('message') ?? ''),
+      gdpr: data.get('gdpr') !== null,
+      website: String(data.get('website') ?? ''),
+      elapsedMs: Date.now() - renderedAt,
+      turnstileToken: String(data.get('cf-turnstile-response') ?? ''),
+    };
+
+    if (button) button.disabled = true;
+    if (label) label.textContent = 'Odesílám…';
+
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const result = (await response.json().catch(() => ({}))) as { error?: string };
+
+      if (!response.ok) {
+        throw new Error(result.error ?? 'Poptávku se nepodařilo odeslat.');
+      }
+
+      form.reset();
+      fields.forEach((field) => setError(field, ''));
+      showStatus(
+        'Děkujeme, vaše poptávka byla odeslána. Potvrzení jsme vám zaslali e-mailem a ozveme se do dvou pracovních dnů.',
+        'success',
+      );
+    } catch (error) {
+      showStatus(
+        error instanceof Error ? error.message : 'Poptávku se nepodařilo odeslat. Zkuste to prosím znovu.',
+        'error',
+      );
+    } finally {
+      if (button) button.disabled = false;
+      if (label) label.textContent = 'Odeslat nezávaznou poptávku';
+      // Token je jednorázový – po každém pokusu vyžádat nový.
+      win.turnstile?.reset(turnstileWidgetId);
+    }
+  });
+</script>

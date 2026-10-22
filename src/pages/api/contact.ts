@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import products from '../../data/products.json';
 
 export const prerender = false;
 
@@ -36,12 +37,24 @@ const ORANGE_GRADIENT =
 
 const REQUIRED_MAX_LENGTHS = { name: 100, email: 254, message: 5000 };
 const PHONE_MAX_LENGTH = 40;
+const COMPANY_MAX_LENGTH = 150;
+const MAX_QUANTITY = 999;
+
+type QuoteDetails = {
+  productName: string;
+  company: string;
+  quantity: number;
+  /** ISO date (YYYY-MM-DD), empty when the customer gave no preferred delivery date. */
+  deliveryDate: string;
+};
 
 type ContactPayload = {
   name: string;
   email: string;
   phone: string;
   message: string;
+  /** Present only for product quote requests; plain contact messages leave it out. */
+  quote?: QuoteDetails;
 };
 
 /** Brevo renders htmlContent as markup, so every user-supplied value must be escaped. */
@@ -62,11 +75,46 @@ function isValidPhone(value: string): boolean {
   return /^[+()\d\s-]{6,}$/.test(value);
 }
 
+/** ISO date (YYYY-MM-DD) as "15. 11. 2026". */
+function formatDate(iso: string): string {
+  const [year, month, day] = iso.split('-').map(Number);
+  return `${day}. ${month}. ${year}`;
+}
+
+function isValidIsoDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
+}
+
 function json(body: unknown, status: number): Response {
   return new Response(JSON.stringify(body), {
     status,
     headers: { 'Content-Type': 'application/json; charset=utf-8' },
   });
+}
+
+function validateQuote(raw: Record<string, unknown>): { ok: true; value: QuoteDetails } | { ok: false; error: string } {
+  const product = products.find((item) => item.id === raw.product);
+  if (!product) return { ok: false, error: 'Neznámý produkt.' };
+
+  const company = typeof raw.company === 'string' ? raw.company.trim() : '';
+  if (company.length > COMPANY_MAX_LENGTH) return { ok: false, error: 'Název firmy je příliš dlouhý.' };
+
+  const quantity = typeof raw.quantity === 'number' ? raw.quantity : Number(raw.quantity);
+  if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QUANTITY) {
+    return { ok: false, error: `Zadejte prosím počet kusů od 1 do ${MAX_QUANTITY}.` };
+  }
+
+  const deliveryDate = typeof raw.deliveryDate === 'string' ? raw.deliveryDate.trim() : '';
+  if (deliveryDate) {
+    if (!isValidIsoDate(deliveryDate)) return { ok: false, error: 'Zadejte prosím platné datum dodání.' };
+    if (deliveryDate < new Date().toISOString().slice(0, 10)) {
+      return { ok: false, error: 'Požadovaný termín dodání nemůže být v minulosti.' };
+    }
+  }
+
+  return { ok: true, value: { productName: product.name, company, quantity, deliveryDate } };
 }
 
 function validate(data: unknown): { ok: true; value: ContactPayload } | { ok: false; error: string } {
@@ -75,6 +123,7 @@ function validate(data: unknown): { ok: true; value: ContactPayload } | { ok: fa
   }
 
   const raw = data as Record<string, unknown>;
+  const isQuote = raw.product !== undefined;
   const fields: ContactPayload = {
     name: typeof raw.name === 'string' ? raw.name.trim() : '',
     email: typeof raw.email === 'string' ? raw.email.trim() : '',
@@ -86,8 +135,19 @@ function validate(data: unknown): { ok: true; value: ContactPayload } | { ok: fa
     return { ok: false, error: 'Je nutné potvrdit souhlas se zpracováním osobních údajů.' };
   }
 
-  for (const [key, limit] of Object.entries(REQUIRED_MAX_LENGTHS) as [keyof ContactPayload, number][]) {
-    if (!fields[key]) return { ok: false, error: 'Vyplňte prosím jméno, e-mail a popis projektu.' };
+  // The note on a quote request is optional; a contact message is not.
+  const required = isQuote
+    ? (['name', 'email'] as const)
+    : (['name', 'email', 'message'] as const);
+  for (const key of required) {
+    if (!fields[key]) {
+      return {
+        ok: false,
+        error: isQuote ? 'Vyplňte prosím jméno a e-mail.' : 'Vyplňte prosím jméno, e-mail a popis projektu.',
+      };
+    }
+  }
+  for (const [key, limit] of Object.entries(REQUIRED_MAX_LENGTHS) as [keyof typeof REQUIRED_MAX_LENGTHS, number][]) {
     if (fields[key].length > limit) return { ok: false, error: 'Některé pole je příliš dlouhé.' };
   }
 
@@ -98,6 +158,12 @@ function validate(data: unknown): { ok: true; value: ContactPayload } | { ok: fa
   if (fields.phone) {
     if (fields.phone.length > PHONE_MAX_LENGTH) return { ok: false, error: 'Telefonní číslo je příliš dlouhé.' };
     if (!isValidPhone(fields.phone)) return { ok: false, error: 'Zadejte prosím platné telefonní číslo.' };
+  }
+
+  if (isQuote) {
+    const quote = validateQuote(raw);
+    if (!quote.ok) return quote;
+    fields.quote = quote.value;
   }
 
   return { ok: true, value: fields };
@@ -205,38 +271,54 @@ function button(href: string, label: string): string {
 </table>`;
 }
 
-export function notificationEmail({ name, email, phone, message }: ContactPayload) {
+/** Order, product and delivery details of a quote request, as label/value pairs. */
+function quoteRows(quote: QuoteDetails): [string, string][] {
+  return [
+    ['Produkt', quote.productName],
+    ['Počet kusů', String(quote.quantity)],
+    ...(quote.deliveryDate ? [['Požadovaný termín dodání', formatDate(quote.deliveryDate)] as [string, string]] : []),
+  ];
+}
+
+export function notificationEmail({ name, email, phone, message, quote }: ContactPayload) {
+  const heading = quote ? `Nová poptávka produktu ${quote.productName}` : 'Nová poptávka z webu';
+  const messageLabel = quote ? 'Konfigurace a poznámky' : 'Popis projektu';
   return {
     sender: { name: `${FROM_NAME} web`, email: FROM_EMAIL },
     to: [{ email: TO_EMAIL, name: TO_NAME }],
     // Lets Vojtěch hit reply and reach the customer, while the envelope stays on our domain.
     replyTo: { email, name },
-    subject: `Nová poptávka z webu – ${name}`,
+    subject: `${heading} – ${name}`,
     textContent: [
+      ...(quote ? [...quoteRows(quote).map(([label, value]) => `${label}: ${value}`), ''] : []),
       `Jméno: ${name}`,
+      ...(quote?.company ? [`Firma: ${quote.company}`] : []),
       `E-mail: ${email}`,
       ...(phone ? [`Telefon: ${phone}`] : []),
-      '',
-      message,
+      ...(message ? ['', ...(quote ? [`${messageLabel}:`] : []), message] : []),
     ].join('\n'),
     htmlContent: emailLayout({
-      preheader: `Nová poptávka od ${name}`,
-      heading: 'Nová poptávka z webu',
-      content: `${field('Jméno a příjmení', escapeHtml(name))}
+      preheader: `${heading} od ${name}`,
+      heading,
+      content: `${quote ? quoteRows(quote).map(([label, value]) => field(label, escapeHtml(value))).join('\n') : ''}
+${field('Jméno a příjmení', escapeHtml(name))}
+${quote?.company ? field('Firma', escapeHtml(quote.company)) : ''}
 ${field('E-mail', `<a href="mailto:${escapeHtml(email)}" style="color:#c2410c;text-decoration:underline;">${escapeHtml(email)}</a>`)}
 ${phone ? field('Telefon', `<a href="tel:${escapeHtml(phone.replace(/\s/g, ''))}" style="color:#c2410c;text-decoration:underline;">${escapeHtml(phone)}</a>`) : ''}
-${messagePanel('Popis projektu', message)}
+${message ? messagePanel(messageLabel, message) : ''}
 ${button(`mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent('Re: Vaše poptávka')}`, 'Odpovědět zákazníkovi')}`,
     }),
   };
 }
 
-export function autoreplyEmail({ name, email, message }: ContactPayload) {
+export function autoreplyEmail({ name, email, message, quote }: ContactPayload) {
+  const heading = quote ? `Děkujeme za poptávku produktu ${quote.productName}` : 'Děkujeme za vaši poptávku';
+  const summaryLabel = quote ? 'Konfigurace a poznámky' : 'Popis projektu';
   return {
     sender: { name: FROM_NAME, email: FROM_EMAIL },
     to: [{ email, name }],
     replyTo: { email: TO_EMAIL, name: TO_NAME },
-    subject: 'Potvrzení poptávky – BRUTECH',
+    subject: quote ? `Potvrzení poptávky ${quote.productName} – BRUTECH` : 'Potvrzení poptávky – BRUTECH',
     textContent: [
       // Nominative after an address reads wrong in Czech and the vocative cannot
       // be derived reliably from an arbitrary name, so the greeting omits it.
@@ -245,7 +327,8 @@ export function autoreplyEmail({ name, email, message }: ContactPayload) {
       'vaši poptávku jsme přijali a ozveme se vám nejpozději do dvou pracovních dnů.',
       '',
       'Souhrn vaší poptávky:',
-      message,
+      ...(quote ? quoteRows(quote).map(([label, value]) => `${label}: ${value}`) : []),
+      ...(message ? [message] : []),
       '',
       'S pozdravem',
       'Vojtěch Brůna, BRUTECH',
@@ -257,10 +340,11 @@ export function autoreplyEmail({ name, email, message }: ContactPayload) {
     ].join('\n'),
     htmlContent: emailLayout({
       preheader: 'Vaši poptávku jsme přijali, ozveme se do dvou pracovních dnů.',
-      heading: 'Děkujeme za vaši poptávku',
+      heading,
       content: `<p style="margin:0 0 16px;">Dobrý den,</p>
 <p style="margin:0 0 24px;">vaši poptávku jsme přijali a ozveme se vám nejpozději <strong style="color:${INK};">do dvou pracovních dnů</strong>.</p>
-${messagePanel('Popis projektu', message)}
+${quote ? quoteRows(quote).map(([label, value]) => field(label, escapeHtml(value))).join('\n') : ''}
+${message ? messagePanel(summaryLabel, message) : ''}
 <p style="margin:24px 0 0;">Máte-li mezitím doplňující informace, stačí na tento e-mail odpovědět — odpověď přijde přímo Vojtěchovi.</p>
 ${button(`tel:${PHONE.replace(/\s/g, '')}`, `Zavolat: ${PHONE}`)}
 <p style="margin:24px 0 0;">S pozdravem<br><strong style="color:${INK};">${TO_NAME}</strong>, BRUTECH</p>

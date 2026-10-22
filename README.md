@@ -89,7 +89,7 @@ privacy-friendly layer, wire up **Cloudflare Turnstile**:
 1. In the Cloudflare dashboard: **Turnstile → Add widget**, hostname `bru-tech.cz`.
    You get a **Site Key** (public) and a **Secret Key** (private).
 2. **Site Key** (public) — it is baked into the static page **at build time**, so it
-   lives in the code: the `TURNSTILE_SITE_KEY` constant in `src/components/Contact.astro`.
+   lives in the code: the `TURNSTILE_SITE_KEY` constant in `src/lib/turnstile.ts` (shared by both forms).
    It is safe to commit (it is visible in the page HTML anyway). If you would rather not
    hard-code it, set `PUBLIC_TURNSTILE_SITE_KEY` as a **Build variable** (Workers Builds →
    Settings → Build) — **not** in the Worker's runtime *Variables and secrets*, which the
@@ -141,17 +141,21 @@ Run from the project root:
 ├── public/                        # served as-is (logos, images, fonts, og-image)
 ├── tests/                         # Playwright E2E
 └── src/
-    ├── components/                # Navbar, Hero, Features, MachinePark,
-    │                              #   Portfolio, FAQ, Contact, Footer
+    ├── assets/                    # photos optimised at build time (products, projects, ...)
+    ├── components/                # Navbar, Hero, Features, Products, MachinePark,
+    │                              #   Portfolio, FAQ, Contact, ProductQuoteForm, Footer
     ├── data/                      # site copy as JSON — edit here, not in components
     │   ├── faq.json               #   FAQ (also feeds FAQPage JSON-LD)
     │   ├── machines.json          #   machine park
+    │   ├── products.json          #   products (homepage section, detail page, JSON-LD, llms.txt)
     │   ├── projects.json          #   portfolio
     │   └── services.json          #   services
+    ├── lib/turnstile.ts           # public Turnstile site key shared by both forms
     ├── layouts/Layout.astro       # <head>, SEO meta, OG tags, JSON-LD schemas
     ├── pages/
     │   ├── index.astro            # the single page — composes all components
-    │   ├── api/contact.ts         # POST endpoint: sends the enquiry emails
+    │   ├── api/contact.ts         # POST endpoint: sends the enquiry and quote-request emails
+    │   ├── produkty/[slug].astro  # product detail page, one per entry in products.json
     │   ├── llms.txt.ts            # machine-readable site summary for LLMs
     │   └── robots.txt.ts
     ├── styles/global.css          # @font-face, Tailwind theme tokens, CSS vars
@@ -174,6 +178,16 @@ keep them in sync:
 - `src/layouts/Layout.astro` — `LocalBusiness` JSON-LD
 - `src/pages/llms.txt.ts` — LLM summary
 
+## Adding a product
+
+1. Add the photos to `src/assets/products/<slug>/` (Astro resizes them to WebP at build time).
+2. Add an object to `src/data/products.json`. One entry feeds the homepage card
+   (`Products.astro`), the detail page `/produkty/<slug>/`, its `Product` / `FAQPage`
+   JSON-LD, the quote form's product whitelist and `llms.txt`; the sitemap picks the
+   page up automatically.
+3. Map the product's photos in `Products.astro` (`images`) and `produkty/[slug].astro`
+   (`functionImages`, `gallery`); those files import images statically.
+
 ## How the contact form works
 
 1. `Contact.astro` POSTs the form as JSON to `/api/contact`.
@@ -189,6 +203,11 @@ keep them in sync:
 4. If the notification fails the request returns 502. If only the confirmation
    fails, the request still succeeds — the enquiry already reached Vojtěch, so
    telling the visitor it was lost would be wrong.
+
+The product page's quote form (`ProductQuoteForm.astro`) posts to the same endpoint with
+an extra `product` id (must exist in `products.json`), `quantity` (1–999), optional
+`company` and optional `deliveryDate` (ISO date, not in the past). With `product` set the
+note becomes optional and both emails carry the product, quantity and delivery date.
 
 All user input is HTML-escaped before being embedded in the HTML email body.
 

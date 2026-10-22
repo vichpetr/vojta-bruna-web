@@ -9,13 +9,23 @@ interface Props {
 	description?: string;
 	includeFaq?: boolean;
 	structuredData?: object[];
+	ogImage?: string;
+	ogImageAlt?: string;
 }
 
 const businessDescription = "BRUTECH – svařování TIG/MIG a zámečnictví. Zakázková výroba ocelových konstrukcí s technologiemi Migatronic ve Vysokém Mýtě a okolí.";
-const { title, description = businessDescription, includeFaq = true, structuredData = [] } = Astro.props;
+const {
+  title,
+  description = businessDescription,
+  includeFaq = true,
+  structuredData = [],
+  ogImage = '/og-image.png',
+  ogImageAlt = 'Logo BRUTECH – svařování a zámečnictví',
+} = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
-const ogImageURL = new URL('/og-image.png', Astro.site);
+const ogImageURL = new URL(ogImage, Astro.site);
+const businessImageURL = new URL('/og-image.png', Astro.site);
 const logoURL = new URL('/logo-brutech.png', Astro.site);
 
 // JSON-LD LocalBusiness Schema
@@ -25,7 +35,7 @@ const businessSchema = {
   "@id": new URL('/#firma', Astro.site).href,
   "name": "BRUTECH – Vojtěch Brůna, svařování a zámečnictví",
   "url": new URL('/', Astro.site).href,
-  "image": ogImageURL.href,
+  "image": businessImageURL.href,
   "logo": logoURL.href,
   "description": businessDescription,
   "address": {
@@ -126,7 +136,7 @@ const faqSchema = {
 		<meta property="og:image" content={ogImageURL.href} />
 		<meta property="og:image:width" content="1200" />
 		<meta property="og:image:height" content="630" />
-		<meta property="og:image:alt" content="Logo BRUTECH – svařování a zámečnictví" />
+		<meta property="og:image:alt" content={ogImageAlt} />
 		<meta property="og:locale" content="cs_CZ" />
 		<meta property="og:site_name" content="BRUTECH" />
 

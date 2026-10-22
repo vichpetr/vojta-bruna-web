@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import services from '../data/services.json';
+import products from '../data/products.json';
 import machines from '../data/machines.json';
 import certifications from '../data/certifications.json';
 import faqs from '../data/faq.json';
@@ -24,6 +25,10 @@ export const GET: APIRoute = ({ site }) => {
 ## Služby
 
 ${services.map((s) => `### ${s.title}\n\n${s.description}\n\nDetail: ${new URL(`/sluzby/${s.slug}/`, site ?? 'https://bru-tech.cz').href}\n\n${s.features.map((f) => `- ${f}`).join('\n')}`).join('\n\n')}
+
+## Produkty
+
+${products.map((p) => `### ${p.name}: ${p.tagline}\n\n${p.description}\n\nDetail a poptávka: ${new URL(`/produkty/${p.slug}/`, site ?? 'https://bru-tech.cz').href}\n\n${p.functions.map((f) => `- ${f.title}: ${f.lead}`).join('\n')}\n\nKonfigurace: ${p.configuration.map((c) => c.title).join('; ')}.\n\nTechnické údaje:\n\n${p.specs.map((s) => `- ${s.label}: ${s.value}`).join('\n')}`).join('\n\n')}
 
 ## Strojní vybavení
 
