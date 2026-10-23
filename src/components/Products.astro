@@ -1,0 +1,75 @@
+---
+import { Image } from 'astro:assets';
+import products from '../data/products.json';
+import arcanImage from '../assets/products/arcan/arcan-na-traktoru-celkovy-pohled.jpg';
+
+const images: Record<string, { image: ImageMetadata; alt: string }> = {
+  arcan: {
+    image: arcanImage,
+    alt: 'Traktor s předním závažím ARCAN, které je zároveň mobilní dílnou',
+  },
+};
+---
+
+<section id="produkty" class="py-32 bg-white" aria-labelledby="products-title">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="mb-16 max-w-3xl">
+      <div class="inline-flex items-center gap-2 bg-gradient-to-r from-orange-500/10 to-amber-500/10 border border-orange-500/20 rounded-full px-4 py-2 mb-6">
+        <p class="text-orange-700 uppercase tracking-wider text-sm font-medium">Produkty</p>
+      </div>
+      <h2 id="products-title" class="text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
+        <span class="text-slate-900">Vlastní výrobky</span>{" "}
+        <span class="bg-gradient-to-r from-sky-500 to-sky-600 bg-clip-text text-transparent">z naší dílny.</span>
+      </h2>
+      <p class="text-slate-600 text-lg leading-relaxed">
+        Kromě zakázkového svařování vyvíjíme a vyrábíme vlastní produkty pro zemědělce, lesníky, obce i stavebnictví.
+      </p>
+    </div>
+
+    <ul class="space-y-8">
+      {products.map((product) => {
+        const photo = images[product.id];
+        const detailUrl = `/produkty/${product.slug}/`;
+        return (
+          <li class="group grid lg:grid-cols-5 bg-white border border-slate-200 rounded-2xl overflow-hidden hover:border-orange-500/50 transition-all duration-300 hover:shadow-2xl hover:shadow-orange-500/10">
+            <div class="lg:col-span-2 overflow-hidden">
+              <Image
+                src={photo.image}
+                alt={photo.alt}
+                widths={[480, 768, 1024]}
+                sizes="(min-width: 1024px) 40vw, 100vw"
+                format="webp"
+                loading="lazy"
+                class="w-full h-full min-h-64 aspect-[3/2] lg:aspect-auto object-cover group-hover:scale-105 transition-transform duration-500"
+              />
+            </div>
+            <div class="lg:col-span-3 p-8 lg:p-10">
+              <p class="inline-flex items-center text-orange-800 text-xs uppercase tracking-wider border border-orange-500/30 bg-orange-500/10 px-3 py-1.5 rounded-full font-medium mb-4">
+                {product.badge} · {product.status}
+              </p>
+              <h3 class="text-3xl font-bold text-slate-900 mb-2">{product.name}</h3>
+              <p class="text-slate-900 font-semibold mb-4">{product.tagline}</p>
+              <p class="text-slate-600 leading-relaxed mb-6">{product.summary}</p>
+              <ul class="flex flex-wrap gap-2 mb-8">
+                {product.functions.map((fn) => (
+                  <li class="border border-slate-300 bg-slate-50 rounded-full px-3 py-1 text-sm text-slate-800">{fn.title}</li>
+                ))}
+              </ul>
+              <div class="flex flex-wrap items-center gap-4">
+                <a
+                  href={detailUrl}
+                  class="inline-block bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-slate-900 px-6 py-3 rounded-xl transition-all font-bold shadow-lg shadow-orange-500/25"
+                >
+                  Detail produktu {product.name}
+                </a>
+                <a href={`${detailUrl}#poptavka`} class="text-orange-800 font-semibold underline underline-offset-4 hover:text-orange-900">
+                  Poptat cenovou nabídku
+                </a>
+              </div>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</section>
