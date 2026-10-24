@@ -17,7 +17,8 @@
     "@tailwindcss/vite": "^4.2.1",
     "astro": "^5.17.1",
     "tailwindcss": "^4.2.1",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "worker-mailer": "~1.2.1"
   },
   "devDependencies": {
     "@playwright/test": "^1.58.2",

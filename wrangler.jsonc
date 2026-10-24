@@ -10,6 +10,12 @@
     "binding": "ASSETS",
     "directory": "dist"
   },
+  // E-maily z formulářů přes SMTP schránky na Seznamu; heslo je secret SMTP_PASSWORD.
+  "vars": {
+    "SMTP_HOST": "smtp.seznam.cz",
+    "SMTP_PORT": "465",
+    "SMTP_USER": "noreply@bru-tech.cz"
+  },
   "observability": {
     "enabled": true
   },

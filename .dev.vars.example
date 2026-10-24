@@ -1,9 +1,13 @@
 # Copy to `.dev.vars` for local development (`.dev.vars` is gitignored).
-# In production set the real value as a Worker secret, never in this file:
-#   npx wrangler secret put BREVO_API_KEY
 #
-# Create the key at https://app.brevo.com → SMTP & API → API Keys
-BREVO_API_KEY="xkeysib-your-key-here"
+# --- E-maily z formulářů: SMTP schránky noreply@bru-tech.cz (Seznam Email Profi) ---
+# Host, port a uživatel jsou v produkci ve wrangler.jsonc (vars). Heslo je secret:
+#   npx wrangler secret put SMTP_PASSWORD
+# Pozor: lokální test opravdu odešle e-mail na info@bru-tech.cz a zákazníkovi.
+SMTP_HOST="smtp.seznam.cz"
+SMTP_PORT="465"
+SMTP_USER="noreply@bru-tech.cz"
+SMTP_PASSWORD=""
 
 # --- Cloudflare Turnstile (ochrana kontaktního formuláře proti botům) ---
 # Vytvoř widget na https://dash.cloudflare.com → Turnstile (dostaneš Site Key + Secret Key).

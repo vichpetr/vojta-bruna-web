@@ -4,7 +4,7 @@ Marketing website for **BRUTECH – Vojtěch Brůna**, a welding and locksmith w
 Vysoké Mýto, Czech Republic (TIG/MIG welding, metal structures, engineering design).
 
 Single-page Czech-language site with a working contact form that emails enquiries
-straight to the owner. Content is in Czech; this document is for developers.
+to `info@bru-tech.cz`. Content is in Czech; this document is for developers.
 
 ## Tech stack
 
@@ -14,7 +14,7 @@ straight to the owner. Content is in Czech; this document is for developers.
 | Styling    | [Tailwind CSS](https://tailwindcss.com) 4 (via Vite plugin, no `tailwind.config`) |
 | Language   | TypeScript (strict)                                      |
 | Hosting    | Cloudflare Workers (`@astrojs/cloudflare` adapter)       |
-| Email      | [Brevo](https://www.brevo.com) transactional HTTP API    |
+| Email      | SMTP of the `noreply@bru-tech.cz` mailbox on Seznam Email Profi ([worker-mailer](https://www.npmjs.com/package/worker-mailer)), no third-party service |
 | E2E tests  | Playwright                                               |
 
 ## Prerequisites
@@ -22,24 +22,25 @@ straight to the owner. Content is in Czech; this document is for developers.
 - **Node.js 24** (matches CI; anything ≥ 20 will likely work)
 - npm
 - A Cloudflare account (for deploying)
-- A Brevo account (for the contact form)
+- The password of the `noreply@bru-tech.cz` mailbox (for the contact form)
 
 ## Quick start
 
 ```sh
 npm install
-cp .dev.vars.example .dev.vars   # then paste a real Brevo key into it
+cp .dev.vars.example .dev.vars   # then fill in SMTP_PASSWORD
 npm run dev                      # http://localhost:4321
 ```
 
-The site renders fine without a Brevo key — only the contact form will fail
+The site renders fine without the SMTP password — only the contact form will fail
 (it returns HTTP 500 and shows an error message).
 
 ## Configuration & secrets
 
-The one **required** application secret is the Brevo API key. Cloudflare Turnstile
-adds an **optional** second secret for bot protection. Everything else
-(sender/recipient addresses) is a constant in `src/pages/api/contact.ts`.
+The one **required** application secret is the SMTP password of the sending mailbox.
+Cloudflare Turnstile adds an **optional** second secret for bot protection. SMTP host,
+port and user are non-secret `vars` in `wrangler.jsonc`; the recipient (`info@bru-tech.cz`)
+is a constant in `src/pages/api/contact.ts`.
 
 Secrets are **never committed**. `.gitignore` excludes `.dev.vars*`; only the
 placeholder `.dev.vars.example` is tracked. The Turnstile **site** key is public
@@ -47,38 +48,26 @@ placeholder `.dev.vars.example` is tracked. The Turnstile **site** key is public
 
 | Name                   | Used by                   | Local (`.dev.vars`) | Production                                |
 | ---------------------- | ------------------------- | ------------------- | ----------------------------------------- |
-| `BREVO_API_KEY`        | contact form              | required            | `wrangler secret put BREVO_API_KEY`        |
+| `SMTP_PASSWORD`        | contact form              | required            | `wrangler secret put SMTP_PASSWORD`        |
+| `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` | contact form | optional (defaults) | `vars` in `wrangler.jsonc`        |
 | `TURNSTILE_SECRET_KEY` | contact form (bot check)  | optional            | `wrangler secret put TURNSTILE_SECRET_KEY` |
 
-### 1. Brevo API key — required for the contact form
+### 1. Sending mailbox — required for the contact form
 
-1. Create a free account at **<https://app.brevo.com>** (free tier: 300 emails/day).
-   Brevo is EU-based (France), which keeps the personal data from the form inside the EU.
-2. Go to **SMTP & API → API Keys → Generate a new API key**.
-3. Copy the key (it starts with `xkeysib-`). It is shown **only once**.
-4. Local development — put it in `.dev.vars` (gitignored):
+E-mail goes out the same way as on izodiamant.cz and freedepot.cz: straight through
+SMTP of a Seznam Email Profi mailbox, no Brevo or other third party. The domain's MX and
+SPF (`include:spf.seznam.cz`) already point to Seznam, so no extra DNS is needed.
 
-   ```sh
-   BREVO_API_KEY="xkeysib-..."
-   ```
-
-5. Production — store it as a Worker secret (encrypted at rest, not in the repo):
+1. In the Seznam Email Profi admin make sure the mailbox **`noreply@bru-tech.cz`**
+   exists (Seznam only sends as the logged-in mailbox, so the From address is always
+   `SMTP_USER`). With two-factor login use an app password.
+2. Store its password as a Worker secret:
 
    ```sh
-   npx wrangler secret put BREVO_API_KEY
+   npx wrangler secret put SMTP_PASSWORD
    ```
 
-### 2. Verify the sending domain — required, or mail lands in spam
-
-The form sends **from `noreply@bru-tech.cz`**. Mail from an unverified domain is
-rejected or spam-foldered by Seznam and Gmail — the recipients that actually matter
-here. This step is not optional.
-
-1. In Brevo: **Senders, Domains & Dedicated IPs → Domains → Add a domain** →
-   `bru-tech.cz`.
-2. Brevo prints DKIM/SPF (and optionally DMARC) records. Add them at whoever hosts
-   DNS for `bru-tech.cz`.
-3. Wait for Brevo to show the domain as **Authenticated** before relying on the form.
+3. Defaults: `smtp.seznam.cz`, port 465 (TLS; 587 = STARTTLS also works).
 
 ### 3. Cloudflare Turnstile — optional bot protection
 
@@ -113,7 +102,7 @@ Deploys are handled by **Cloudflare's own Git integration** (Workers Builds),
 configured in the Cloudflare dashboard — there is no CI config in this repo and no
 GitHub secrets are needed. See [Deployment](#deployment).
 
-`BREVO_API_KEY` is set on the Worker itself (`wrangler secret put`), not in Git or
+`SMTP_PASSWORD` is set on the Worker itself (`wrangler secret put`), not in Git or
 in GitHub, and is read at runtime.
 
 ## Commands
@@ -159,7 +148,7 @@ Run from the project root:
     │   ├── llms.txt.ts            # machine-readable site summary for LLMs
     │   └── robots.txt.ts
     ├── styles/global.css          # @font-face, Tailwind theme tokens, CSS vars
-    └── env.d.ts                   # types for the Worker env (Brevo + Turnstile keys)
+    └── env.d.ts                   # types for the Worker env (SMTP + Turnstile)
 ```
 
 ## Editing content
@@ -196,12 +185,12 @@ keep them in sync:
    email, optional phone format, GDPR consent ticked, length limits — and returns Czech
    error messages on failure. The same rules run client-side in `Contact.astro` with
    inline errors (`novalidate`, so no native HTML5 bubbles).
-3. It then calls the Brevo API twice:
-   - **Notification** → `vojtech.bruna@bru-tech.cz`, `Reply-To` = the visitor, so
+3. It then sends two e-mails over SMTP, both **from `noreply@bru-tech.cz`**:
+   - **Notification** → `info@bru-tech.cz`, `Reply-To` = the visitor, so
      hitting reply answers the customer directly.
-   - **Confirmation** → the visitor, `Reply-To` = Vojtěch.
+   - **Confirmation** → the visitor, `Reply-To` = `info@bru-tech.cz`.
 4. If the notification fails the request returns 502. If only the confirmation
-   fails, the request still succeeds — the enquiry already reached Vojtěch, so
+   fails, the request still succeeds — the enquiry already reached info@, so
    telling the visitor it was lost would be wrong.
 
 The product page's quote form (`ProductQuoteForm.astro`) posts to the same endpoint with
@@ -211,7 +200,7 @@ note becomes optional and both emails carry the product, quantity and delivery d
 
 All user input is HTML-escaped before being embedded in the HTML email body.
 
-Sender and recipient are constants at the top of `src/pages/api/contact.ts`.
+The recipient is a constant at the top of `src/pages/api/contact.ts`; the sender is `SMTP_USER`.
 
 **Bot protection.** Before anything is sent, `/api/contact` silently drops (returns
 200, sends nothing) submissions that fill the hidden honeypot field or arrive sooner
@@ -236,7 +225,7 @@ npm run deploy       # builds, then wrangler deploy
 Note that `npm run preview` runs the actual Worker through Wrangler, which is a
 closer approximation of production than `npm run dev`.
 
-Remember that `BREVO_API_KEY` is a Worker secret, not part of the build — a fresh
+Remember that `SMTP_PASSWORD` is a Worker secret, not part of the build — a fresh
 Worker will deploy fine and the contact form will return 500 until the secret is set.
 
 ## Notes & known TODOs
@@ -245,6 +234,6 @@ Worker will deploy fine and the contact form will return 500 until the secret is
   honeypot + a time-to-submit check with no config, and adds Cloudflare Turnstile once
   `TURNSTILE_SECRET_KEY` is set (see [Configuration](#3-cloudflare-turnstile--optional-bot-protection)).
   There is still no per-IP rate limiting, so a determined bot with a solved token could
-  chip away at the 300/day Brevo quota.
+  flood info@ and the mailbox's sending limit.
 - **Images are not optimised at runtime.** The Cloudflare adapter can't run `sharp`, so
   only prerendered pages get build-time optimisation (the build warns about this).
