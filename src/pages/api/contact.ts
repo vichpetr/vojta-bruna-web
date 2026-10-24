@@ -1,14 +1,23 @@
 import type { APIRoute } from 'astro';
+import { WorkerMailer, type EmailOptions } from 'worker-mailer';
 import products from '../../data/products.json';
 
 export const prerender = false;
 
-const BREVO_ENDPOINT = 'https://api.brevo.com/v3/smtp/email';
-
-const FROM_EMAIL = 'noreply@bru-tech.cz';
+/**
+ * E-maily odcházejí bez služby třetí strany – přímo přes SMTP schránky
+ * noreply@bru-tech.cz na Seznam Email Profi (stejně jako izodiamant.cz a freedepot.cz).
+ * Seznam povolí odeslat jen za přihlášenou schránku, proto je odesílatel vždy SMTP_USER.
+ * Host, port a uživatel jsou ve wrangler.jsonc (vars), heslo je secret SMTP_PASSWORD.
+ */
+const DEFAULT_SMTP_HOST = 'smtp.seznam.cz';
+const DEFAULT_SMTP_PORT = 465;
+const DEFAULT_FROM_EMAIL = 'noreply@bru-tech.cz';
 const FROM_NAME = 'BRUTECH';
-const TO_EMAIL = 'vojtech.bruna@bru-tech.cz';
-const TO_NAME = 'Vojtěch Brůna';
+/** Kam chodí poptávky z webu a kam míří odpovědi zákazníků na potvrzení. */
+const TO_EMAIL = 'info@bru-tech.cz';
+const TO_NAME = 'BRUTECH';
+const CONTACT_PERSON = 'Vojtěch Brůna';
 
 const SITE_URL = 'https://bru-tech.cz';
 const LOGO_URL = `${SITE_URL}/logo-brutech-email.png`;
@@ -57,7 +66,7 @@ type ContactPayload = {
   quote?: QuoteDetails;
 };
 
-/** Brevo renders htmlContent as markup, so every user-supplied value must be escaped. */
+/** The HTML body is rendered as markup, so every user-supplied value must be escaped. */
 function escapeHtml(value: string): string {
   return value
     .replace(/&/g, '&amp;')
@@ -65,6 +74,15 @@ function escapeHtml(value: string): string {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+/**
+ * Jméno a firma jdou do SMTP hlaviček (Subject, Reply-To). Řídicí znaky včetně
+ * CR/LF by umožnily vložit vlastní hlavičku, proto je nahradíme mezerou.
+ */
+function stripControlChars(value: string): string {
+  // eslint-disable-next-line no-control-regex
+  return value.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim();
 }
 
 function isValidEmail(value: string): boolean {
@@ -98,7 +116,7 @@ function validateQuote(raw: Record<string, unknown>): { ok: true; value: QuoteDe
   const product = products.find((item) => item.id === raw.product);
   if (!product) return { ok: false, error: 'Neznámý produkt.' };
 
-  const company = typeof raw.company === 'string' ? raw.company.trim() : '';
+  const company = typeof raw.company === 'string' ? stripControlChars(raw.company) : '';
   if (company.length > COMPANY_MAX_LENGTH) return { ok: false, error: 'Název firmy je příliš dlouhý.' };
 
   const quantity = typeof raw.quantity === 'number' ? raw.quantity : Number(raw.quantity);
@@ -125,7 +143,7 @@ function validate(data: unknown): { ok: true; value: ContactPayload } | { ok: fa
   const raw = data as Record<string, unknown>;
   const isQuote = raw.product !== undefined;
   const fields: ContactPayload = {
-    name: typeof raw.name === 'string' ? raw.name.trim() : '',
+    name: typeof raw.name === 'string' ? stripControlChars(raw.name) : '',
     email: typeof raw.email === 'string' ? raw.email.trim() : '',
     phone: typeof raw.phone === 'string' ? raw.phone.trim() : '',
     message: typeof raw.message === 'string' ? raw.message.trim() : '',
@@ -189,20 +207,26 @@ async function verifyTurnstile(secret: string, token: string, ip?: string): Prom
   }
 }
 
-async function sendViaBrevo(apiKey: string, payload: Record<string, unknown>): Promise<void> {
-  const response = await fetch(BREVO_ENDPOINT, {
-    method: 'POST',
-    headers: {
-      'api-key': apiKey,
-      'Content-Type': 'application/json',
-      accept: 'application/json',
-    },
-    body: JSON.stringify(payload),
-  });
+type SmtpConfig = { host: string; port: number; user: string; password: string };
 
-  if (!response.ok) {
-    throw new Error(`Brevo ${response.status}: ${await response.text()}`);
-  }
+/** Zpráva bez odesílatele – ten je vždy přihlášená SMTP schránka (viz sendMail). */
+type OutgoingMail = Omit<EmailOptions, 'from'> & { fromName: string };
+
+/** Seznam SMTP (465 = TLS od začátku, 587 = STARTTLS) přes TCP sockety Workers. */
+async function sendMail(smtp: SmtpConfig, { fromName, ...mail }: OutgoingMail): Promise<void> {
+  await WorkerMailer.send(
+    {
+      host: smtp.host,
+      port: smtp.port,
+      secure: smtp.port === 465,
+      startTls: smtp.port === 587,
+      credentials: { username: smtp.user, password: smtp.password },
+      authType: ['plain', 'login'],
+      socketTimeoutMs: 10_000,
+      responseTimeoutMs: 10_000,
+    },
+    { ...mail, from: { name: fromName, email: smtp.user } },
+  );
 }
 
 /** Wraps content in the branded shell: navy header, orange rule, card, footer. */
@@ -237,7 +261,7 @@ function emailLayout({
   </td></tr>
   <tr><td style="padding:20px 32px 32px;font-family:${FONT};font-size:15px;line-height:1.7;color:${BODY_TEXT};">${content}</td></tr>
   <tr><td style="background-color:${WASH};border-top:1px solid ${HAIRLINE};padding:20px 32px;font-family:${FONT};font-size:12px;line-height:1.7;color:${MUTED};">
-    <strong style="color:${INK};">BRUTECH – ${TO_NAME}</strong><br>
+    <strong style="color:${INK};">BRUTECH – ${CONTACT_PERSON}</strong><br>
     ${ADDRESS} · IČO: 05997194 · DIČ: CZ8802073830<br>
     Tel.: ${PHONE} · <a href="mailto:${TO_EMAIL}" style="color:${MUTED};text-decoration:underline;">${TO_EMAIL}</a> · <a href="${SITE_URL}" style="color:${MUTED};text-decoration:underline;">bru-tech.cz</a>
   </td></tr>
@@ -280,16 +304,16 @@ function quoteRows(quote: QuoteDetails): [string, string][] {
   ];
 }
 
-export function notificationEmail({ name, email, phone, message, quote }: ContactPayload) {
+export function notificationEmail({ name, email, phone, message, quote }: ContactPayload): OutgoingMail {
   const heading = quote ? `Nová poptávka produktu ${quote.productName}` : 'Nová poptávka z webu';
   const messageLabel = quote ? 'Konfigurace a poznámky' : 'Popis projektu';
   return {
-    sender: { name: `${FROM_NAME} web`, email: FROM_EMAIL },
+    fromName: `${FROM_NAME} web`,
     to: [{ email: TO_EMAIL, name: TO_NAME }],
-    // Lets Vojtěch hit reply and reach the customer, while the envelope stays on our domain.
-    replyTo: { email, name },
+    // Odpověď z info@ jde rovnou zákazníkovi, odesílatel ale zůstává noreply@ naší domény.
+    reply: { email, name },
     subject: `${heading} – ${name}`,
-    textContent: [
+    text: [
       ...(quote ? [...quoteRows(quote).map(([label, value]) => `${label}: ${value}`), ''] : []),
       `Jméno: ${name}`,
       ...(quote?.company ? [`Firma: ${quote.company}`] : []),
@@ -297,7 +321,7 @@ export function notificationEmail({ name, email, phone, message, quote }: Contac
       ...(phone ? [`Telefon: ${phone}`] : []),
       ...(message ? ['', ...(quote ? [`${messageLabel}:`] : []), message] : []),
     ].join('\n'),
-    htmlContent: emailLayout({
+    html: emailLayout({
       preheader: `${heading} od ${name}`,
       heading,
       content: `${quote ? quoteRows(quote).map(([label, value]) => field(label, escapeHtml(value))).join('\n') : ''}
@@ -311,15 +335,15 @@ ${button(`mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent('Re: 
   };
 }
 
-export function autoreplyEmail({ name, email, message, quote }: ContactPayload) {
+export function autoreplyEmail({ name, email, message, quote }: ContactPayload): OutgoingMail {
   const heading = quote ? `Děkujeme za poptávku produktu ${quote.productName}` : 'Děkujeme za vaši poptávku';
   const summaryLabel = quote ? 'Konfigurace a poznámky' : 'Popis projektu';
   return {
-    sender: { name: FROM_NAME, email: FROM_EMAIL },
+    fromName: FROM_NAME,
     to: [{ email, name }],
-    replyTo: { email: TO_EMAIL, name: TO_NAME },
+    reply: { email: TO_EMAIL, name: TO_NAME },
     subject: quote ? `Potvrzení poptávky ${quote.productName} – BRUTECH` : 'Potvrzení poptávky – BRUTECH',
-    textContent: [
+    text: [
       // Nominative after an address reads wrong in Czech and the vocative cannot
       // be derived reliably from an arbitrary name, so the greeting omits it.
       'Dobrý den,',
@@ -338,26 +362,32 @@ export function autoreplyEmail({ name, email, message, quote }: ContactPayload) 
       'Tato zpráva byla vygenerována automaticky, neodpovídejte na ni prosím přímo –',
       `odpověď směřujte na ${TO_EMAIL}.`,
     ].join('\n'),
-    htmlContent: emailLayout({
+    html: emailLayout({
       preheader: 'Vaši poptávku jsme přijali, ozveme se do dvou pracovních dnů.',
       heading,
       content: `<p style="margin:0 0 16px;">Dobrý den,</p>
 <p style="margin:0 0 24px;">vaši poptávku jsme přijali a ozveme se vám nejpozději <strong style="color:${INK};">do dvou pracovních dnů</strong>.</p>
 ${quote ? quoteRows(quote).map(([label, value]) => field(label, escapeHtml(value))).join('\n') : ''}
 ${message ? messagePanel(summaryLabel, message) : ''}
-<p style="margin:24px 0 0;">Máte-li mezitím doplňující informace, stačí na tento e-mail odpovědět — odpověď přijde přímo Vojtěchovi.</p>
+<p style="margin:24px 0 0;">Máte-li mezitím doplňující informace, stačí na tento e-mail odpovědět — odpověď přijde přímo nám na ${TO_EMAIL}.</p>
 ${button(`tel:${PHONE.replace(/\s/g, '')}`, `Zavolat: ${PHONE}`)}
-<p style="margin:24px 0 0;">S pozdravem<br><strong style="color:${INK};">${TO_NAME}</strong>, BRUTECH</p>
+<p style="margin:24px 0 0;">S pozdravem<br><strong style="color:${INK};">${CONTACT_PERSON}</strong>, BRUTECH</p>
 <p style="margin:24px 0 0;padding-top:16px;border-top:1px solid ${HAIRLINE};font-size:12px;color:${MUTED};">Tato zpráva byla vygenerována automaticky na základě formuláře na <a href="${SITE_URL}" style="color:${MUTED};text-decoration:underline;">bru-tech.cz</a>. Odpověď na ni míří na ${TO_EMAIL}.</p>`,
     }),
   };
 }
 
 export const POST: APIRoute = async ({ request, locals }) => {
-  const apiKey = locals.runtime?.env?.BREVO_API_KEY ?? import.meta.env.BREVO_API_KEY;
+  const env = locals.runtime?.env;
+  const smtp: SmtpConfig = {
+    host: (env?.SMTP_HOST ?? import.meta.env.SMTP_HOST ?? DEFAULT_SMTP_HOST).trim(),
+    port: Number(env?.SMTP_PORT ?? import.meta.env.SMTP_PORT ?? DEFAULT_SMTP_PORT),
+    user: (env?.SMTP_USER ?? import.meta.env.SMTP_USER ?? DEFAULT_FROM_EMAIL).trim(),
+    password: env?.SMTP_PASSWORD ?? import.meta.env.SMTP_PASSWORD ?? '',
+  };
 
-  if (!apiKey) {
-    console.error('BREVO_API_KEY is not configured');
+  if (!smtp.password || ![465, 587].includes(smtp.port)) {
+    console.error('SMTP is not configured (SMTP_PASSWORD secret missing or SMTP_PORT not 465/587)');
     return json({ error: 'Odesílání e-mailů není nakonfigurováno.' }, 500);
   }
 
@@ -398,16 +428,16 @@ export const POST: APIRoute = async ({ request, locals }) => {
   }
 
   try {
-    await sendViaBrevo(apiKey, notificationEmail(result.value));
+    await sendMail(smtp, notificationEmail(result.value));
   } catch (error) {
     console.error('Failed to send notification email:', error);
     return json({ error: 'Zprávu se nepodařilo odeslat. Zkuste to prosím znovu.' }, 502);
   }
 
   // The customer confirmation is a nicety — a failure here must not tell the
-  // sender their enquiry was lost, because Vojtěch already has it.
+  // sender their enquiry was lost, because info@ already has it.
   try {
-    await sendViaBrevo(apiKey, autoreplyEmail(result.value));
+    await sendMail(smtp, autoreplyEmail(result.value));
   } catch (error) {
     console.error('Failed to send autoreply email:', error);
   }

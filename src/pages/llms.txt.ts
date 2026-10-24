@@ -19,7 +19,7 @@ export const GET: APIRoute = ({ site }) => {
 - Kontaktní osoba: Vojtěch Brůna (svářeč a strojní inženýr)
 - IČO: 05997194, DIČ: CZ8802073830
 - Telefon: +420 776 023 295
-- E-mail: vojtech.bruna@bru-tech.cz
+- E-mail: info@bru-tech.cz
 - Web: [bru-tech.cz](${site?.href ?? 'https://bru-tech.cz/'})
 
 ## Služby
