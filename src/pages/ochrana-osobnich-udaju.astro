@@ -1,0 +1,107 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Navbar from '../components/Navbar.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<Layout
+  title="Zásady ochrany osobních údajů | BRUTECH"
+  description="Jak BRUTECH – Vojtěch Brůna zpracovává osobní údaje z kontaktního formuláře a poptávek: účel, právní základ, doba uložení a vaše práva."
+  includeFaq={false}
+>
+  <Navbar />
+  <main>
+    <section class="bg-gradient-to-b from-slate-50 to-white pt-16 pb-20">
+      <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+        <nav aria-label="Drobečková navigace" class="text-sm text-slate-600 mb-8">
+          <a href="/" class="hover:text-orange-700 underline-offset-4 hover:underline">BRUTECH</a>
+          <span aria-hidden="true" class="mx-2">/</span>
+          <span>Ochrana osobních údajů</span>
+        </nav>
+
+        <h1 class="text-4xl md:text-5xl font-bold text-slate-900 mb-8 leading-tight">
+          Zásady ochrany osobních údajů
+        </h1>
+
+        <div class="space-y-8 text-slate-700 leading-relaxed">
+          <section>
+            <h2 class="text-2xl font-bold text-slate-900 mb-3">Správce údajů</h2>
+            <p>
+              BRUTECH – Vojtěch Brůna, IČO 05997194, DIČ CZ8802073830, se sídlem Libecina 29,
+              566 01 Vysoké Mýto, fyzická osoba zapsaná v živnostenském rejstříku.
+            </p>
+            <p class="mt-2">
+              Kontakt: <a class="text-orange-700 underline underline-offset-4" href="mailto:info@bru-tech.cz">info@bru-tech.cz</a>,
+              <a class="text-orange-700 underline underline-offset-4" href="tel:+420776023295">+420 776 023 295</a>.
+              Pověřence pro ochranu osobních údajů jsme nejmenovali.
+            </p>
+          </section>
+
+          <section>
+            <h2 class="text-2xl font-bold text-slate-900 mb-3">Jaké údaje a proč zpracováváme</h2>
+            <p>
+              Přes kontaktní formulář a formulář cenové nabídky zpracováváme jméno, e-mail, telefon
+              (nepovinně), název firmy, text poptávky a u cenové nabídky též množství a požadované
+              datum dodání. Údaje použijeme výhradně k vyřízení vaší poptávky a komunikaci s vámi.
+              K marketingovým účelům je nepoužíváme.
+            </p>
+            <p class="mt-2">
+              Právním základem je váš souhlas (čl. 6 odst. 1 písm. a) GDPR), který udělíte zaškrtnutím
+              políčka u formuláře. Poskytnutí údajů je dobrovolné, bez jména a e-mailu však nelze poptávku
+              vyřídit.
+            </p>
+          </section>
+
+          <section>
+            <h2 class="text-2xl font-bold text-slate-900 mb-3">Příjemci údajů</h2>
+            <p>Údaje nepředáváme třetím stranám k jejich vlastním účelům. K provozu webu využíváme zpracovatele:</p>
+            <ul class="list-disc pl-6 mt-2 space-y-1">
+              <li>Seznam.cz, a.s. – doručení poptávky do naší e-mailové schránky a odeslání potvrzení vám,</li>
+              <li>Cloudflare, Inc. – hosting webu a ochrana formulářů proti robotům (Cloudflare Turnstile).</li>
+            </ul>
+            <p class="mt-2">
+              Cloudflare může údaje zpracovávat i mimo EU; předání se řídí standardními smluvními doložkami
+              nebo rozhodnutím Evropské komise o odpovídající ochraně.
+            </p>
+          </section>
+
+          <section>
+            <h2 class="text-2xl font-bold text-slate-900 mb-3">Doba uložení</h2>
+            <p>
+              Poptávku a související komunikaci uchováváme po dobu jejího vyřízení a následně nejdéle
+              3 roky pro případ navazující spolupráce nebo uplatnění právních nároků. Dojde-li k uzavření
+              smlouvy, řídí se doba uložení smlouvou a právními předpisy o účetnictví a daních. Souhlas
+              můžete kdykoli odvolat, údaje pak smažeme.
+            </p>
+          </section>
+
+          <section>
+            <h2 class="text-2xl font-bold text-slate-900 mb-3">Cookies</h2>
+            <p>
+              Web nepoužívá analytické ani marketingové cookies a nesleduje návštěvníky. Ochrana
+              formulářů Cloudflare Turnstile může v prohlížeči uložit technické údaje nezbytné pro
+              ověření, že formulář odesílá člověk.
+            </p>
+          </section>
+
+          <section>
+            <h2 class="text-2xl font-bold text-slate-900 mb-3">Vaše práva</h2>
+            <p>
+              Máte právo na přístup k údajům, jejich opravu nebo výmaz, omezení zpracování, námitku
+              proti zpracování a přenositelnost údajů, a právo kdykoli odvolat souhlas, aniž je tím
+              dotčena zákonnost zpracování před jeho odvoláním. Uplatnit je můžete na
+              <a class="text-orange-700 underline underline-offset-4" href="mailto:info@bru-tech.cz">info@bru-tech.cz</a>.
+            </p>
+            <p class="mt-2">
+              Při podezření na porušení pravidel můžete podat stížnost u dozorového úřadu: Úřad pro
+              ochranu osobních údajů, Pplk. Sochora 27, 170 00 Praha 7,
+              <a class="text-orange-700 underline underline-offset-4" href="https://www.uoou.gov.cz" rel="noopener">www.uoou.gov.cz</a>.
+              Automatizované rozhodování ani profilování neprovádíme.
+            </p>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</Layout>
