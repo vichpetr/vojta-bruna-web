@@ -33,7 +33,8 @@ const businessSchema = {
   "@context": "https://schema.org",
   "@type": "LocalBusiness",
   "@id": new URL('/#firma', Astro.site).href,
-  "name": "BRUTECH – Vojtěch Brůna, svařování a zámečnictví",
+  "name": "BRUTECH",
+  "legalName": "Vojtěch Brůna",
   "url": new URL('/', Astro.site).href,
   "image": businessImageURL.href,
   "logo": logoURL.href,
@@ -62,7 +63,6 @@ const businessSchema = {
     "value": "05997194"
   },
   "vatID": "CZ8802073830",
-  "openingHours": "Mo-Fr 07:00-16:00",
   "areaServed": [
     { "@type": "AdministrativeArea", "name": "Pardubický kraj" },
     { "@type": "AdministrativeArea", "name": "Královéhradecký kraj" }

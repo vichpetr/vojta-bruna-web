@@ -7,7 +7,7 @@ import faqs from '../data/faq.json';
 import partners from '../data/partners.json';
 
 export const GET: APIRoute = ({ site }) => {
-  const body = `# BRUTECH – svařování a zámečnictví (Vojtěch Brůna)
+  const body = `# BRUTECH
 
 > Řemeslná firma zaměřená na svařování TIG/MIG/MAG, zámečnictví, výrobu ocelových konstrukcí
 > a svařenců.
@@ -20,6 +20,7 @@ export const GET: APIRoute = ({ site }) => {
 - IČO: 05997194, DIČ: CZ8802073830
 - Telefon: +420 776 023 295
 - E-mail: info@bru-tech.cz
+- Provozní doba: po telefonické domluvě
 - Web: [bru-tech.cz](${site?.href ?? 'https://bru-tech.cz/'})
 
 ## Služby
