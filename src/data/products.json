@@ -54,7 +54,13 @@
       "messagePlaceholder": "Typ stroje, počet zásuvek, modul vody, svěrák, barva…",
       "options": []
     },
-    "crossSell": null,
+    "crossSell": {
+      "eyebrow": "Stačí samotné závaží?",
+      "title": "Betonová závaží 500 až 2 000 kg",
+      "text": "Pokud nepotřebujete mobilní dílnu, nabízíme univerzální betonová závaží do tříbodového závěsu. Hmotnost po 100 kg, barva podle přání a prohlášení o shodě CE pro provoz na silnici.",
+      "label": "Prohlédnout betonová závaží",
+      "href": "/produkty/betonova-zavazi/"
+    },
     "audiences": [
       {
         "title": "Zemědělci",

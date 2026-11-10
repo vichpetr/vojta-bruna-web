@@ -3,6 +3,7 @@ import '../styles/global.css';
 import faqs from '../data/faq.json';
 import certifications from '../data/certifications.json';
 import services from '../data/services.json';
+import products from '../data/products.json';
 
 interface Props {
 	title: string;
@@ -84,16 +85,29 @@ const businessSchema = {
     "Svařování MIG/MAG",
     "Zámečnictví",
     "Ocelové konstrukce",
-    "Svařence"
+    "Svařence",
+    "Betonová závaží na traktor",
+    "Závaží do tříbodového závěsu"
   ],
-  "makesOffer": services.map((service) => ({
-    "@type": "Offer",
-    "itemOffered": {
-      "@type": "Service",
-      "name": service.title,
-      "description": service.description
-    }
-  }))
+  "makesOffer": [
+    ...services.map((service) => ({
+      "@type": "Offer",
+      "itemOffered": {
+        "@type": "Service",
+        "name": service.title,
+        "description": service.description
+      }
+    })),
+    ...products.map((product) => ({
+      "@type": "Offer",
+      "itemOffered": {
+        "@type": "Product",
+        "name": product.name,
+        "description": product.summary,
+        "url": new URL(`/produkty/${product.slug}/`, Astro.site).href
+      }
+    }))
+  ]
 };
 
 // JSON-LD FAQPage Schema (generováno z FAQ sekce)

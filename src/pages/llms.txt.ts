@@ -29,7 +29,7 @@ ${services.map((s) => `### ${s.title}\n\n${s.description}\n\nDetail: ${new URL(`
 
 ## Produkty
 
-${products.map((p) => `### ${p.name}: ${p.tagline}\n\n${p.description}\n\nDetail a poptávka: ${new URL(`/produkty/${p.slug}/`, site ?? 'https://bru-tech.cz').href}\n\n${p.functions.map((f) => `- ${f.title}: ${f.lead}`).join('\n')}\n\nKonfigurace: ${p.configuration.map((c) => c.title).join('; ')}.\n\nTechnické údaje:\n\n${p.specs.map((s) => `- ${s.label}: ${s.value}`).join('\n')}`).join('\n\n')}
+${products.map((p) => `### ${p.name}: ${p.tagline}\n\n${p.description}\n\nDetail a poptávka: ${new URL(`/produkty/${p.slug}/`, site ?? 'https://bru-tech.cz').href}\n\n${p.functions.map((f) => `- ${f.title}: ${f.lead}`).join('\n')}\n\nKonfigurace: ${p.configuration.map((c) => c.title).join('; ')}.\n\nTechnické údaje:\n\n${p.specs.map((s) => `- ${s.label}: ${s.value}`).join('\n')}\n\nČasté dotazy:\n\n${p.faq.map((f) => `- ${f.question} ${f.answer}`).join('\n')}`).join('\n\n')}
 
 ## Strojní vybavení
 
