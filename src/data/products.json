@@ -11,6 +11,37 @@
     "metaDescription": "ARCAN je ocelové závaží na přední i zadní tříbodový závěs traktoru s mobilní dílnou, zdrojem světla a elektřiny a vodou. Poptejte cenovou nabídku.",
     "summary": "Robustní ocelové závaží na traktor, které je zároveň mobilní dílnou, zdrojem světla a elektřiny i zásobárnou vody. Nářadí, osvětlení a hygiena jsou vždy u stroje.",
     "description": "ARCAN je robustní svařené ocelové závaží pro traktor a další stroje s tříbodovým závěsem. V jedné konstrukci spojuje čtyři funkce: závaží, mobilní dílnu, zdroj světla a elektřiny a zásobárnu vody s možností mytí. Opravy, údržbu i běžnou práci tak zvládnete přímo u stroje, bez zajíždění do dílny.",
+    "highlights": ["Až 1 500 kg", "Přední i zadní tříbodový závěs", "Patent ČR udělen"],
+    "ctaSecondary": { "label": "Co ARCAN umí", "href": "#funkce" },
+    "og": {
+      "image": "/images/og-arcan.jpg",
+      "alt": "ARCAN – ocelové závaží s mobilní dílnou na traktoru"
+    },
+    "schema": { "category": "Závaží na traktor", "weight": { "maxValue": 1500 } },
+    "sections": {
+      "audiences": {
+        "title": "K čemu ARCAN slouží",
+        "intro": "Tam, kde stroj pracuje daleko od dílny, ARCAN přináší zázemí k němu. Slouží jako závaží, ale zároveň vozí nářadí, světlo, elektřinu a vodu. Využijí ho zejména:"
+      },
+      "functions": {
+        "title": "Čtyři funkce v jedné konstrukci",
+        "intro": "Závaží, dílna, energie a voda v jednom svařeném celku, který se nasazuje na tříbodový závěs stroje.",
+        "eyebrow": "Funkce"
+      },
+      "benefits": {
+        "title": "V čem vám ARCAN pomůže",
+        "intro": "Méně cest pro nářadí, méně improvizace a víc času na práci, kvůli které stroj vyjel."
+      },
+      "configuration": {
+        "title": "Konfigurace na míru",
+        "intro": "ARCAN vyrábíme podle toho, na jaký stroj a pro jakou práci ho potřebujete. Tohle všechno můžete při poptávce určit:",
+        "cta": "Poptat konfiguraci na míru"
+      },
+      "specs": { "title": "Technické údaje a ochrana" },
+      "gallery": { "title": "Fotogalerie ARCANu" },
+      "faq": { "title": "Časté dotazy k ARCANu" },
+      "closing": { "text": "ARCAN je produktem dílny BRUTECH ve Vysokém Mýtě. Zajímá vás i zakázkové svařování a zámečnictví?" }
+    },
     "audiences": [
       {
         "title": "Zemědělci",
