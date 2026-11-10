@@ -1,12 +1,27 @@
 ---
 import { TURNSTILE_SITE_KEY } from '../lib/turnstile';
 
-interface Props {
-  productId: string;
-  productName: string;
+interface QuoteOption {
+  id: string;
+  label: string;
+  placeholder: string;
+  required: boolean;
+  values: { value: string; label: string }[];
 }
 
-const { productId, productName } = Astro.props;
+interface Props {
+  productId: string;
+  quote: {
+    title: string;
+    intro: string;
+    steps: { title: string; text: string }[];
+    messageLabel: string;
+    messagePlaceholder: string;
+    options: QuoteOption[];
+  };
+}
+
+const { productId, quote } = Astro.props;
 
 const labelClass = 'text-slate-600 text-sm uppercase tracking-wider mb-3 block font-medium';
 const inputClass =
@@ -23,26 +38,17 @@ const optional = '<span class="text-slate-500 normal-case tracking-normal">(nepo
         </div>
         <h2 id="quote-title" class="text-3xl md:text-4xl lg:text-5xl font-bold mb-8 leading-tight">
           <span class="text-slate-900">Poptejte</span>{" "}
-          <span class="bg-gradient-to-r from-sky-500 to-sky-600 bg-clip-text text-transparent">{productName}.</span>
+          <span class="bg-gradient-to-r from-sky-500 to-sky-600 bg-clip-text text-transparent">{quote.title}.</span>
         </h2>
-        <p class="text-slate-600 text-lg mb-10 leading-relaxed">
-          Cena závisí na konfiguraci a počtu kusů. Zadejte, kolik kusů potřebujete, a do poznámky napište typ stroje
-          a požadované vybavení. Nabídku vám připravíme na míru.
-        </p>
+        <p class="text-slate-600 text-lg mb-10 leading-relaxed">{quote.intro}</p>
 
         <ol class="space-y-6 mb-12">
-          <li class="flex items-start gap-4">
-            <span class="flex-shrink-0 w-9 h-9 rounded-full bg-orange-500 text-slate-900 font-bold flex items-center justify-center" aria-hidden="true">1</span>
-            <p class="text-slate-700 leading-relaxed pt-1"><strong class="text-slate-900">Odešlete nezávaznou poptávku.</strong> Stačí kontakt a počet kusů, zbytek je nepovinný.</p>
-          </li>
-          <li class="flex items-start gap-4">
-            <span class="flex-shrink-0 w-9 h-9 rounded-full bg-orange-500 text-slate-900 font-bold flex items-center justify-center" aria-hidden="true">2</span>
-            <p class="text-slate-700 leading-relaxed pt-1"><strong class="text-slate-900">Ozveme se do dvou pracovních dnů</strong> a doladíme konfiguraci a uchycení na váš stroj.</p>
-          </li>
-          <li class="flex items-start gap-4">
-            <span class="flex-shrink-0 w-9 h-9 rounded-full bg-orange-500 text-slate-900 font-bold flex items-center justify-center" aria-hidden="true">3</span>
-            <p class="text-slate-700 leading-relaxed pt-1"><strong class="text-slate-900">Dostanete cenovou nabídku</strong> s termínem dodání.</p>
-          </li>
+          {quote.steps.map((step, index) => (
+            <li class="flex items-start gap-4">
+              <span class="flex-shrink-0 w-9 h-9 rounded-full bg-orange-500 text-slate-900 font-bold flex items-center justify-center" aria-hidden="true">{index + 1}</span>
+              <p class="text-slate-700 leading-relaxed pt-1"><strong class="text-slate-900">{step.title}</strong> {step.text}</p>
+            </li>
+          ))}
         </ol>
 
         <p class="text-slate-600 leading-relaxed">
@@ -87,6 +93,30 @@ const optional = '<span class="text-slate-500 normal-case tracking-normal">(nepo
             </div>
           </div>
 
+          {quote.options.length > 0 && (
+            <div class="grid md:grid-cols-2 gap-6">
+              {quote.options.map((option) => (
+                <div>
+                  <label for={`quote-option-${option.id}`} class={labelClass}>{option.label}</label>
+                  <select
+                    id={`quote-option-${option.id}`}
+                    name={option.id}
+                    data-option={option.id}
+                    required={option.required}
+                    aria-describedby={`quote-error-option-${option.id}`}
+                    class={inputClass}
+                  >
+                    <option value="">{option.placeholder}</option>
+                    {option.values.map((item) => (
+                      <option value={item.value}>{item.label}</option>
+                    ))}
+                  </select>
+                  <p id={`quote-error-option-${option.id}`} class="hidden text-red-600 text-sm mt-2"></p>
+                </div>
+              ))}
+            </div>
+          )}
+
           <div class="grid md:grid-cols-2 gap-6">
             <div>
               <label for="quote-quantity" class={labelClass}>Počet kusů</label>
@@ -101,13 +131,13 @@ const optional = '<span class="text-slate-500 normal-case tracking-normal">(nepo
           </div>
 
           <div>
-            <label for="quote-message" class={labelClass}>Konfigurace a poznámky <Fragment set:html={optional} /></label>
+            <label for="quote-message" class={labelClass}>{quote.messageLabel} <Fragment set:html={optional} /></label>
             <textarea
               id="quote-message"
               name="message"
               rows={4}
               maxlength="5000"
-              placeholder="Typ stroje, počet zásuvek, modul vody, svěrák, barva…"
+              placeholder={quote.messagePlaceholder}
               class={`${inputClass} resize-none`}
             ></textarea>
           </div>
@@ -215,9 +245,9 @@ const optional = '<span class="text-slate-500 normal-case tracking-normal">(nepo
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   type Field = {
-    el: HTMLInputElement;
+    el: HTMLInputElement | HTMLSelectElement;
     err: HTMLElement | null;
-    validate: (el: HTMLInputElement) => string;
+    validate: (el: HTMLInputElement | HTMLSelectElement) => string;
   };
 
   const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T | null;
@@ -265,7 +295,8 @@ const optional = '<span class="text-slate-500 normal-case tracking-normal">(nepo
     {
       id: 'quote-gdpr',
       err: 'quote-error-gdpr',
-      validate: (el) => (el.checked ? '' : 'Bez souhlasu se zpracováním osobních údajů nelze formulář odeslat.'),
+      validate: (el) =>
+        (el as HTMLInputElement).checked ? '' : 'Bez souhlasu se zpracováním osobních údajů nelze formulář odeslat.',
     },
   ];
 
@@ -273,6 +304,15 @@ const optional = '<span class="text-slate-500 normal-case tracking-normal">(nepo
     const el = byId<HTMLInputElement>(id);
     return el ? [{ el, err: byId(err), validate }] : [];
   });
+
+  const optionSelects = Array.from(form?.querySelectorAll<HTMLSelectElement>('select[data-option]') ?? []);
+  for (const el of optionSelects) {
+    fields.push({
+      el,
+      err: byId(`quote-error-option-${el.dataset.option}`),
+      validate: (select) => (select.required && !select.value ? 'Vyberte prosím z nabídky.' : ''),
+    });
+  }
 
   function setError(field: Field, message: string) {
     if (message) {
@@ -298,7 +338,7 @@ const optional = '<span class="text-slate-500 normal-case tracking-normal">(nepo
 
   // Pole, které už bylo označeno chybou, se překontroluje při každé opravě.
   fields.forEach((field) => {
-    const evt = field.el.type === 'checkbox' || field.el.type === 'date' ? 'change' : 'input';
+    const evt = ['checkbox', 'date', 'select-one'].includes(field.el.type) ? 'change' : 'input';
     field.el.addEventListener(evt, () => {
       if (field.el.getAttribute('aria-invalid') === 'true') validateField(field);
     });
@@ -334,6 +374,7 @@ const optional = '<span class="text-slate-500 normal-case tracking-normal">(nepo
       quantity: Number(data.get('quantity')),
       deliveryDate: String(data.get('deliveryDate') ?? ''),
       message: String(data.get('message') ?? ''),
+      options: Object.fromEntries(optionSelects.map((el) => [el.dataset.option, el.value])),
       gdpr: data.get('gdpr') !== null,
       website: String(data.get('website') ?? ''),
       elapsedMs: Date.now() - renderedAt,
