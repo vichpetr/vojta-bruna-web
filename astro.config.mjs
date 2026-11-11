@@ -18,5 +18,6 @@ export default defineConfig({
   image: {
     service: { entrypoint: 'astro/assets/services/sharp' }
   },
-  adapter: cloudflare()
+  session: false,
+  adapter: cloudflare({ imageService: 'compile' })
 });
