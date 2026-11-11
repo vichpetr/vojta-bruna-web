@@ -1,0 +1,52 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import { requireDb } from '../../../lib/admin/db';
+import { formatPhone } from '../../../lib/admin/contacts';
+import { date } from '../../../lib/admin/format';
+import { ui } from '../../../lib/admin/ui';
+
+export const prerender = false;
+
+const db = requireDb();
+const q = (Astro.url.searchParams.get('q') ?? '').trim();
+const like = `%${q.toLowerCase()}%`;
+const digits = q.replace(/\D/g, '');
+const { results } = await db
+  .prepare(`
+    SELECT c.*, (SELECT COUNT(*) FROM inquiries i WHERE i.customer_id = c.id) AS inquiries,
+      (SELECT MAX(created_at) FROM inquiries i WHERE i.customer_id = c.id) AS last_inquiry
+    FROM customers c
+    WHERE ? = '' OR lower(c.name) LIKE ? OR lower(COALESCE(c.contact_person,'')) LIKE ? OR COALESCE(c.email,'') LIKE ?
+      OR (? != '' AND (COALESCE(c.ico,'') LIKE ? OR COALESCE(c.phone,'') LIKE ?)) OR lower(COALESCE(c.city,'')) LIKE ?
+    ORDER BY COALESCE(last_inquiry, c.created_at) DESC LIMIT 200`)
+  .bind(q, like, like, like, digits, `%${digits}%`, `%${digits}%`, like)
+  .all<{ id: number; kind: string; name: string; contact_person: string | null; ico: string | null; email: string | null; phone: string | null; city: string | null; created_at: string; inquiries: number; last_inquiry: string | null }>();
+---
+<AdminLayout title="Zákazníci" active="zakaznici">
+  <div class="flex flex-wrap items-center gap-3">
+    <h1 class="text-2xl font-bold">Zákazníci</h1>
+    <form class="ml-auto flex gap-2" role="search">
+      <input name="q" value={q} placeholder="Jméno, IČO, e-mail, telefon, obec" aria-label="Hledat zákazníka" class={`${ui.input} w-72`} />
+      <button class={ui.btnGhost}>Hledat</button>
+    </form>
+    <a href="/admin/zakaznici/novy" class={ui.btn}>Nový zákazník</a>
+  </div>
+  <section class={`${ui.tableWrap} mt-4`}>
+    <table class={ui.table}>
+      <thead class="bg-slate-50"><tr><th class={ui.th}>Zákazník</th><th class={ui.th}>IČO</th><th class={ui.th}>Kontakt</th><th class={ui.th}>Obec</th><th class={`${ui.th} text-right`}>Poptávky</th><th class={ui.th}>Poslední</th></tr></thead>
+      <tbody>
+        {results.length === 0 && <tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">{q ? 'Nic nenalezeno.' : 'Zatím žádní zákazníci.'}</td></tr>}
+        {results.map((c) => (
+          <tr class="border-t border-slate-100 hover:bg-orange-50/40">
+            <td class={ui.td}><a href={`/admin/zakaznici/${c.id}`} class="font-semibold hover:underline">{c.name}</a>{c.contact_person && <span class="block text-xs text-slate-500">{c.contact_person}</span>}</td>
+            <td class={`${ui.td} tabular-nums`}>{c.ico ?? '—'}</td>
+            <td class={ui.td}>{c.email}{c.phone && <span class="block text-xs text-slate-500">{formatPhone(c.phone)}</span>}</td>
+            <td class={ui.td}>{c.city ?? ''}</td>
+            <td class={`${ui.td} text-right tabular-nums whitespace-nowrap`}>{c.inquiries}</td>
+            <td class={ui.td}>{c.last_inquiry ? date(c.last_inquiry) : ''}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </section>
+</AdminLayout>

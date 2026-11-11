@@ -1,0 +1,213 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import Flash from '../../../components/admin/Flash.astro';
+import StatusBadge from '../../../components/admin/StatusBadge.astro';
+import { requireDb, parseJson } from '../../../lib/admin/db';
+import { addEvent, type Customer } from '../../../lib/admin/crm';
+import { quoteTotals, type QuoteItem } from '../../../lib/admin/quotes';
+import { sendAdminMail, escapeHtml } from '../../../lib/admin/mail';
+import { date, dateTime, fmt, kc } from '../../../lib/admin/format';
+import { QUOTE_STATUS } from '../../../lib/admin/statuses';
+import { ui } from '../../../lib/admin/ui';
+
+export const prerender = false;
+
+interface Quote {
+  id: number; number: string; inquiry_id: number | null; customer_id: number | null; status: string; title: string | null; intro: string | null;
+  items: string; discount_pct: number; transport_label: string | null; transport_price: number; vat_rate: number; total_net: number;
+  cost_estimate: number | null; valid_until: string | null; delivery_term: string | null; note: string | null; public_token: string;
+  created_at: string; created_by: string | null; sent_at: string | null; accepted_at: string | null;
+}
+
+const db = requireDb();
+const me = Astro.locals.admin!;
+const id = Number(Astro.params.id);
+const quote = Number.isInteger(id) ? await db.prepare('SELECT * FROM quotes WHERE id = ?').bind(id).first<Quote>() : null;
+if (!quote) return new Response('Nabídka nenalezena', { status: 404 });
+const publicUrl = new URL(`/nabidka/${quote.public_token}`, Astro.url.origin).href;
+const num = (v: FormDataEntryValue | null) => { const n = parseFloat(String(v ?? '').replace(/\s/g, '').replace(',', '.')); return Number.isFinite(n) ? n : 0; };
+
+/** Promítne stav nabídky do poptávky (odesláno → nabídka, přijato → přijato). */
+async function syncInquiry(status: string) {
+  if (!quote!.inquiry_id) return;
+  const map: Record<string, { to: string; from: string[] }> = {
+    odeslano: { to: 'nabidka', from: ['nova', 'kontaktovano'] },
+    prijato: { to: 'prijato', from: ['nova', 'kontaktovano', 'nabidka'] },
+  };
+  const rule = map[status];
+  if (rule) {
+    await db.prepare(`UPDATE inquiries SET status = ?, updated_at = datetime('now') WHERE id = ? AND status IN (${rule.from.map(() => '?').join(',')})`)
+      .bind(rule.to, quote!.inquiry_id, ...rule.from).run();
+  }
+  await addEvent(db, quote!.inquiry_id, 'nabidka', `Nabídka ${quote!.number}: ${QUOTE_STATUS[status]?.label ?? status}`, me.email);
+}
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action') ?? 'save');
+  let msg = '';
+  let err = '';
+  if (action === 'save') {
+    const items: QuoteItem[] = [];
+    const count = Number(form.get('item_count')) || 0;
+    for (let i = 0; i < count; i++) {
+      const name = String(form.get(`item_name_${i}`) ?? '').trim();
+      if (!name) continue;
+      items.push({ name, description: String(form.get(`item_desc_${i}`) ?? '').trim(), qty: Math.max(0, num(form.get(`item_qty_${i}`))), unit: String(form.get(`item_unit_${i}`) ?? 'ks').trim() || 'ks', unitPrice: num(form.get(`item_price_${i}`)) });
+    }
+    const discount = Math.min(100, Math.max(0, num(form.get('discount_pct'))));
+    const transportPrice = Math.max(0, num(form.get('transport_price')));
+    const vat = Math.max(0, num(form.get('vat_rate')));
+    const t = quoteTotals(items, discount, transportPrice, vat);
+    const validUntil = String(form.get('valid_until') ?? '');
+    const customerId = Number(form.get('customer_id')) || null;
+    await db.prepare(`UPDATE quotes SET title = ?, intro = ?, items = ?, discount_pct = ?, transport_label = ?, transport_price = ?, vat_rate = ?,
+        total_net = ?, total_vat = ?, total_gross = ?, valid_until = ?, delivery_term = ?, note = ?, customer_id = ?, updated_at = datetime('now') WHERE id = ?`)
+      .bind(String(form.get('title') ?? '').trim() || null, String(form.get('intro') ?? '').trim() || null, JSON.stringify(items), discount,
+        String(form.get('transport_label') ?? '').trim() || null, transportPrice, vat, t.net, t.vat, t.gross,
+        /^\d{4}-\d{2}-\d{2}$/.test(validUntil) ? validUntil : null, String(form.get('delivery_term') ?? '').trim() || null,
+        String(form.get('note') ?? '').trim() || null, customerId, id)
+      .run();
+    msg = 'Nabídka uložena.';
+  } else if (action === 'status') {
+    const status = String(form.get('status') ?? '');
+    if (QUOTE_STATUS[status] && status !== quote.status) {
+      await db.prepare(`UPDATE quotes SET status = ?, updated_at = datetime('now'),
+          sent_at = CASE WHEN ? = 'odeslano' AND sent_at IS NULL THEN datetime('now') ELSE sent_at END,
+          accepted_at = CASE WHEN ? = 'prijato' THEN datetime('now') ELSE accepted_at END WHERE id = ?`)
+        .bind(status, status, status, id).run();
+      await syncInquiry(status);
+      msg = `Stav nabídky: ${QUOTE_STATUS[status].label}.`;
+    }
+  } else if (action === 'send') {
+    const customer = quote.customer_id ? await db.prepare('SELECT * FROM customers WHERE id = ?').bind(quote.customer_id).first<Customer>() : null;
+    if (!customer?.email) {
+      err = 'Zákazník nemá e-mail. Doplňte ho u zákazníka.';
+    } else {
+      const items = parseJson<QuoteItem[]>(quote.items, []);
+      const t = quoteTotals(items, quote.discount_pct, quote.transport_price, quote.vat_rate);
+      const greeting = customer.contact_person || (customer.kind === 'osoba' ? customer.name : null);
+      const text = `Dobrý den${greeting ? `, ${greeting}` : ''},\n\nposíláme cenovou nabídku ${quote.number} (${quote.title ?? 'BRUTECH'}) v celkové výši ${kc(t.gross)} s DPH.\nNabídku si zobrazíte a můžete ji rovnou přijmout zde:\n${publicUrl}\n\n${quote.valid_until ? `Nabídka platí do ${date(quote.valid_until)}.\n\n` : ''}S pozdravem\nVojtěch Brůna, BRUTECH\n+420 776 023 295 · info@bru-tech.cz`;
+      const html = `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#0f172a">${escapeHtml(text).replace(/\n/g, '<br>').replace(escapeHtml(publicUrl), `<a href="${escapeHtml(publicUrl)}" style="color:#c2410c;font-weight:bold">Zobrazit nabídku ${escapeHtml(quote.number)}</a>`)}</div>`;
+      try {
+        await sendAdminMail({ to: { email: customer.email, name: customer.name }, reply: { email: 'info@bru-tech.cz', name: 'BRUTECH' }, subject: `Cenová nabídka ${quote.number} – BRUTECH`, text, html });
+        await db.prepare(`UPDATE quotes SET status = CASE WHEN status = 'koncept' THEN 'odeslano' ELSE status END, sent_at = datetime('now'), updated_at = datetime('now') WHERE id = ?`).bind(id).run();
+        if (quote.inquiry_id) await addEvent(db, quote.inquiry_id, 'email', `Nabídka ${quote.number} odeslána na ${customer.email}`, me.email);
+        if (quote.status === 'koncept') await syncInquiry('odeslano');
+        msg = `Nabídka odeslána na ${customer.email}.`;
+      } catch (e) {
+        console.error('Odeslání nabídky', e);
+        err = 'E-mail se nepodařilo odeslat. Zkuste to znovu nebo pošlete odkaz ručně.';
+      }
+    }
+  }
+  return Astro.redirect(`/admin/nabidky/${id}?${msg ? `ok=${encodeURIComponent(msg)}` : ''}${err ? `chyba=${encodeURIComponent(err)}` : ''}`, 303);
+}
+
+const items = parseJson<QuoteItem[]>(quote.items, []);
+const rows = [...items, ...Array.from({ length: 2 }, () => ({ name: '', description: '', qty: 1, unit: 'ks', unitPrice: 0 }))];
+const t = quoteTotals(items, quote.discount_pct, quote.transport_price, quote.vat_rate);
+const margin = quote.cost_estimate !== null && t.net ? t.net - t.transport - quote.cost_estimate : null;
+const [customer, inquiry, customers] = await Promise.all([
+  quote.customer_id ? db.prepare('SELECT * FROM customers WHERE id = ?').bind(quote.customer_id).first<Customer>() : Promise.resolve(null),
+  quote.inquiry_id ? db.prepare('SELECT id, number FROM inquiries WHERE id = ?').bind(quote.inquiry_id).first<{ id: number; number: string }>() : Promise.resolve(null),
+  db.prepare('SELECT id, name, ico FROM customers ORDER BY name LIMIT 500').all<{ id: number; name: string; ico: string | null }>(),
+]);
+const v = (n: number) => String(Math.round(n * 100) / 100);
+---
+<AdminLayout title={quote.number} active="nabidky" wide>
+  <p class="text-sm"><a href="/admin/nabidky" class={ui.link}>← Nabídky</a></p>
+  <div class="mt-1 flex flex-wrap items-center gap-3">
+    <h1 class="text-2xl font-bold">{quote.number}</h1>
+    <StatusBadge kind="quote" status={quote.status} />
+    {inquiry && <a href={`/admin/poptavky/${inquiry.id}`} class={`${ui.link} text-sm`}>poptávka {inquiry.number}</a>}
+    <span class="text-sm text-slate-500">vytvořeno {dateTime(quote.created_at)}{quote.sent_at && ` · odesláno ${dateTime(quote.sent_at)}`}{quote.accepted_at && ` · přijato ${dateTime(quote.accepted_at)}`}</span>
+    <a href={`/admin/nabidky/${id}/tisk`} class={`${ui.btnGhost} ml-auto`}>Tisk / PDF</a>
+  </div>
+  <div class="mt-4"><Flash ok={Astro.url.searchParams.get('ok')} error={Astro.url.searchParams.get('chyba')} /></div>
+
+  <div class="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+    <form method="post" class={`${ui.box} grid gap-4`}>
+      <input type="hidden" name="action" value="save" />
+      <input type="hidden" name="item_count" value={rows.length} />
+      <div class="grid gap-3 sm:grid-cols-2">
+        <label class={ui.label}><span class={ui.labelText}>Zákazník</span>
+          <select name="customer_id" class={ui.input}><option value="">— bez zákazníka —</option>{customers.results.map((c) => <option value={c.id} selected={c.id === quote.customer_id}>{c.name}{c.ico ? ` (${c.ico})` : ''}</option>)}</select></label>
+        <label class={ui.label}><span class={ui.labelText}>Nadpis</span><input name="title" value={quote.title ?? ''} class={ui.input} /></label>
+        <label class={`${ui.label} sm:col-span-2`}><span class={ui.labelText}>Úvodní text</span><textarea name="intro" rows="3" placeholder="Děkujeme za poptávku, posíláme nabídku na…" class={ui.input}>{quote.intro ?? ''}</textarea></label>
+      </div>
+
+      <div class="overflow-x-auto rounded border border-slate-200">
+        <table class="w-full text-sm">
+          <thead class="bg-slate-50 text-xs text-slate-500"><tr><th class="px-2 py-1.5 text-left">Položka a popis</th><th class="px-2 py-1.5 text-right">Množství</th><th class="px-2 py-1.5">Jedn.</th><th class="px-2 py-1.5 text-right">Cena/jedn. bez DPH</th><th class="px-2 py-1.5 text-right">Celkem</th></tr></thead>
+          <tbody>
+            {rows.map((r, i) => (
+              <tr class="border-t border-slate-100 align-top">
+                <td class="px-2 py-1.5"><input name={`item_name_${i}`} value={r.name} placeholder={i >= items.length ? 'Další položka' : ''} aria-label="Položka" class={`${ui.input} w-full py-1 font-semibold`} />
+                  <textarea name={`item_desc_${i}`} rows="2" aria-label="Popis" class={`${ui.input} mt-1 w-full py-1 text-xs`}>{r.description}</textarea></td>
+                <td class="px-2 py-1.5"><input name={`item_qty_${i}`} value={v(r.qty)} inputmode="decimal" aria-label="Množství" class={`${ui.input} w-20 py-1 text-right`} /></td>
+                <td class="px-2 py-1.5"><input name={`item_unit_${i}`} value={r.unit} aria-label="Jednotka" class={`${ui.input} w-16 py-1`} /></td>
+                <td class="px-2 py-1.5"><input name={`item_price_${i}`} value={v(r.unitPrice)} inputmode="decimal" aria-label="Cena za jednotku" class={`${ui.input} w-32 py-1 text-right`} /></td>
+                <td class="px-2 py-2 text-right tabular-nums">{r.name ? kc(r.qty * r.unitPrice) : ''}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid items-start gap-3 sm:grid-cols-4">
+        <label class={ui.label}><span class={ui.labelText}>Sleva %</span><input name="discount_pct" value={v(quote.discount_pct)} inputmode="decimal" class={ui.input} /></label>
+        <label class={`${ui.label} sm:col-span-2`}><span class={ui.labelText}>Doprava</span><input name="transport_label" value={quote.transport_label ?? ''} placeholder="bez dopravy" class={ui.input} /></label>
+        <label class={ui.label}><span class={ui.labelText}>Cena dopravy</span><input name="transport_price" value={v(quote.transport_price)} inputmode="decimal" class={ui.input} /></label>
+        <label class={ui.label}><span class={ui.labelText}>DPH %</span><input name="vat_rate" value={v(quote.vat_rate)} inputmode="decimal" class={ui.input} /></label>
+        <label class={ui.label}><span class={ui.labelText}>Platí do</span><input name="valid_until" type="date" value={quote.valid_until ?? ''} class={ui.input} /></label>
+        <label class={`${ui.label} sm:col-span-2`}><span class={ui.labelText}>Termín dodání</span><input name="delivery_term" value={quote.delivery_term ?? ''} placeholder="např. do 4 týdnů od objednávky" class={ui.input} /></label>
+        <label class={`${ui.label} sm:col-span-4`}><span class={ui.labelText}>Poznámka pro zákazníka</span><textarea name="note" rows="2" class={ui.input}>{quote.note ?? ''}</textarea></label>
+      </div>
+      <div><button class={ui.btn}>Uložit nabídku</button></div>
+    </form>
+
+    <aside class="grid gap-5">
+      <section class="rounded-lg border border-slate-200 bg-white">
+        <div class="border-b-4 border-orange-500 bg-gray-900 px-5 py-4 text-white">
+          <p class="text-xs uppercase tracking-wider text-slate-400">Celkem s DPH</p>
+          <p class="text-3xl font-bold tabular-nums">{kc(t.gross)}</p>
+          <p class="text-sm text-slate-300 tabular-nums">bez DPH {kc(t.net)}</p>
+        </div>
+        <dl class="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 px-5 py-4 text-sm tabular-nums">
+          <dt>Položky</dt><dd class="text-right">{kc(t.itemsNet)}</dd>
+          {t.discount > 0 && <><dt>Sleva</dt><dd class="text-right">−{kc(t.discount)}</dd></>}
+          <dt>Doprava</dt><dd class="text-right">{kc(t.transport)}</dd>
+          <dt>DPH {fmt(quote.vat_rate)} %</dt><dd class="text-right">{kc(t.vat)}</dd>
+          {margin !== null && <><dt class="mt-2 border-t border-slate-200 pt-2 text-slate-500">Interní: výrobní náklady</dt><dd class="mt-2 border-t border-slate-200 pt-2 text-right text-slate-500">{kc(quote.cost_estimate)}</dd>
+            <dt class="font-semibold">Zisk bez dopravy</dt><dd class:list={['text-right font-semibold', margin < 0 && 'text-red-700']}>{kc(margin)}</dd></>}
+        </dl>
+      </section>
+
+      <section class={ui.box}>
+        <h2 class="font-semibold">Odeslat zákazníkovi</h2>
+        {customer?.email ? (
+          <form method="post" class="mt-2"><input type="hidden" name="action" value="send" />
+            <p class="text-sm text-slate-600">E-mail s odkazem na nabídku půjde na <strong>{customer.email}</strong>. Před odesláním nabídku uložte.</p>
+            <button class={`${ui.btnDark} mt-3 w-full`}>Odeslat e-mailem</button></form>
+        ) : <p class="mt-2 text-sm text-slate-600">{customer ? 'Zákazník nemá e-mail.' : 'Nejdřív vyberte zákazníka.'}</p>}
+        <p class="mt-4 text-xs text-slate-500">Odkaz pro zákazníka (může nabídku přijmout):</p>
+        <p class="mt-1 flex gap-2"><input readonly value={publicUrl} aria-label="Odkaz na nabídku" class={`${ui.input} min-w-0 flex-1 py-1 text-xs`} /><button type="button" data-copy={publicUrl} class={ui.btnGhost}>Kopírovat</button></p>
+      </section>
+
+      <section class={ui.box}>
+        <h2 class="font-semibold">Stav nabídky</h2>
+        <form method="post" class="mt-2 flex gap-2"><input type="hidden" name="action" value="status" />
+          <select name="status" aria-label="Stav nabídky" class={`${ui.input} flex-1`}>{Object.entries(QUOTE_STATUS).map(([k, s]) => <option value={k} selected={k === quote.status}>{s.label}</option>)}</select>
+          <button class={ui.btnGhost}>Změnit</button></form>
+      </section>
+    </aside>
+  </div>
+</AdminLayout>
+
+<script>
+  import { copyText } from '../../../scripts/admin/dom';
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
+    const ok = await copyText(b.dataset.copy!); const old = b.textContent; b.textContent = ok ? 'Zkopírováno' : 'Nepovedlo se'; setTimeout(() => (b.textContent = old), 2000);
+  }));
+</script>

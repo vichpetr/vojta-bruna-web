@@ -1,0 +1,28 @@
+---
+import '../../../../styles/global.css';
+import QuoteDocument from '../../../../components/admin/QuoteDocument.astro';
+import { requireDb } from '../../../../lib/admin/db';
+import type { Customer } from '../../../../lib/admin/crm';
+
+export const prerender = false;
+
+const db = requireDb();
+const quote = await db.prepare('SELECT * FROM quotes WHERE id = ?').bind(Number(Astro.params.id)).first<any>();
+if (!quote) return new Response('Nabídka nenalezena', { status: 404 });
+const customer = quote.customer_id ? await db.prepare('SELECT * FROM customers WHERE id = ?').bind(quote.customer_id).first<Customer>() : null;
+---
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="robots" content="noindex" />
+    <title>{quote.number} · BRUTECH</title>
+    <style>@page { size: A4; margin: 16mm; }</style>
+  </head>
+  <body class="bg-slate-100 py-8 print:bg-white print:py-0">
+    <p class="mx-auto mb-4 flex max-w-3xl gap-3 text-sm print:hidden">
+      <a href={`/admin/nabidky/${quote.id}`} class="text-orange-700 underline">← Zpět na nabídku</a>
+      <button type="button" onclick="window.print()" class="ml-auto rounded bg-gray-900 px-4 py-1.5 font-semibold text-white">Tisk / uložit jako PDF</button>
+    </p>
+    <QuoteDocument quote={quote} customer={customer} />
+  </body>
+</html>

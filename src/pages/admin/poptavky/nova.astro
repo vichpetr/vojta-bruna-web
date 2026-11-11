@@ -1,0 +1,131 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import Flash from '../../../components/admin/Flash.astro';
+import CustomerFields from '../../../components/admin/CustomerFields.astro';
+import { requireDb } from '../../../lib/admin/db';
+import { clampInt, createInquiry, customerFromForm, findMatches, insertCustomer, normalizeCustomer, type Customer } from '../../../lib/admin/crm';
+import { loadPricing } from '../../../lib/admin/settings';
+import { INQUIRY_CHANNELS, PRODUCTS } from '../../../lib/admin/statuses';
+import { fmt } from '../../../lib/admin/format';
+import { ui } from '../../../lib/admin/ui';
+import { WEIGHTS, allowedWeights, describeConfiguration, type ProductKind } from '../../../lib/pricing';
+
+export const prerender = false;
+
+const db = requireDb();
+const me = Astro.locals.admin!;
+const { config } = await loadPricing(db);
+const { results: sources } = await db.prepare('SELECT id, name FROM sources WHERE active = 1 ORDER BY name').all<{ id: number; name: string }>();
+
+const presetCustomerId = Number(Astro.url.searchParams.get('zakaznik')) || null;
+const presetCustomer = presetCustomerId ? await db.prepare('SELECT * FROM customers WHERE id = ?').bind(presetCustomerId).first<Customer>() : null;
+
+let error: string | null = null;
+let values: Record<string, string> = {};
+let customerValues: Partial<Customer> | null = null;
+let matches: Awaited<ReturnType<typeof findMatches>> = [];
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  values = Object.fromEntries([...form.entries()].map(([k, v]) => [k, String(v)]));
+  const product = String(form.get('product') ?? 'zavazi');
+  const qty = clampInt(form.get('quantity'), 1, 999, 1);
+  const isWeight = product === 'zavazi' || product === 'arcan';
+  const weight = Number(form.get('weight'));
+  const colorId = String(form.get('colorId') ?? '');
+  const calc = isWeight && WEIGHTS.includes(weight) ? { product: product as ProductKind, weight, colorId } : null;
+  if (calc && !allowedWeights(config, calc.product).includes(weight)) error = `ARCAN může vážit nejvýše ${fmt(config.arcan.max)} kg.`;
+
+  let customerId: number | null = Number(form.get('customer_id')) || null;
+  const choice = String(form.get('customer_choice') ?? '');
+  const input = customerFromForm(form);
+  customerValues = input as Partial<Customer>;
+  if (!error && !customerId) {
+    if (choice && choice !== 'new') {
+      customerId = Number(choice) || null;
+    } else {
+      const n = normalizeCustomer(input);
+      if (!n.ok) error = n.error;
+      else {
+        matches = choice === 'new' ? [] : await findMatches(db, n.data);
+        if (matches.length) error = 'Zákazník s podobnými údaji už existuje. Vyberte, ke komu poptávku přiřadit.';
+        else customerId = await insertCustomer(db, n.data);
+      }
+    }
+  }
+  if (!error) {
+    const customer = customerId ? await db.prepare('SELECT * FROM customers WHERE id = ?').bind(customerId).first<Customer>() : null;
+    const nextAt = String(form.get('next_action_at') ?? '');
+    const { id } = await createInquiry(db, {
+      customer_id: customerId,
+      product,
+      config: calc ? { ...calc, qty } : null,
+      quantity: qty,
+      summary: calc ? describeConfiguration(config, calc) : PRODUCTS[product] ?? null,
+      message: String(form.get('message') ?? '').trim() || null,
+      channel: INQUIRY_CHANNELS[String(form.get('channel'))] ? String(form.get('channel')) : 'telefon',
+      source_id: Number(form.get('source_id')) || null,
+      attribution: null,
+      contact_name: customer?.contact_person ?? customer?.name ?? null,
+      contact_email: customer?.email ?? null,
+      contact_phone: customer?.phone ?? null,
+      contact_company: customer?.kind === 'firma' ? customer.name : null,
+      contact_ico: customer?.ico ?? null,
+      value_estimate: null,
+      created_by: me.email,
+    });
+    if (/^\d{4}-\d{2}-\d{2}$/.test(nextAt)) {
+      await db.prepare('UPDATE inquiries SET next_action_at = ?, next_action_note = ? WHERE id = ?')
+        .bind(nextAt, String(form.get('next_action_note') ?? '').trim() || null, id).run();
+    }
+    return Astro.redirect(`/admin/poptavky/${id}?ok=${encodeURIComponent('Poptávka založena.')}`, 303);
+  }
+}
+const v = (k: string, d = '') => values[k] ?? d;
+---
+<AdminLayout title="Zadat poptávku" active="poptavky">
+  <p class="text-sm"><a href="/admin/poptavky" class={ui.link}>← Poptávky</a></p>
+  <h1 class="mt-1 text-2xl font-bold">Zadat poptávku</h1>
+  <p class="mt-1 text-sm text-slate-600">Pro poptávky po telefonu, e-mailu nebo osobně. Poptávky z webu se založí samy.</p>
+  <form method="post" class="mt-4 grid max-w-4xl gap-5">
+    <Flash error={error} />
+    <section class={ui.box}>
+      <h2 class="mb-3 font-semibold">Zákazník</h2>
+      {presetCustomer ? (
+        <p><input type="hidden" name="customer_id" value={presetCustomer.id} /><strong>{presetCustomer.name}</strong> <a href="/admin/poptavky/nova" class={`${ui.link} ml-2 text-sm`}>jiný zákazník</a></p>
+      ) : (
+        <>
+          {matches.length > 0 && (
+            <fieldset class="mb-4 grid gap-2 rounded border border-amber-300 bg-amber-50 p-3 text-sm">
+              <legend class="px-1 font-semibold">Přiřadit k zákazníkovi</legend>
+              {matches.map((m, i) => <label class="flex gap-2"><input type="radio" name="customer_choice" value={m.id} checked={i === 0} class="accent-orange-600" /> {m.name} <span class="text-slate-500">(shoda: {m.reason})</span></label>)}
+              <label class="flex gap-2"><input type="radio" name="customer_choice" value="new" class="accent-orange-600" /> Založit nového zákazníka</label>
+            </fieldset>
+          )}
+          <CustomerFields c={customerValues} />
+        </>
+      )}
+    </section>
+
+    <section class={ui.box}>
+      <h2 class="mb-3 font-semibold">Poptávka</h2>
+      <div class="grid items-start gap-3 sm:grid-cols-3">
+        <label class={ui.label}><span class={ui.labelText}>Produkt</span>
+          <select name="product" class={ui.input}>{Object.entries(PRODUCTS).map(([k, l]) => <option value={k} selected={v('product', 'zavazi') === k}>{l}</option>)}</select></label>
+        <label class={ui.label}><span class={ui.labelText}>Hmotnost</span>
+          <select name="weight" class={ui.input}><option value="">neuvedeno</option>{WEIGHTS.map((w) => <option value={w} selected={v('weight') === String(w)}>{fmt(w)} kg</option>)}</select></label>
+        <label class={ui.label}><span class={ui.labelText}>Barva</span>
+          <select name="colorId" class={ui.input}>{config.colors.map((c) => <option value={c.id} selected={v('colorId') === c.id}>{c.name}</option>)}</select></label>
+        <label class={ui.label}><span class={ui.labelText}>Počet kusů</span><input name="quantity" type="number" min="1" value={v('quantity', '1')} class={ui.input} /></label>
+        <label class={ui.label}><span class={ui.labelText}>Kanál</span>
+          <select name="channel" class={ui.input}>{Object.entries(INQUIRY_CHANNELS).filter(([k]) => k !== 'web').map(([k, l]) => <option value={k} selected={v('channel', 'telefon') === k}>{l}</option>)}</select></label>
+        <label class={ui.label}><span class={ui.labelText}>Zdroj</span>
+          <select name="source_id" class={ui.input}><option value="">neznámý</option>{sources.map((s) => <option value={s.id} selected={v('source_id') === String(s.id)}>{s.name}</option>)}</select></label>
+        <label class={`${ui.label} sm:col-span-3`}><span class={ui.labelText}>Zpráva / co zákazník chce</span><textarea name="message" rows="3" class={ui.input}>{v('message')}</textarea></label>
+        <label class={ui.label}><span class={ui.labelText}>Ozvat se dne</span><input name="next_action_at" type="date" value={v('next_action_at')} class={ui.input} /></label>
+        <label class={`${ui.label} sm:col-span-2`}><span class={ui.labelText}>Co udělat</span><input name="next_action_note" value={v('next_action_note')} placeholder="např. poslat nabídku" class={ui.input} /></label>
+      </div>
+    </section>
+    <div><button class={ui.btn}>Založit poptávku</button></div>
+  </form>
+</AdminLayout>

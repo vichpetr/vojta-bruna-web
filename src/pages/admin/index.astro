@@ -1,22 +1,114 @@
 ---
 import AdminLayout from '../../layouts/AdminLayout.astro';
+import StatusBadge from '../../components/admin/StatusBadge.astro';
+import { getDb } from '../../lib/admin/db';
+import { date, fmt, kc, todayPrague } from '../../lib/admin/format';
+import { CHANNELS, PRODUCTS } from '../../lib/admin/statuses';
+import { ui } from '../../lib/admin/ui';
 
 export const prerender = false;
+
 const admin = Astro.locals.admin!;
-const cards = [
-  { href: '/admin/kalkulace', title: 'Kalkulace', text: 'Cena kusu závaží nebo ARCANu a ceník celé řady.' },
-  { href: '/admin/produkty', title: 'Produkty a sazby', text: 'Ceny materiálu, práce, barvy, rozměrová řada, zásuvky a vybavení ARCANu.' },
-  { href: '/admin/uzivatele', title: 'Uživatelé', text: 'Kdo se smí přihlásit do administrace.' },
+const db = getDb()!;
+const today = todayPrague();
+const days = [30, 90, 365].includes(Number(Astro.url.searchParams.get('dni'))) ? Number(Astro.url.searchParams.get('dni')) : 90;
+const since = `-${days} days`;
+
+const [kpi, todo, sources] = await Promise.all([
+  db.prepare(`SELECT
+      (SELECT COUNT(*) FROM inquiries WHERE status = 'nova') AS nove,
+      (SELECT COUNT(*) FROM inquiries WHERE status IN ('nova','kontaktovano','nabidka')) AS otevrene,
+      (SELECT COUNT(*) FROM inquiries WHERE status IN ('nova','kontaktovano','nabidka') AND next_action_at <= ?) AS po_terminu,
+      (SELECT COUNT(*) FROM quotes WHERE status = 'odeslano') AS nabidky_cekaji,
+      (SELECT COALESCE(SUM(total_net),0) FROM quotes WHERE status = 'odeslano') AS nabidky_hodnota,
+      (SELECT COUNT(*) FROM quotes WHERE status = 'prijato' AND accepted_at >= datetime('now', ?)) AS prijato,
+      (SELECT COALESCE(SUM(total_net),0) FROM quotes WHERE status = 'prijato' AND accepted_at >= datetime('now', ?)) AS trzby,
+      (SELECT COUNT(*) FROM inquiries WHERE created_at >= datetime('now', ?)) AS poptavky_obdobi`)
+    .bind(today, since, since, since)
+    .first<Record<string, number>>(),
+  db.prepare(`SELECT i.id, i.number, i.status, i.summary, i.product, i.next_action_at, i.next_action_note, i.created_at, COALESCE(c.name, i.contact_company, i.contact_name) AS who
+      FROM inquiries i LEFT JOIN customers c ON c.id = i.customer_id
+      WHERE i.status = 'nova' OR (i.status IN ('kontaktovano','nabidka') AND i.next_action_at <= ?)
+      ORDER BY COALESCE(i.next_action_at, substr(i.created_at,1,10)) ASC LIMIT 15`)
+    .bind(today)
+    .all<{ id: number; number: string; status: string; summary: string | null; product: string | null; next_action_at: string | null; next_action_note: string | null; created_at: string; who: string | null }>(),
+  db.prepare(`SELECT s.id, s.name, s.channel,
+      (SELECT COALESCE(SUM(clicks),0) FROM source_clicks c WHERE c.source_id = s.id AND c.day >= date('now', ?)) AS clicks,
+      (SELECT COUNT(*) FROM inquiries i WHERE i.source_id = s.id AND i.created_at >= datetime('now', ?)) AS inquiries,
+      (SELECT COUNT(*) FROM inquiries i WHERE i.source_id = s.id AND i.created_at >= datetime('now', ?) AND i.status IN ('prijato','vyroba','predano')) AS won,
+      (SELECT COALESCE(SUM(q.total_net),0) FROM quotes q JOIN inquiries i ON i.id = q.inquiry_id WHERE i.source_id = s.id AND q.status = 'prijato' AND q.accepted_at >= datetime('now', ?)) AS revenue
+    FROM sources s ORDER BY inquiries DESC, clicks DESC LIMIT 20`)
+    .bind(since, since, since, since)
+    .all<{ id: number; name: string; channel: string; clicks: number; inquiries: number; won: number; revenue: number }>(),
+]);
+const noSource = await db.prepare(`SELECT COUNT(*) AS n FROM inquiries WHERE source_id IS NULL AND created_at >= datetime('now', ?)`).bind(since).first<{ n: number }>();
+const k = kpi ?? {};
+const tiles = [
+  { label: 'Nové poptávky', value: fmt(k.nove), href: '/admin/poptavky?stav=nova', alert: k.nove > 0 },
+  { label: 'Po termínu připomínky', value: fmt(k.po_terminu), href: '/admin/poptavky', alert: k.po_terminu > 0 },
+  { label: 'Odeslané nabídky čekají', value: fmt(k.nabidky_cekaji), sub: kc(k.nabidky_hodnota), href: '/admin/nabidky?stav=odeslano' },
+  { label: `Přijato za ${days} dní`, value: kc(k.trzby), sub: `přijaté nabídky: ${fmt(k.prijato)} · nové poptávky: ${fmt(k.poptavky_obdobi)}`, href: '/admin/nabidky?stav=prijato' },
 ];
 ---
-<AdminLayout title="Přehled" active="prehled">
-  <h1 class="text-2xl font-bold">Dobrý den{admin.name ? `, ${admin.name}` : ''}</h1>
-  <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-    {cards.map((c) => (
-      <a href={c.href} class="rounded-lg border border-slate-200 bg-white p-5 hover:border-orange-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-400">
-        <h2 class="font-semibold">{c.title}</h2>
-        <p class="mt-1 text-sm text-slate-600">{c.text}</p>
+<AdminLayout title="Přehled" active="prehled" wide>
+  <div class="flex flex-wrap items-center gap-3">
+    <h1 class="text-2xl font-bold">Dobrý den{admin.name ? `, ${admin.name}` : ''}</h1>
+    <div class="ml-auto flex gap-2">
+      <a href="/admin/poptavky/nova" class={ui.btn}>Zadat poptávku</a>
+      <a href="/admin/kalkulace" class={ui.btnGhost}>Kalkulace</a>
+    </div>
+  </div>
+
+  <div class="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    {tiles.map((t) => (
+      <a href={t.href} class:list={['rounded-lg border bg-white p-4 hover:border-orange-500', t.alert ? 'border-orange-400 border-l-4' : 'border-slate-200']}>
+        <span class="text-sm text-slate-600">{t.label}</span>
+        <span class="mt-1 block text-3xl font-bold tabular-nums">{t.value}</span>
+        {t.sub && <span class="text-sm text-slate-500 tabular-nums">{t.sub}</span>}
       </a>
     ))}
+  </div>
+
+  <div class="mt-6 grid items-start gap-6 xl:grid-cols-2">
+    <section class={ui.tableWrap}>
+      <h2 class="px-4 pt-4 font-semibold">K vyřízení</h2>
+      <table class={`${ui.table} mt-2`}><tbody>
+        {todo.results.length === 0 && <tr><td class="px-4 py-4 text-slate-500">Nic nečeká. Nové poptávky a připomínky se objeví tady.</td></tr>}
+        {todo.results.map((r) => (
+          <tr class="border-t border-slate-100">
+            <td class={ui.td}><a href={`/admin/poptavky/${r.id}`} class="font-semibold hover:underline">{r.number}</a><span class="block text-xs text-slate-500">{r.who ?? '—'}</span></td>
+            <td class={ui.td}>{r.summary ?? PRODUCTS[r.product ?? ''] ?? ''}{r.next_action_note && <span class="block text-xs text-slate-500">{r.next_action_note}</span>}</td>
+            <td class={ui.td}><StatusBadge kind="inquiry" status={r.status} /></td>
+            <td class:list={[ui.td, 'text-right whitespace-nowrap', r.next_action_at && r.next_action_at < today && 'font-semibold text-red-700']}>{r.next_action_at ? date(r.next_action_at) : date(r.created_at)}</td>
+          </tr>
+        ))}
+      </tbody></table>
+    </section>
+
+    <section class={ui.tableWrap}>
+      <div class="flex flex-wrap items-center gap-2 px-4 pt-4">
+        <h2 class="font-semibold">Zdroje za {days} dní</h2>
+        <nav class="ml-auto flex gap-1 text-xs" aria-label="Období">
+          {[30, 90, 365].map((d) => <a href={`?dni=${d}`} aria-current={d === days ? 'page' : undefined} class:list={['rounded-full border px-2.5 py-0.5', d === days ? 'border-orange-500 bg-orange-500 text-white' : 'border-slate-300']}>{d} dní</a>)}
+        </nav>
+      </div>
+      <table class={`${ui.table} mt-2`}>
+        <thead class="bg-slate-50"><tr><th class={ui.th}>Zdroj</th><th class={`${ui.th} text-right`}>Kliknutí</th><th class={`${ui.th} text-right`}>Poptávky</th><th class={`${ui.th} text-right`}>Konverze</th><th class={`${ui.th} text-right`}>Přijato</th><th class={`${ui.th} text-right`}>Tržby</th></tr></thead>
+        <tbody>
+          {sources.results.length === 0 && <tr><td colspan="6" class="px-4 py-4 text-slate-500">Zatím žádné zdroje. <a href="/admin/zdroje" class={ui.link}>Vytvořte sledovací odkaz</a> pro první reklamu.</td></tr>}
+          {sources.results.map((s) => (
+            <tr class="border-t border-slate-100">
+              <td class={ui.td}><a href={`/admin/poptavky?stav=vse&zdroj=${s.id}`} class="font-semibold hover:underline">{s.name}</a><span class="block text-xs text-slate-500">{CHANNELS[s.channel] ?? s.channel}</span></td>
+              <td class={`${ui.td} text-right tabular-nums whitespace-nowrap`}>{fmt(s.clicks)}</td>
+              <td class={`${ui.td} text-right tabular-nums whitespace-nowrap`}>{fmt(s.inquiries)}</td>
+              <td class={`${ui.td} text-right tabular-nums whitespace-nowrap`}>{s.clicks ? `${fmt((s.inquiries / s.clicks) * 100, 1)} %` : '—'}</td>
+              <td class={`${ui.td} text-right tabular-nums whitespace-nowrap`}>{fmt(s.won)}</td>
+              <td class={`${ui.td} text-right tabular-nums whitespace-nowrap`}>{kc(s.revenue)}</td>
+            </tr>
+          ))}
+          {(noSource?.n ?? 0) > 0 && <tr class="border-t border-slate-100 text-slate-500"><td class={ui.td}>Bez zdroje</td><td class={ui.td}></td><td class={`${ui.td} text-right tabular-nums whitespace-nowrap`}>{fmt(noSource!.n)}</td><td colspan="3"></td></tr>}
+        </tbody>
+      </table>
+    </section>
   </div>
 </AdminLayout>

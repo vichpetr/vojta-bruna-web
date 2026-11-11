@@ -6,6 +6,7 @@ Allow: /
 Disallow: /api/
 Disallow: /admin/
 Disallow: /go/
+Disallow: /nabidka/
 
 Sitemap: ${new URL('sitemap-index.xml', site).href}
 `;

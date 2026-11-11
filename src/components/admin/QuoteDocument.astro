@@ -1,0 +1,79 @@
+---
+/** Nabídka tak, jak ji vidí zákazník (tisk, PDF, veřejný odkaz). Bez interních nákladů. */
+import { parseJson } from '../../lib/admin/db';
+import { quoteTotals, type QuoteItem } from '../../lib/admin/quotes';
+import { date, fmt, kc } from '../../lib/admin/format';
+import { formatPhone } from '../../lib/admin/contacts';
+import type { Customer } from '../../lib/admin/crm';
+
+interface Props {
+  quote: {
+    number: string; title: string | null; intro: string | null; items: string; discount_pct: number; transport_label: string | null;
+    transport_price: number; vat_rate: number; valid_until: string | null; delivery_term: string | null; note: string | null; created_at: string;
+  };
+  customer: Customer | null;
+}
+const { quote, customer } = Astro.props;
+const items = parseJson<QuoteItem[]>(quote.items, []);
+const t = quoteTotals(items, quote.discount_pct, quote.transport_price, quote.vat_rate);
+---
+<article class="mx-auto max-w-3xl bg-white p-8 text-slate-900 shadow-sm print:max-w-none print:p-0 print:shadow-none">
+  <header class="flex flex-wrap items-start justify-between gap-6 border-b-4 border-orange-500 pb-5">
+    <div>
+      <img src="/logo-brutech-dark.svg" alt="BRUTECH" class="h-10" />
+      <p class="mt-3 text-sm leading-relaxed text-slate-600">Vojtěch Brůna – BRUTECH<br />Libecina 29, 566 01 Vysoké Mýto<br />IČO 05997194 · DIČ CZ8802073830<br />+420 776 023 295 · info@bru-tech.cz</p>
+    </div>
+    <div class="text-right">
+      <p class="text-xs uppercase tracking-widest text-slate-500">Cenová nabídka</p>
+      <p class="text-2xl font-bold">{quote.number}</p>
+      <p class="mt-1 text-sm text-slate-600">Vystaveno {date(quote.created_at)}{quote.valid_until && <><br />Platí do {date(quote.valid_until)}</>}</p>
+    </div>
+  </header>
+
+  {customer && (
+    <section class="mt-5 text-sm">
+      <p class="text-xs uppercase tracking-widest text-slate-500">Pro</p>
+      <p class="mt-1 font-semibold">{customer.name}</p>
+      <p class="text-slate-600">
+        {[
+          customer.contact_person,
+          [customer.street, [customer.zip, customer.city].filter(Boolean).join(' ')].filter(Boolean).join(', '),
+          customer.ico && `IČO ${customer.ico}${customer.dic ? ` · DIČ ${customer.dic}` : ''}`,
+          [customer.email, formatPhone(customer.phone)].filter(Boolean).join(' · '),
+        ].filter(Boolean).map((line) => <>{line}<br /></>)}
+      </p>
+    </section>
+  )}
+
+  <h1 class="mt-6 text-xl font-bold">{quote.title ?? 'Cenová nabídka'}</h1>
+  {quote.intro && <p class="mt-2 whitespace-pre-line text-sm leading-relaxed">{quote.intro}</p>}
+
+  <table class="mt-5 w-full text-sm">
+    <thead class="border-b border-slate-300 text-left text-xs uppercase tracking-wide text-slate-500">
+      <tr><th class="py-2">Položka</th><th class="py-2 pl-4 text-right">Množství</th><th class="py-2 pl-4 text-right">Cena/ks</th><th class="py-2 pl-4 text-right">Celkem</th></tr>
+    </thead>
+    <tbody>
+      {items.map((i) => (
+        <tr class="border-b border-slate-100 align-top">
+          <td class="py-2 pr-4"><span class="font-semibold">{i.name}</span>{i.description && <span class="block text-slate-600">{i.description}</span>}</td>
+          <td class="py-2 pl-4 text-right tabular-nums whitespace-nowrap">{fmt(i.qty)} {i.unit}</td>
+          <td class="py-2 pl-4 text-right tabular-nums whitespace-nowrap">{kc(i.unitPrice)}</td>
+          <td class="py-2 pl-4 text-right tabular-nums whitespace-nowrap">{kc(i.qty * i.unitPrice)}</td>
+        </tr>
+      ))}
+      {t.discount > 0 && <tr class="border-b border-slate-100"><td class="py-2" colspan="3">Sleva {fmt(quote.discount_pct, 1)} %</td><td class="py-2 text-right tabular-nums">−{kc(t.discount)}</td></tr>}
+      {quote.transport_label && <tr class="border-b border-slate-100"><td class="py-2" colspan="3">Doprava: {quote.transport_label}</td><td class="py-2 text-right tabular-nums">{kc(t.transport)}</td></tr>}
+    </tbody>
+    <tfoot class="whitespace-nowrap text-right tabular-nums">
+      <tr><td colspan="3" class="pt-3">Celkem bez DPH</td><td class="pt-3 pl-4">{kc(t.net)}</td></tr>
+      <tr><td colspan="3">DPH {fmt(quote.vat_rate)} %</td><td>{kc(t.vat)}</td></tr>
+      <tr class="text-lg font-bold"><td colspan="3" class="pt-1">Celkem s DPH</td><td class="pt-1">{kc(t.gross)}</td></tr>
+    </tfoot>
+  </table>
+
+  <section class="mt-6 grid gap-1 text-sm text-slate-700">
+    {quote.delivery_term && <p><strong>Termín dodání:</strong> {quote.delivery_term}</p>}
+    {quote.note && <p class="whitespace-pre-line">{quote.note}</p>}
+    <p class="mt-3 text-xs text-slate-500">Závaží je dodáváno s prohlášením o shodě CE. Ceny jsou uvedeny v Kč.</p>
+  </section>
+</article>

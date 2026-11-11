@@ -1,0 +1,193 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import Flash from '../../../components/admin/Flash.astro';
+import StatusBadge from '../../../components/admin/StatusBadge.astro';
+import { requireDb, parseJson } from '../../../lib/admin/db';
+import { addEvent, findMatches, insertCustomer, normalizeCustomer, type Customer } from '../../../lib/admin/crm';
+import { formatPhone, normalizeEmail, normalizeIco, normalizePhone } from '../../../lib/admin/contacts';
+import { date, dateTime, kc } from '../../../lib/admin/format';
+import { INQUIRY_CHANNELS, INQUIRY_STATUS, PRODUCTS } from '../../../lib/admin/statuses';
+import { ui } from '../../../lib/admin/ui';
+
+export const prerender = false;
+
+interface Inquiry {
+  id: number; number: string; customer_id: number | null; status: string; product: string | null; config: string | null; quantity: number;
+  summary: string | null; message: string | null; channel: string; source_id: number | null; attribution: string | null;
+  contact_name: string | null; contact_email: string | null; contact_phone: string | null; contact_company: string | null; contact_ico: string | null;
+  next_action_at: string | null; next_action_note: string | null; created_at: string; created_by: string | null;
+}
+
+const db = requireDb();
+const me = Astro.locals.admin!;
+const id = Number(Astro.params.id);
+const load = () => db.prepare('SELECT * FROM inquiries WHERE id = ?').bind(id).first<Inquiry>();
+const inquiry = Number.isInteger(id) ? await load() : null;
+if (!inquiry) return new Response('Poptávka nenalezena', { status: 404 });
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action') ?? '');
+  let msg = '';
+  if (action === 'status') {
+    const status = String(form.get('status') ?? '');
+    const note = String(form.get('note') ?? '').trim();
+    if (INQUIRY_STATUS[status] && status !== inquiry.status) {
+      await db.prepare(`UPDATE inquiries SET status = ?, updated_at = datetime('now') WHERE id = ?`).bind(status, id).run();
+      await addEvent(db, id, 'stav', `${INQUIRY_STATUS[inquiry.status]?.label ?? inquiry.status} → ${INQUIRY_STATUS[status].label}${note ? `: ${note}` : ''}`, me.email);
+      msg = 'Stav změněn.';
+    } else if (note) {
+      await addEvent(db, id, 'poznamka', note, me.email);
+      msg = 'Poznámka přidána.';
+    }
+  } else if (action === 'note') {
+    const note = String(form.get('note') ?? '').trim();
+    if (note) { await addEvent(db, id, 'poznamka', note, me.email); msg = 'Poznámka přidána.'; }
+  } else if (action === 'next') {
+    const at = String(form.get('next_action_at') ?? '');
+    const note = String(form.get('next_action_note') ?? '').trim() || null;
+    const valid = /^\d{4}-\d{2}-\d{2}$/.test(at) ? at : null;
+    await db.prepare(`UPDATE inquiries SET next_action_at = ?, next_action_note = ?, updated_at = datetime('now') WHERE id = ?`).bind(valid, valid ? note : null, id).run();
+    msg = valid ? 'Připomínka nastavena.' : 'Připomínka zrušena.';
+  } else if (action === 'link') {
+    const customerId = Number(form.get('customer_id'));
+    if (customerId) {
+      await db.prepare(`UPDATE inquiries SET customer_id = ?, updated_at = datetime('now') WHERE id = ?`).bind(customerId, id).run();
+      await addEvent(db, id, 'poznamka', 'Přiřazen zákazník', me.email);
+      msg = 'Zákazník přiřazen.';
+    }
+  } else if (action === 'create-customer') {
+    const n = normalizeCustomer({
+      kind: inquiry.contact_company || inquiry.contact_ico ? 'firma' : 'osoba',
+      name: inquiry.contact_company || inquiry.contact_name || '',
+      contact_person: inquiry.contact_company ? inquiry.contact_name ?? '' : '',
+      ico: inquiry.contact_ico ?? '', email: inquiry.contact_email ?? '', phone: inquiry.contact_phone ?? '',
+    });
+    if (n.ok) {
+      const customerId = await insertCustomer(db, n.data);
+      await db.prepare(`UPDATE inquiries SET customer_id = ?, updated_at = datetime('now') WHERE id = ?`).bind(customerId, id).run();
+      await addEvent(db, id, 'poznamka', 'Založen zákazník z kontaktu poptávky', me.email);
+      msg = 'Zákazník založen a přiřazen.';
+    } else {
+      return Astro.redirect(`/admin/poptavky/${id}?chyba=${encodeURIComponent(n.error)}`, 303);
+    }
+  }
+  return Astro.redirect(`/admin/poptavky/${id}${msg ? `?ok=${encodeURIComponent(msg)}` : ''}`, 303);
+}
+
+const [customer, source, events, quotes] = await Promise.all([
+  inquiry.customer_id ? db.prepare('SELECT * FROM customers WHERE id = ?').bind(inquiry.customer_id).first<Customer>() : Promise.resolve(null),
+  inquiry.source_id ? db.prepare('SELECT id, name, slug FROM sources WHERE id = ?').bind(inquiry.source_id).first<{ id: number; name: string; slug: string }>() : Promise.resolve(null),
+  db.prepare('SELECT type, body, created_at, created_by FROM inquiry_events WHERE inquiry_id = ? ORDER BY id DESC').bind(id).all<{ type: string; body: string | null; created_at: string; created_by: string | null }>(),
+  db.prepare('SELECT id, number, status, total_net, valid_until FROM quotes WHERE inquiry_id = ? ORDER BY id DESC').bind(id).all<{ id: number; number: string; status: string; total_net: number; valid_until: string | null }>(),
+]);
+const matches = customer ? [] : await findMatches(db, { ico: normalizeIco(inquiry.contact_ico), email: normalizeEmail(inquiry.contact_email), phone: normalizePhone(inquiry.contact_phone) });
+const config = parseJson<Record<string, unknown> | null>(inquiry.config, null);
+const attribution = parseJson<Record<string, unknown> | null>(inquiry.attribution, null);
+const calcLink = config && (inquiry.product === 'zavazi' || inquiry.product === 'arcan')
+  ? `/admin/kalkulace?poptavka=${id}&z=${encodeURIComponent(JSON.stringify({ ...config, qty: inquiry.quantity }))}`
+  : `/admin/kalkulace?poptavka=${id}`;
+const EVENT_LABEL: Record<string, string> = { vytvoreno: 'Vytvořeno', stav: 'Změna stavu', poznamka: 'Poznámka', nabidka: 'Nabídka', email: 'E-mail' };
+---
+<AdminLayout title={inquiry.number} active="poptavky">
+  <p class="text-sm"><a href="/admin/poptavky" class={ui.link}>← Poptávky</a></p>
+  <div class="mt-1 flex flex-wrap items-center gap-3">
+    <h1 class="text-2xl font-bold">{inquiry.number}</h1>
+    <StatusBadge kind="inquiry" status={inquiry.status} />
+    <span class="text-sm text-slate-500">přijato {dateTime(inquiry.created_at)} · {INQUIRY_CHANNELS[inquiry.channel] ?? inquiry.channel}</span>
+    <a href={calcLink} class={`${ui.btnDark} ml-auto`}>Spočítat a vytvořit nabídku</a>
+  </div>
+  <div class="mt-4"><Flash ok={Astro.url.searchParams.get('ok')} error={Astro.url.searchParams.get('chyba')} /></div>
+
+  <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+    <div class="grid gap-6">
+      <section class={ui.box}>
+        <h2 class="font-semibold">Co zákazník chce</h2>
+        <p class="mt-2 text-lg">{inquiry.summary ?? PRODUCTS[inquiry.product ?? ''] ?? '—'}{inquiry.quantity > 1 && <span class="text-slate-500"> · {inquiry.quantity} ks</span>}</p>
+        {inquiry.message && <p class="mt-3 whitespace-pre-line rounded bg-slate-50 p-3 text-sm">{inquiry.message}</p>}
+      </section>
+
+      <section class={ui.box}>
+        <h2 class="font-semibold">Zákazník</h2>
+        {customer ? (
+          <p class="mt-2 text-sm"><a href={`/admin/zakaznici/${customer.id}`} class="font-semibold text-base hover:underline">{customer.name}</a>
+            {customer.ico && <span class="text-slate-500"> · IČO {customer.ico}</span>}<br />
+            {customer.contact_person && <>{customer.contact_person}<br /></>}
+            {customer.email && <><a class={ui.link} href={`mailto:${customer.email}`}>{customer.email}</a><br /></>}
+            {customer.phone && <a class={ui.link} href={`tel:${customer.phone}`}>{formatPhone(customer.phone)}</a>}
+          </p>
+        ) : (
+          <div class="mt-2 grid gap-3 text-sm">
+            <p>Z formuláře: {[inquiry.contact_company, inquiry.contact_name, inquiry.contact_ico && `IČO ${inquiry.contact_ico}`, inquiry.contact_email, inquiry.contact_phone].filter(Boolean).join(' · ') || 'bez kontaktu'}</p>
+            {matches.length > 0 && (
+              <form method="post" class="flex flex-wrap items-center gap-2 rounded border border-amber-300 bg-amber-50 p-3">
+                <input type="hidden" name="action" value="link" />
+                <span>Možná existující zákazník:</span>
+                <select name="customer_id" class={`${ui.input} py-1`}>{matches.map((m) => <option value={m.id}>{m.name} ({m.reason})</option>)}</select>
+                <button class={ui.btnGhost}>Přiřadit</button>
+              </form>
+            )}
+            <form method="post"><input type="hidden" name="action" value="create-customer" /><button class={ui.btnGhost}>Založit zákazníka z kontaktu</button></form>
+          </div>
+        )}
+      </section>
+
+      <section class={ui.box}>
+        <h2 class="font-semibold">Zdroj</h2>
+        <p class="mt-2 text-sm">{source ? <><a href={`/admin/poptavky?stav=vse&zdroj=${source.id}`} class={ui.link}>{source.name}</a> (/go/{source.slug})</> : 'Neznámý'}</p>
+        {attribution && (
+          <dl class="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-xs text-slate-600">
+            {Object.entries(attribution).filter(([, val]) => val).map(([k, val]) => <><dt class="font-semibold">{k}</dt><dd class="break-all">{typeof val === 'object' ? JSON.stringify(val) : String(val)}</dd></>)}
+          </dl>
+        )}
+      </section>
+
+      <section class={ui.tableWrap}>
+        <h2 class="px-4 pt-4 font-semibold">Nabídky</h2>
+        <table class={`${ui.table} mt-2`}><tbody>
+          {quotes.results.length === 0 && <tr><td class="px-4 py-3 text-slate-500">Zatím žádná nabídka. Vytvořte ji tlačítkem nahoře.</td></tr>}
+          {quotes.results.map((q) => (
+            <tr class="border-t border-slate-100"><td class={ui.td}><a href={`/admin/nabidky/${q.id}`} class="font-semibold hover:underline">{q.number}</a></td>
+              <td class={ui.td}><StatusBadge kind="quote" status={q.status} /></td>
+              <td class={`${ui.td} text-right tabular-nums whitespace-nowrap`}>{kc(q.total_net)} bez DPH</td>
+              <td class={`${ui.td} text-right`}>{q.valid_until && `platí do ${date(q.valid_until)}`}</td></tr>
+          ))}
+        </tbody></table>
+      </section>
+    </div>
+
+    <div class="grid gap-6">
+      <section class={ui.box}>
+        <h2 class="font-semibold">Stav a poznámka</h2>
+        <form method="post" class="mt-3 grid gap-3">
+          <input type="hidden" name="action" value="status" />
+          <select name="status" aria-label="Stav" class={ui.input}>{Object.entries(INQUIRY_STATUS).map(([k, s]) => <option value={k} selected={k === inquiry.status}>{s.label}</option>)}</select>
+          <textarea name="note" rows="2" placeholder="Poznámka (volitelná)" aria-label="Poznámka" class={ui.input}></textarea>
+          <button class={ui.btn}>Uložit</button>
+        </form>
+      </section>
+
+      <section class={ui.box}>
+        <h2 class="font-semibold">Připomínka</h2>
+        <form method="post" class="mt-3 grid gap-3 sm:grid-cols-[auto_1fr]">
+          <input type="hidden" name="action" value="next" />
+          <input name="next_action_at" type="date" value={inquiry.next_action_at ?? ''} aria-label="Datum" class={ui.input} />
+          <input name="next_action_note" value={inquiry.next_action_note ?? ''} placeholder="Co udělat" aria-label="Co udělat" class={ui.input} />
+          <button class={`${ui.btnGhost} sm:col-span-2`}>Nastavit připomínku</button>
+        </form>
+      </section>
+
+      <section class={ui.box}>
+        <h2 class="font-semibold">Historie</h2>
+        <ol class="mt-3 grid gap-3 border-l-2 border-slate-200 pl-4">
+          {events.results.map((e) => (
+            <li class="text-sm">
+              <span class="text-xs text-slate-500">{dateTime(e.created_at)} · {EVENT_LABEL[e.type] ?? e.type}{e.created_by && ` · ${e.created_by}`}</span>
+              {e.body && <p class="whitespace-pre-line">{e.body}</p>}
+            </li>
+          ))}
+        </ol>
+      </section>
+    </div>
+  </div>
+</AdminLayout>

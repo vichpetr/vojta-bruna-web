@@ -1,0 +1,45 @@
+---
+import { ui } from '../../lib/admin/ui';
+import type { Customer } from '../../lib/admin/crm';
+interface Props { c?: Partial<Customer> | null }
+const c = Astro.props.c ?? {};
+---
+<div class="grid gap-3 sm:grid-cols-2" data-customer-fields>
+  <fieldset class="sm:col-span-2 flex gap-4 text-sm">
+    <legend class="sr-only">Typ zákazníka</legend>
+    <label class="flex items-center gap-2"><input type="radio" name="kind" value="firma" checked={c.kind !== 'osoba'} class="accent-orange-600" /> Firma / obec</label>
+    <label class="flex items-center gap-2"><input type="radio" name="kind" value="osoba" checked={c.kind === 'osoba'} class="accent-orange-600" /> Soukromá osoba</label>
+  </fieldset>
+  <label class={ui.label}><span class={ui.labelText}>IČO</span>
+    <span class="flex gap-2"><input name="ico" value={c.ico ?? ''} inputmode="numeric" class={`${ui.input} min-w-0 flex-1`} /><button type="button" data-ares class={ui.btnGhost}>Načíst z ARES</button></span>
+    <span data-ares-status class="text-xs text-slate-500"></span>
+  </label>
+  <label class={ui.label}><span class={ui.labelText}>DIČ</span><input name="dic" value={c.dic ?? ''} class={ui.input} /></label>
+  <label class={`${ui.label} sm:col-span-2`}><span class={ui.labelText}>Název firmy nebo jméno *</span><input name="name" required value={c.name ?? ''} class={ui.input} /></label>
+  <label class={ui.label}><span class={ui.labelText}>Kontaktní osoba</span><input name="contact_person" value={c.contact_person ?? ''} class={ui.input} /></label>
+  <label class={ui.label}><span class={ui.labelText}>E-mail</span><input name="email" type="email" value={c.email ?? ''} class={ui.input} /></label>
+  <label class={ui.label}><span class={ui.labelText}>Telefon</span><input name="phone" type="tel" value={c.phone ?? ''} class={ui.input} /></label>
+  <label class={ui.label}><span class={ui.labelText}>Ulice a číslo</span><input name="street" value={c.street ?? ''} class={ui.input} /></label>
+  <label class={ui.label}><span class={ui.labelText}>Obec</span><input name="city" value={c.city ?? ''} class={ui.input} /></label>
+  <label class={ui.label}><span class={ui.labelText}>PSČ</span><input name="zip" value={c.zip ?? ''} class={ui.input} /></label>
+  <label class={`${ui.label} sm:col-span-2`}><span class={ui.labelText}>Poznámka</span><textarea name="note" rows="2" class={ui.input}>{c.note ?? ''}</textarea></label>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-customer-fields]').forEach((root) => {
+    const form = root.closest('form')!;
+    const status = root.querySelector<HTMLElement>('[data-ares-status]')!;
+    root.querySelector('[data-ares]')?.addEventListener('click', async () => {
+      const ico = (form.elements.namedItem('ico') as HTMLInputElement).value;
+      status.textContent = 'Načítám z ARES…';
+      try {
+        const res = await fetch(`/api/admin/ares?ico=${encodeURIComponent(ico)}`);
+        const data = await res.json();
+        if (!res.ok) { status.textContent = data.error ?? 'Nepodařilo se načíst.'; return; }
+        const set = (k: string, v: string | null) => { const el = form.elements.namedItem(k) as HTMLInputElement | null; if (el && v) el.value = v; };
+        set('ico', data.ico); set('name', data.name); set('dic', data.dic); set('street', data.street); set('city', data.city); set('zip', data.zip);
+        status.textContent = 'Doplněno z ARES.';
+      } catch { status.textContent = 'ARES teď neodpovídá.'; }
+    });
+  });
+</script>

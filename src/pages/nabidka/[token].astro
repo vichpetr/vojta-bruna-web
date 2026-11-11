@@ -1,0 +1,68 @@
+---
+import '../../styles/global.css';
+import QuoteDocument from '../../components/admin/QuoteDocument.astro';
+import { getDb } from '../../lib/admin/db';
+import { addEvent, type Customer } from '../../lib/admin/crm';
+import { date, todayPrague } from '../../lib/admin/format';
+
+export const prerender = false;
+
+/** Veřejný odkaz na nabídku pro zákazníka (tajný token), s možností nabídku přijmout. */
+const db = getDb();
+const token = String(Astro.params.token ?? '');
+const quote = db && /^[A-Za-z0-9_-]{20,64}$/.test(token)
+  ? await db.prepare(`SELECT * FROM quotes WHERE public_token = ? AND status != 'koncept'`).bind(token).first<any>()
+  : null;
+Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+Astro.response.headers.set('Cache-Control', 'no-store');
+Astro.response.headers.set('Referrer-Policy', 'no-referrer');
+if (!quote) {
+  Astro.response.status = 404;
+}
+const expired = quote && quote.status === 'odeslano' && quote.valid_until && quote.valid_until < todayPrague();
+let justAccepted = false;
+if (quote && db && Astro.request.method === 'POST' && quote.status === 'odeslano' && !expired) {
+  const origin = Astro.request.headers.get('origin');
+  if (origin === Astro.url.origin) {
+    await db.prepare(`UPDATE quotes SET status = 'prijato', accepted_at = datetime('now'), updated_at = datetime('now') WHERE id = ? AND status = 'odeslano'`).bind(quote.id).run();
+    if (quote.inquiry_id) {
+      await db.prepare(`UPDATE inquiries SET status = 'prijato', updated_at = datetime('now') WHERE id = ? AND status IN ('nova','kontaktovano','nabidka')`).bind(quote.inquiry_id).run();
+      await addEvent(db, quote.inquiry_id, 'nabidka', `Zákazník přijal nabídku ${quote.number} online`, null);
+    }
+    quote.status = 'prijato';
+    justAccepted = true;
+  }
+}
+const customer = quote?.customer_id && db ? await db.prepare('SELECT * FROM customers WHERE id = ?').bind(quote.customer_id).first<Customer>() : null;
+---
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="robots" content="noindex, nofollow" />
+    <title>{quote ? `Nabídka ${quote.number}` : 'Nabídka nenalezena'} · BRUTECH</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body class="bg-slate-100 px-4 py-8 print:bg-white print:p-0">
+    {!quote ? (
+      <main class="mx-auto max-w-lg rounded-lg bg-white p-8 text-center">
+        <h1 class="text-xl font-bold">Nabídka nenalezena</h1>
+        <p class="mt-2 text-slate-600">Odkaz je neplatný nebo nabídka už není k dispozici. Ozvěte se nám na info@bru-tech.cz nebo +420 776 023 295.</p>
+      </main>
+    ) : (
+      <main>
+        <div class="mx-auto mb-4 max-w-3xl print:hidden">
+          {quote.status === 'prijato' && <p role="status" class="rounded border-l-4 border-green-600 bg-green-50 px-4 py-3 text-green-900">{justAccepted ? 'Děkujeme, nabídku jste přijali. Brzy se vám ozveme s dalším postupem.' : `Nabídka byla přijata${quote.accepted_at ? ` ${date(quote.accepted_at)}` : ''}.`}</p>}
+          {quote.status === 'odeslano' && !expired && (
+            <form method="post" class="flex flex-wrap items-center gap-3 rounded border border-slate-200 bg-white px-4 py-3">
+              <p class="text-sm text-slate-700">Souhlasíte s nabídkou? Potvrďte ji a my se vám ozveme s termínem výroby.</p>
+              <button class="ml-auto rounded bg-orange-600 px-5 py-2 font-semibold text-white hover:bg-orange-700">Přijmout nabídku</button>
+            </form>
+          )}
+          {expired && <p class="rounded border-l-4 border-amber-500 bg-amber-50 px-4 py-3 text-amber-900">Platnost nabídky skončila. Napište nám a připravíme aktuální.</p>}
+          {(quote.status === 'odmitnuto' || quote.status === 'propadlo') && <p class="rounded border-l-4 border-slate-400 bg-white px-4 py-3 text-slate-700">Tato nabídka už neplatí.</p>}
+        </div>
+        <QuoteDocument quote={quote} customer={customer} />
+      </main>
+    )}
+  </body>
+</html>

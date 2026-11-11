@@ -1,0 +1,149 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import Flash from '../../components/admin/Flash.astro';
+import { requireDb, parseJson } from '../../lib/admin/db';
+import { loadPricing } from '../../lib/admin/settings';
+import { CHANNELS } from '../../lib/admin/statuses';
+import { fmt, kc } from '../../lib/admin/format';
+import { ui } from '../../lib/admin/ui';
+import { WEIGHTS } from '../../lib/pricing';
+import products from '../../data/products.json';
+
+export const prerender = false;
+
+const db = requireDb();
+const me = Astro.locals.admin!;
+const { config } = await loadPricing(db);
+
+const UTM_SOURCE: Record<string, string> = { 'google-ads': 'google', sklik: 'seznam', meta: 'facebook', youtube: 'youtube', inzerce: 'inzerce', veletrh: 'veletrh', tisk: 'tisk', email: 'email', jine: 'jine' };
+const UTM_MEDIUM: Record<string, string> = { 'google-ads': 'cpc', sklik: 'cpc', meta: 'paid-social', youtube: 'video', inzerce: 'listing', veletrh: 'offline', tisk: 'offline', email: 'email', jine: 'referral' };
+const slugify = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 64);
+const targets = [{ path: '/', label: 'Úvodní stránka' }, ...products.map((p) => ({ path: `/produkty/${p.slug}/`, label: p.name }))];
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action') ?? '');
+  let query = '';
+  if (action === 'create') {
+    const name = String(form.get('name') ?? '').trim();
+    const channel = String(form.get('channel') ?? 'jine');
+    const slug = slugify(String(form.get('slug') ?? '') || name);
+    const target = String(form.get('target_path') ?? '/');
+    const product = String(form.get('preset_product') ?? '');
+    const weight = Number(form.get('preset_weight')) || null;
+    const colorId = String(form.get('preset_color') ?? '') || null;
+    const preset = product ? { product, weight, colorId } : null;
+    if (!name || !slug) {
+      query = `chyba=${encodeURIComponent('Vyplňte název zdroje.')}`;
+    } else if (!CHANNELS[channel] || !targets.some((t) => t.path === target)) {
+      query = `chyba=${encodeURIComponent('Neplatný kanál nebo cílová stránka.')}`;
+    } else {
+      try {
+        await db
+          .prepare(`INSERT INTO sources (slug, name, channel, campaign, target_path, preset, utm_source, utm_medium, utm_campaign, note, created_by)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+          .bind(slug, name, channel, String(form.get('campaign') ?? '').trim() || null, target, preset ? JSON.stringify(preset) : null,
+            UTM_SOURCE[channel], UTM_MEDIUM[channel], slug, String(form.get('note') ?? '').trim() || null, me.email)
+          .run();
+        query = `ok=${encodeURIComponent(`Odkaz /go/${slug} je připravený.`)}`;
+      } catch (err) {
+        query = `chyba=${encodeURIComponent(String(err).includes('UNIQUE') ? `Odkaz /go/${slug} už existuje, zvolte jiný.` : 'Uložení se nepovedlo.')}`;
+      }
+    }
+  } else if (action === 'toggle') {
+    await db.prepare('UPDATE sources SET active = 1 - active WHERE id = ?').bind(Number(form.get('id'))).run();
+    query = `ok=${encodeURIComponent('Stav odkazu změněn.')}`;
+  }
+  return Astro.redirect(`/admin/zdroje?${query}`, 303);
+}
+
+const { results: sources } = await db
+  .prepare(`
+    SELECT s.*,
+      (SELECT COALESCE(SUM(clicks), 0) FROM source_clicks c WHERE c.source_id = s.id AND c.day >= date('now', '-30 days')) AS clicks30,
+      (SELECT COALESCE(SUM(clicks), 0) FROM source_clicks c WHERE c.source_id = s.id) AS clicks_all,
+      (SELECT COUNT(*) FROM inquiries i WHERE i.source_id = s.id) AS inquiries,
+      (SELECT COUNT(*) FROM inquiries i WHERE i.source_id = s.id AND i.status IN ('prijato','vyroba','predano')) AS won,
+      (SELECT COALESCE(SUM(q.total_net), 0) FROM quotes q JOIN inquiries i ON i.id = q.inquiry_id WHERE i.source_id = s.id AND q.status = 'prijato') AS revenue
+    FROM sources s ORDER BY s.active DESC, s.created_at DESC`)
+  .all<{ id: number; slug: string; name: string; channel: string; campaign: string | null; target_path: string; preset: string | null; active: number; note: string | null; clicks30: number; clicks_all: number; inquiries: number; won: number; revenue: number }>();
+const origin = Astro.url.origin;
+---
+<AdminLayout title="Zdroje" active="zdroje" wide>
+  <h1 class="text-2xl font-bold">Zdroje a sledovací odkazy</h1>
+  <p class="mt-1 max-w-prose text-sm text-slate-600">Každá reklama, inzerát nebo leták dostane vlastní odkaz. Web podle něj pozná, odkud zákazník přišel, a poptávka v CRM ponese zdroj. Odkaz počítá kliknutí po dnech, bez cookies a bez osobních údajů.</p>
+  <div class="mt-4"><Flash ok={Astro.url.searchParams.get('ok')} error={Astro.url.searchParams.get('chyba')} /></div>
+
+  <div class="mt-4 grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
+    <section class={ui.tableWrap}>
+      <table class={ui.table}>
+        <thead class="bg-slate-50"><tr>
+          <th class={ui.th}>Zdroj</th><th class={ui.th}>Odkaz</th><th class={`${ui.th} text-right`}>Kliknutí 30 dní</th><th class={`${ui.th} text-right`}>Poptávky</th><th class={`${ui.th} text-right`}>Přijato</th><th class={`${ui.th} text-right`}>Tržby</th><th class={ui.th}><span class="sr-only">Akce</span></th>
+        </tr></thead>
+        <tbody>
+          {sources.length === 0 && <tr><td colspan="7" class="px-4 py-6 text-center text-slate-500">Zatím žádné zdroje. Vytvořte první odkaz vpravo.</td></tr>}
+          {sources.map((s) => {
+            const preset = parseJson<{ product?: string; weight?: number } | null>(s.preset, null);
+            const link = `${origin}/go/${s.slug}`;
+            return (
+              <tr class:list={['border-t border-slate-100', !s.active && 'opacity-60']}>
+                <td class={ui.td}>
+                  <span class="font-semibold">{s.name}</span>
+                  <span class="block text-xs text-slate-500">{CHANNELS[s.channel] ?? s.channel}{s.campaign && ` · ${s.campaign}`} → {s.target_path}{preset?.product && ` · předvolba ${preset.product}${preset.weight ? ` ${preset.weight} kg` : ''}`}</span>
+                </td>
+                <td class={ui.td}>
+                  <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">/go/{s.slug}</code>
+                  <button type="button" data-copy={link} class="ml-2 text-xs text-orange-700 underline">Kopírovat</button>
+                </td>
+                <td class={`${ui.td} text-right tabular-nums whitespace-nowrap`}>{fmt(s.clicks30)}<span class="block text-xs text-slate-500">celkem {fmt(s.clicks_all)}</span></td>
+                <td class={`${ui.td} text-right tabular-nums whitespace-nowrap`}>{fmt(s.inquiries)}</td>
+                <td class={`${ui.td} text-right tabular-nums whitespace-nowrap`}>{fmt(s.won)}</td>
+                <td class={`${ui.td} text-right tabular-nums whitespace-nowrap`}>{kc(s.revenue)}</td>
+                <td class={`${ui.td} text-right`}>
+                  <form method="post"><input type="hidden" name="action" value="toggle" /><input type="hidden" name="id" value={s.id} />
+                    <button class={ui.link}>{s.active ? 'Vypnout' : 'Zapnout'}</button></form>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </section>
+
+    <section class={ui.box}>
+      <h2 class="font-semibold">Nový zdroj</h2>
+      <form method="post" class="mt-3 grid gap-3">
+        <input type="hidden" name="action" value="create" />
+        <label class={ui.label}><span class={ui.labelText}>Název</span><input name="name" required placeholder="Google Ads – Zetor podzim" class={ui.input} /></label>
+        <label class={ui.label}><span class={ui.labelText}>Kanál</span>
+          <select name="channel" class={ui.input}>{Object.entries(CHANNELS).map(([k, v]) => <option value={k}>{v}</option>)}</select></label>
+        <label class={ui.label}><span class={ui.labelText}>Kampaň</span><input name="campaign" placeholder="volitelné" class={ui.input} /></label>
+        <label class={ui.label}><span class={ui.labelText}>Odkaz /go/…</span><input name="slug" placeholder="vytvoří se z názvu" pattern="[a-z0-9-]*" class={ui.input} /><span class="text-xs text-slate-500">Malá písmena, číslice a pomlčky.</span></label>
+        <label class={ui.label}><span class={ui.labelText}>Cílová stránka</span>
+          <select name="target_path" class={ui.input}>{targets.map((t) => <option value={t.path}>{t.label} ({t.path})</option>)}</select></label>
+        <fieldset class="grid gap-2 rounded border border-slate-200 p-3">
+          <legend class="px-1 text-sm font-medium text-slate-600">Předvolba pro konfigurátor (volitelné)</legend>
+          <select name="preset_product" aria-label="Produkt" class={ui.input}><option value="">bez předvolby</option><option value="zavazi">Betonové závaží</option><option value="arcan">ARCAN</option></select>
+          <div class="grid grid-cols-2 gap-2">
+            <select name="preset_weight" aria-label="Hmotnost" class={ui.input}><option value="">hmotnost</option>{WEIGHTS.map((w) => <option value={w}>{fmt(w)} kg</option>)}</select>
+            <select name="preset_color" aria-label="Barva" class={ui.input}><option value="">barva</option>{config.colors.map((c) => <option value={c.id}>{c.name}</option>)}</select>
+          </div>
+        </fieldset>
+        <label class={ui.label}><span class={ui.labelText}>Poznámka</span><textarea name="note" rows="2" class={ui.input}></textarea></label>
+        <button class={ui.btn}>Vytvořit odkaz</button>
+      </form>
+    </section>
+  </div>
+</AdminLayout>
+
+<script>
+  import { copyText } from '../../scripts/admin/dom';
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((b) =>
+    b.addEventListener('click', async () => {
+      const ok = await copyText(b.dataset.copy!);
+      const old = b.textContent;
+      b.textContent = ok ? 'Zkopírováno' : 'Nepovedlo se';
+      setTimeout(() => (b.textContent = old), 2000);
+    }),
+  );
+</script>

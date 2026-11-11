@@ -121,6 +121,18 @@ the login secrets only `/admin` stops working.
 | Pricing logic | `src/lib/pricing.ts` — one source of truth for the calculator, price list and quotes (unit tests: `npm run test:unit`) |
 | Product settings | `/admin/produkty`, stored as JSON in `settings` (`key = 'pricing'`) with history in `settings_history` |
 
+### Admin pages
+
+| Page | Purpose |
+| ---- | ------- |
+| `/admin` | Overview: new inquiries, overdue reminders, open quotes, results by source |
+| `/admin/poptavky` | Inquiries with statuses, notes, reminders, timeline; manual entry for phone/e-mail inquiries |
+| `/admin/zakaznici` | Customers (company by IČO with ARES lookup, person by e-mail/phone); possible duplicates are shown, never merged automatically |
+| `/admin/nabidky` | Quotes created from the calculator (prices frozen at creation), print/PDF view, e-mail with a public link |
+| `/admin/zdroje` | Traffic sources and tracking links `/go/<slug>` (redirect adds `src` + UTM, counts clicks per day, no cookies) |
+| `/admin/kalkulace`, `/admin/produkty`, `/admin/uzivatele` | Calculator and price list, product settings, users |
+| `/nabidka/<token>` | Public quote for the customer (noindex), who can accept it online |
+
 ### Setting up the Seznam login (one-off)
 
 1. Go to <https://vyvojari.seznam.cz/oauth/admin>, add a service (e.g. *BRUTECH administrace*) with the

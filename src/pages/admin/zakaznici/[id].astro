@@ -1,0 +1,91 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import Flash from '../../../components/admin/Flash.astro';
+import CustomerFields from '../../../components/admin/CustomerFields.astro';
+import StatusBadge from '../../../components/admin/StatusBadge.astro';
+import { requireDb } from '../../../lib/admin/db';
+import { customerFromForm, findMatches, normalizeCustomer, updateCustomer, type Customer } from '../../../lib/admin/crm';
+import { formatPhone } from '../../../lib/admin/contacts';
+import { date, kc } from '../../../lib/admin/format';
+import { PRODUCTS } from '../../../lib/admin/statuses';
+import { ui } from '../../../lib/admin/ui';
+
+export const prerender = false;
+
+const db = requireDb();
+const id = Number(Astro.params.id);
+let customer = Number.isInteger(id) ? await db.prepare('SELECT * FROM customers WHERE id = ?').bind(id).first<Customer>() : null;
+if (!customer) return new Response('Zákazník nenalezen', { status: 404 });
+
+let error: string | null = null;
+if (Astro.request.method === 'POST') {
+  const n = normalizeCustomer(customerFromForm(await Astro.request.formData()));
+  if (!n.ok) error = n.error;
+  else {
+    await updateCustomer(db, id, n.data);
+    return Astro.redirect(`/admin/zakaznici/${id}?ok=${encodeURIComponent('Změny uloženy.')}`, 303);
+  }
+}
+
+const [inq, quotes, matches] = await Promise.all([
+  db.prepare('SELECT id, number, status, product, summary, quantity, created_at FROM inquiries WHERE customer_id = ? ORDER BY id DESC').bind(id)
+    .all<{ id: number; number: string; status: string; product: string | null; summary: string | null; quantity: number; created_at: string }>(),
+  db.prepare('SELECT id, number, status, total_net, valid_until, created_at FROM quotes WHERE customer_id = ? ORDER BY id DESC').bind(id)
+    .all<{ id: number; number: string; status: string; total_net: number; valid_until: string | null; created_at: string }>(),
+  findMatches(db, customer, id),
+]);
+---
+<AdminLayout title={customer.name} active="zakaznici">
+  <p class="text-sm"><a href="/admin/zakaznici" class={ui.link}>← Zákazníci</a></p>
+  <div class="mt-1 flex flex-wrap items-center gap-3">
+    <h1 class="text-2xl font-bold">{customer.name}</h1>
+    <span class="text-sm text-slate-500">{customer.kind === 'osoba' ? 'Soukromá osoba' : 'Firma'}{customer.ico && ` · IČO ${customer.ico}`}</span>
+    <a href={`/admin/poptavky/nova?zakaznik=${id}`} class={`${ui.btn} ml-auto`}>Nová poptávka</a>
+  </div>
+  <div class="mt-4"><Flash ok={Astro.url.searchParams.get('ok')} error={error} /></div>
+  {matches.length > 0 && (
+    <p class="mb-4 rounded border-l-4 border-amber-500 bg-amber-50 px-3 py-2 text-sm">
+      Možná duplicita: {matches.map((m, i) => <>{i > 0 && ', '}<a href={`/admin/zakaznici/${m.id}`} class="underline">{m.name}</a> ({m.reason})</>)}
+    </p>
+  )}
+
+  <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+    <form method="post" class={ui.box}>
+      <h2 class="mb-3 font-semibold">Údaje</h2>
+      <CustomerFields c={customer} />
+      <button class={`${ui.btn} mt-4`}>Uložit změny</button>
+    </form>
+
+    <div class="grid gap-6">
+      <section class={ui.box}>
+        <h2 class="font-semibold">Kontakt</h2>
+        <p class="mt-2 text-sm">
+          {customer.contact_person && <>{customer.contact_person}<br /></>}
+          {customer.email && <><a class={ui.link} href={`mailto:${customer.email}`}>{customer.email}</a><br /></>}
+          {customer.phone && <><a class={ui.link} href={`tel:${customer.phone}`}>{formatPhone(customer.phone)}</a><br /></>}
+          {[customer.street, [customer.zip, customer.city].filter(Boolean).join(' ')].filter(Boolean).join(', ')}
+        </p>
+      </section>
+      <section class={ui.tableWrap}>
+        <h2 class="px-4 pt-4 font-semibold">Poptávky</h2>
+        <table class={`${ui.table} mt-2`}><tbody>
+          {inq.results.length === 0 && <tr><td class="px-4 py-3 text-slate-500">Žádné poptávky.</td></tr>}
+          {inq.results.map((i) => (
+            <tr class="border-t border-slate-100"><td class={ui.td}><a href={`/admin/poptavky/${i.id}`} class="font-semibold hover:underline">{i.number}</a><span class="block text-xs text-slate-500">{i.summary ?? PRODUCTS[i.product ?? ''] ?? ''}</span></td>
+            <td class={ui.td}><StatusBadge kind="inquiry" status={i.status} /></td><td class={`${ui.td} text-right`}>{date(i.created_at)}</td></tr>
+          ))}
+        </tbody></table>
+      </section>
+      <section class={ui.tableWrap}>
+        <h2 class="px-4 pt-4 font-semibold">Nabídky</h2>
+        <table class={`${ui.table} mt-2`}><tbody>
+          {quotes.results.length === 0 && <tr><td class="px-4 py-3 text-slate-500">Žádné nabídky.</td></tr>}
+          {quotes.results.map((q) => (
+            <tr class="border-t border-slate-100"><td class={ui.td}><a href={`/admin/nabidky/${q.id}`} class="font-semibold hover:underline">{q.number}</a></td>
+            <td class={ui.td}><StatusBadge kind="quote" status={q.status} /></td><td class={`${ui.td} text-right tabular-nums whitespace-nowrap`}>{kc(q.total_net)}</td></tr>
+          ))}
+        </tbody></table>
+      </section>
+    </div>
+  </div>
+</AdminLayout>

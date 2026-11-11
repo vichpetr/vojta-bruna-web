@@ -1,0 +1,68 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import StatusBadge from '../../../components/admin/StatusBadge.astro';
+import { requireDb } from '../../../lib/admin/db';
+import { date, todayPrague } from '../../../lib/admin/format';
+import { INQUIRY_STATUS, INQUIRY_CHANNELS, PRODUCTS } from '../../../lib/admin/statuses';
+import { ui } from '../../../lib/admin/ui';
+
+export const prerender = false;
+
+const db = requireDb();
+const status = Astro.url.searchParams.get('stav') ?? 'otevrene';
+const sourceId = Number(Astro.url.searchParams.get('zdroj')) || 0;
+const openStatuses = Object.entries(INQUIRY_STATUS).filter(([, v]) => v.open).map(([k]) => k);
+const statusFilter = status === 'vse' ? null : status === 'otevrene' ? openStatuses : INQUIRY_STATUS[status] ? [status] : openStatuses;
+
+const where: string[] = [];
+const binds: unknown[] = [];
+if (statusFilter) { where.push(`i.status IN (${statusFilter.map(() => '?').join(',')})`); binds.push(...statusFilter); }
+if (sourceId) { where.push('i.source_id = ?'); binds.push(sourceId); }
+const { results } = await db
+  .prepare(`SELECT i.id, i.number, i.status, i.product, i.summary, i.quantity, i.channel, i.created_at, i.next_action_at, i.next_action_note,
+      COALESCE(c.name, i.contact_company, i.contact_name) AS who, s.name AS source_name
+    FROM inquiries i LEFT JOIN customers c ON c.id = i.customer_id LEFT JOIN sources s ON s.id = i.source_id
+    ${where.length ? `WHERE ${where.join(' AND ')}` : ''} ORDER BY i.id DESC LIMIT 300`)
+  .bind(...binds)
+  .all<{ id: number; number: string; status: string; product: string | null; summary: string | null; quantity: number; channel: string; created_at: string; next_action_at: string | null; next_action_note: string | null; who: string | null; source_name: string | null }>();
+const { results: sources } = await db.prepare('SELECT id, name FROM sources ORDER BY name').all<{ id: number; name: string }>();
+const today = todayPrague();
+const tabs = [['otevrene', 'Otevřené'], ...Object.entries(INQUIRY_STATUS).map(([k, v]) => [k, v.label]), ['vse', 'Vše']];
+---
+<AdminLayout title="Poptávky" active="poptavky" wide>
+  <div class="flex flex-wrap items-center gap-3">
+    <h1 class="text-2xl font-bold">Poptávky</h1>
+    <a href="/admin/poptavky/nova" class={`${ui.btn} ml-auto`}>Zadat poptávku</a>
+  </div>
+  <nav aria-label="Filtr stavu" class="mt-4 flex flex-wrap gap-1 text-sm">
+    {tabs.map(([k, label]) => (
+      <a href={`?stav=${k}${sourceId ? `&zdroj=${sourceId}` : ''}`} aria-current={k === status ? 'page' : undefined}
+        class:list={['rounded-full border px-3 py-1', k === status ? 'border-orange-500 bg-orange-500 text-white' : 'border-slate-300 bg-white hover:border-orange-500']}>{label}</a>
+    ))}
+    {sources.length > 0 && (
+      <form class="ml-auto flex gap-2"><input type="hidden" name="stav" value={status} />
+        <select name="zdroj" aria-label="Zdroj" class={`${ui.input} py-1`} onchange="this.form.submit()">
+          <option value="">Všechny zdroje</option>{sources.map((s) => <option value={s.id} selected={s.id === sourceId}>{s.name}</option>)}
+        </select><noscript><button class={ui.btnGhost}>Filtrovat</button></noscript></form>
+    )}
+  </nav>
+  <section class={`${ui.tableWrap} mt-4`}>
+    <table class={ui.table}>
+      <thead class="bg-slate-50"><tr><th class={ui.th}>Číslo</th><th class={ui.th}>Zákazník</th><th class={ui.th}>Co</th><th class={ui.th}>Stav</th><th class={ui.th}>Zdroj</th><th class={ui.th}>Ozvat se</th><th class={ui.th}>Přijato</th></tr></thead>
+      <tbody>
+        {results.length === 0 && <tr><td colspan="7" class="px-4 py-6 text-center text-slate-500">Žádné poptávky v tomto výběru.</td></tr>}
+        {results.map((r) => (
+          <tr class="border-t border-slate-100 hover:bg-orange-50/40">
+            <td class={ui.td}><a href={`/admin/poptavky/${r.id}`} class="font-semibold hover:underline">{r.number}</a></td>
+            <td class={ui.td}>{r.who ?? '—'}</td>
+            <td class={ui.td}>{r.summary ?? PRODUCTS[r.product ?? ''] ?? '—'}{r.quantity > 1 && <span class="text-slate-500"> · {r.quantity} ks</span>}</td>
+            <td class={ui.td}><StatusBadge kind="inquiry" status={r.status} /></td>
+            <td class={ui.td}>{r.source_name ?? INQUIRY_CHANNELS[r.channel] ?? r.channel}</td>
+            <td class:list={[ui.td, r.next_action_at && r.next_action_at <= today && INQUIRY_STATUS[r.status]?.open && 'font-semibold text-red-700']}>{r.next_action_at ? date(r.next_action_at) : ''}{r.next_action_note && <span class="block text-xs font-normal text-slate-500">{r.next_action_note}</span>}</td>
+            <td class={ui.td}>{date(r.created_at)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </section>
+</AdminLayout>

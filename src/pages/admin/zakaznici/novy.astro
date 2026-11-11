@@ -1,0 +1,54 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import Flash from '../../../components/admin/Flash.astro';
+import CustomerFields from '../../../components/admin/CustomerFields.astro';
+import { requireDb } from '../../../lib/admin/db';
+import { customerFromForm, findMatches, insertCustomer, normalizeCustomer, type Customer } from '../../../lib/admin/crm';
+import { ui } from '../../../lib/admin/ui';
+
+export const prerender = false;
+
+const db = requireDb();
+let error: string | null = null;
+let values: Partial<Customer> | null = null;
+let matches: Awaited<ReturnType<typeof findMatches>> = [];
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const input = customerFromForm(form);
+  const n = normalizeCustomer(input);
+  values = { ...(input as Partial<Customer>), kind: input.kind === 'osoba' ? 'osoba' : 'firma' };
+  if (!n.ok) {
+    error = n.error;
+  } else {
+    matches = await findMatches(db, n.data);
+    if (matches.length && form.get('confirm') !== '1') {
+      error = 'Podobný zákazník už v evidenci je. Zkontrolujte shody níže; pokud jde o jiného zákazníka, uložte znovu.';
+    } else {
+      const id = await insertCustomer(db, n.data);
+      return Astro.redirect(`/admin/zakaznici/${id}?ok=${encodeURIComponent('Zákazník uložen.')}`, 303);
+    }
+  }
+}
+---
+<AdminLayout title="Nový zákazník" active="zakaznici">
+  <p class="text-sm"><a href="/admin/zakaznici" class={ui.link}>← Zákazníci</a></p>
+  <h1 class="mt-1 text-2xl font-bold">Nový zákazník</h1>
+  <div class="mt-4 max-w-3xl">
+    <Flash error={error} />
+    {matches.length > 0 && (
+      <ul class="mb-4 grid gap-2">
+        {matches.map((m) => (
+          <li class="rounded border border-amber-300 bg-amber-50 px-3 py-2 text-sm">
+            <a href={`/admin/zakaznici/${m.id}`} class="font-semibold underline">{m.name}</a> · shoda: {m.reason}
+          </li>
+        ))}
+      </ul>
+    )}
+    <form method="post" class={ui.box}>
+      {matches.length > 0 && <input type="hidden" name="confirm" value="1" />}
+      <CustomerFields c={values} />
+      <div class="mt-4 flex gap-3"><button class={ui.btn}>{matches.length ? 'Přesto uložit jako nového' : 'Uložit zákazníka'}</button></div>
+    </form>
+  </div>
+</AdminLayout>

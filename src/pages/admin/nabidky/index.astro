@@ -1,0 +1,55 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import StatusBadge from '../../../components/admin/StatusBadge.astro';
+import { requireDb } from '../../../lib/admin/db';
+import { date, kc, todayPrague } from '../../../lib/admin/format';
+import { QUOTE_STATUS } from '../../../lib/admin/statuses';
+import { ui } from '../../../lib/admin/ui';
+
+export const prerender = false;
+
+const db = requireDb();
+const status = Astro.url.searchParams.get('stav') ?? '';
+const { results } = await db
+  .prepare(`SELECT q.id, q.number, q.status, q.title, q.total_net, q.cost_estimate, q.valid_until, q.created_at, c.name AS customer, i.number AS inquiry, i.id AS inquiry_id
+    FROM quotes q LEFT JOIN customers c ON c.id = q.customer_id LEFT JOIN inquiries i ON i.id = q.inquiry_id
+    ${QUOTE_STATUS[status] ? 'WHERE q.status = ?' : ''} ORDER BY q.id DESC LIMIT 300`)
+  .bind(...(QUOTE_STATUS[status] ? [status] : []))
+  .all<{ id: number; number: string; status: string; title: string | null; total_net: number; cost_estimate: number | null; valid_until: string | null; created_at: string; customer: string | null; inquiry: string | null; inquiry_id: number | null }>();
+const today = todayPrague();
+---
+<AdminLayout title="Nabídky" active="nabidky" wide>
+  <div class="flex flex-wrap items-center gap-3">
+    <h1 class="text-2xl font-bold">Nabídky</h1>
+    <a href="/admin/kalkulace" class={`${ui.btn} ml-auto`}>Nová nabídka z kalkulace</a>
+  </div>
+  <nav aria-label="Filtr stavu" class="mt-4 flex flex-wrap gap-1 text-sm">
+    {[['', 'Vše'], ...Object.entries(QUOTE_STATUS).map(([k, v]) => [k, v.label])].map(([k, label]) => (
+      <a href={k ? `?stav=${k}` : '?'} aria-current={k === status ? 'page' : undefined}
+        class:list={['rounded-full border px-3 py-1', k === status ? 'border-orange-500 bg-orange-500 text-white' : 'border-slate-300 bg-white hover:border-orange-500']}>{label}</a>
+    ))}
+  </nav>
+  <section class={`${ui.tableWrap} mt-4`}>
+    <table class={ui.table}>
+      <thead class="bg-slate-50"><tr><th class={ui.th}>Číslo</th><th class={ui.th}>Zákazník</th><th class={ui.th}>Poptávka</th><th class={ui.th}>Stav</th><th class={`${ui.th} text-right`}>Bez DPH</th><th class={`${ui.th} text-right`}>Marže</th><th class={ui.th}>Platnost</th></tr></thead>
+      <tbody>
+        {results.length === 0 && <tr><td colspan="7" class="px-4 py-6 text-center text-slate-500">Žádné nabídky.</td></tr>}
+        {results.map((q) => {
+          const margin = q.cost_estimate && q.total_net ? ((q.total_net - q.cost_estimate) / q.total_net) * 100 : null;
+          const expired = q.status === 'odeslano' && q.valid_until && q.valid_until < today;
+          return (
+            <tr class="border-t border-slate-100 hover:bg-orange-50/40">
+              <td class={ui.td}><a href={`/admin/nabidky/${q.id}`} class="font-semibold hover:underline">{q.number}</a><span class="block text-xs text-slate-500">{q.title}</span></td>
+              <td class={ui.td}>{q.customer ?? '—'}</td>
+              <td class={ui.td}>{q.inquiry_id ? <a href={`/admin/poptavky/${q.inquiry_id}`} class={ui.link}>{q.inquiry}</a> : '—'}</td>
+              <td class={ui.td}><StatusBadge kind="quote" status={q.status} /></td>
+              <td class={`${ui.td} text-right tabular-nums whitespace-nowrap`}>{kc(q.total_net)}</td>
+              <td class={`${ui.td} text-right tabular-nums whitespace-nowrap`}>{margin === null ? '—' : `${margin.toFixed(1).replace('.', ',')} %`}</td>
+              <td class:list={[ui.td, expired && 'font-semibold text-red-700']}>{q.valid_until ? date(q.valid_until) : ''}{expired && ' (prošla)'}</td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  </section>
+</AdminLayout>
