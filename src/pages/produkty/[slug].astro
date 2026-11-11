@@ -232,6 +232,11 @@ const checkIcon =
             <li class="border border-slate-200 rounded-2xl p-6">
               <h3 class="text-lg font-bold text-slate-900 mb-2">{option.title}</h3>
               <p class="text-slate-600 leading-relaxed">{option.description}</p>
+              {(option as { href?: string }).href && (
+                <a href={(option as { href?: string }).href} class="inline-block mt-3 text-orange-800 font-semibold underline underline-offset-4 hover:text-orange-900">
+                  {(option as { linkLabel?: string }).linkLabel}
+                </a>
+              )}
             </li>
           ))}
         </ul>
@@ -252,7 +257,13 @@ const checkIcon =
             {product.specs.map((spec) => (
               <div class="border-l-2 border-orange-500 pl-4">
                 <dt class="text-slate-500 text-xs uppercase tracking-wider mb-1">{spec.label}</dt>
-                <dd class="text-slate-900 font-semibold">{spec.value}</dd>
+                <dd class="text-slate-900 font-semibold">
+                  {(spec as { href?: string }).href ? (
+                    <a href={(spec as { href?: string }).href} class="text-orange-800 underline underline-offset-4 hover:text-orange-900">{spec.value}</a>
+                  ) : (
+                    spec.value
+                  )}
+                </dd>
               </div>
             ))}
           </dl>
