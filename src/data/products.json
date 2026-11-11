@@ -42,6 +42,19 @@
       "faq": { "title": "Časté dotazy k ARCANu" },
       "closing": { "text": "ARCAN je produktem dílny BRUTECH ve Vysokém Mýtě. Zajímá vás i zakázkové svařování a zámečnictví?" }
     },
+    "quote": {
+      "title": "ARCAN",
+      "intro": "Cena závisí na konfiguraci a počtu kusů. Zadejte, kolik kusů potřebujete, a do poznámky napište typ stroje a požadované vybavení. Nabídku vám připravíme na míru.",
+      "steps": [
+        { "title": "Odešlete nezávaznou poptávku.", "text": "Stačí kontakt a počet kusů, zbytek je nepovinný." },
+        { "title": "Ozveme se do dvou pracovních dnů", "text": "a doladíme konfiguraci a uchycení na váš stroj." },
+        { "title": "Dostanete cenovou nabídku", "text": "s termínem dodání." }
+      ],
+      "messageLabel": "Konfigurace a poznámky",
+      "messagePlaceholder": "Typ stroje, počet zásuvek, modul vody, svěrák, barva…",
+      "options": []
+    },
+    "crossSell": null,
     "audiences": [
       {
         "title": "Zemědělci",
@@ -210,6 +223,388 @@
       {
         "question": "Kdy lze ARCAN dodat?",
         "answer": "ARCAN je funkční výrobek a hledáme první zákazníky. Termín dodání závisí na konfiguraci, a proto ho domluvíme v nabídce. V poptávce můžete uvést požadovaný termín."
+      }
+    ]
+  },
+  {
+    "id": "betonova-zavazi",
+    "slug": "betonova-zavazi",
+    "name": "Betonová závaží",
+    "badge": "Z naší dílny",
+    "status": "Vyrábíme na zakázku",
+    "tagline": "Přesně tak těžká, jak váš traktor potřebuje. Od 500 do 2 000 kg.",
+    "pageTitle": "Betonová závaží na traktor 500–2000 kg s CE",
+    "h1": "Betonová závaží na traktor do tříbodového závěsu, 500 až 2 000 kg",
+    "metaDescription": "Betonová závaží do tříbodového závěsu traktoru, 500–2 000 kg po 100 kg, libovolná barva, s prohlášením o shodě CE. Vysoké Mýto, nezávazná poptávka online.",
+    "summary": "Univerzální betonová závaží do tříbodového závěsu traktoru. Hmotnost od 500 do 2 000 kg po 100 kg, barva podle přání a prohlášení o shodě CE pro legální provoz na silnici.",
+    "description": "Betonová závaží BRUTECH jsou univerzální závaží do tříbodového závěsu traktoru. Plášť z kvalitního ocelového plechu s vnitřní ocelovou výztuží je profesionálně svařený a vyplněný betonem. Hmotnost zvolíte od 500 do 2 000 kg po 100 kg, barvu podle potřeby a podle přání lze závaží rozšířit na multifunkční ARCAN s mobilní dílnou. Závaží má prohlášení o shodě CE, takže s ním můžete legálně na silnici.",
+    "highlights": [
+      "500–2 000 kg po 100 kg",
+      "Tříbodový závěs",
+      "Prohlášení o shodě CE"
+    ],
+    "ctaSecondary": {
+      "label": "Proč naše závaží",
+      "href": "#funkce"
+    },
+    "og": {
+      "image": "/images/og-zavazi.jpg",
+      "alt": "Zelené betonové závaží do tříbodového závěsu traktoru"
+    },
+    "schema": {
+      "category": "Závaží na traktor",
+      "weight": {
+        "minValue": 500,
+        "maxValue": 2000
+      }
+    },
+    "sections": {
+      "audiences": {
+        "title": "Komu betonová závaží slouží",
+        "intro": "Závaží na přední tříbodový závěs vyrovnává těžké nářadí vzadu a drží traktor stabilní. Nejčastěji ho využijí:"
+      },
+      "functions": {
+        "title": "Proč právě naše betonová závaží",
+        "intro": "Univerzální uchycení, přesná hmotnost, poctivé zpracování a papíry, které potřebujete na silnici.",
+        "eyebrow": "Výhoda"
+      },
+      "benefits": {
+        "title": "Co vám závaží přinese",
+        "intro": "Víc stability, méně starostí s papíry a závaží, které přesně sedí na váš traktor."
+      },
+      "configuration": {
+        "title": "Vyberte hmotnost, barvu a počet kusů",
+        "intro": "Každé závaží vyrábíme podle objednávky. V poptávce určíte:",
+        "cta": "Poptat betonová závaží"
+      },
+      "specs": {
+        "title": "Technické údaje a shoda s předpisy"
+      },
+      "gallery": {
+        "title": "Fotogalerie betonových závaží"
+      },
+      "faq": {
+        "title": "Časté dotazy k betonovým závažím"
+      },
+      "closing": {
+        "text": "Betonová závaží vyrábí dílna BRUTECH ve Vysokém Mýtě. Zajímá vás i zakázkové svařování a zámečnictví?"
+      }
+    },
+    "quote": {
+      "title": "betonová závaží",
+      "intro": "Vyberte hmotnost, barvu a počet kusů a zadejte kontakt. Do poznámky napište typ traktoru nebo cokoliv dalšího. Cenovou nabídku vám připravíme na míru.",
+      "steps": [
+        {
+          "title": "Odešlete nezávaznou poptávku.",
+          "text": "Stačí hmotnost, barva, počet kusů a kontakt, zbytek je nepovinný."
+        },
+        {
+          "title": "Ozveme se do dvou pracovních dnů",
+          "text": "a ověříme uchycení na váš traktor."
+        },
+        {
+          "title": "Dostanete cenovou nabídku",
+          "text": "s termínem dodání."
+        }
+      ],
+      "messageLabel": "Typ traktoru a poznámky",
+      "messagePlaceholder": "Značka a typ traktoru, vlastní odstín barvy (RAL), zájem o rozšíření na ARCAN…",
+      "options": [
+        {
+          "id": "weightKg",
+          "label": "Požadovaná hmotnost",
+          "placeholder": "Vyberte hmotnost",
+          "required": true,
+          "values": [
+            {
+              "value": "500",
+              "label": "500 kg"
+            },
+            {
+              "value": "600",
+              "label": "600 kg"
+            },
+            {
+              "value": "700",
+              "label": "700 kg"
+            },
+            {
+              "value": "800",
+              "label": "800 kg"
+            },
+            {
+              "value": "900",
+              "label": "900 kg"
+            },
+            {
+              "value": "1000",
+              "label": "1 000 kg"
+            },
+            {
+              "value": "1100",
+              "label": "1 100 kg"
+            },
+            {
+              "value": "1200",
+              "label": "1 200 kg"
+            },
+            {
+              "value": "1300",
+              "label": "1 300 kg"
+            },
+            {
+              "value": "1400",
+              "label": "1 400 kg"
+            },
+            {
+              "value": "1500",
+              "label": "1 500 kg"
+            },
+            {
+              "value": "1600",
+              "label": "1 600 kg"
+            },
+            {
+              "value": "1700",
+              "label": "1 700 kg"
+            },
+            {
+              "value": "1800",
+              "label": "1 800 kg"
+            },
+            {
+              "value": "1900",
+              "label": "1 900 kg"
+            },
+            {
+              "value": "2000",
+              "label": "2 000 kg"
+            }
+          ]
+        },
+        {
+          "id": "color",
+          "label": "Barva",
+          "placeholder": "Vyberte barvu",
+          "required": true,
+          "values": [
+            {
+              "value": "cerna",
+              "label": "Černá"
+            },
+            {
+              "value": "seda",
+              "label": "Šedá"
+            },
+            {
+              "value": "zelena-jd",
+              "label": "Zelená (John Deere)"
+            },
+            {
+              "value": "jina",
+              "label": "Jiná (upřesním v poznámce)"
+            }
+          ]
+        }
+      ]
+    },
+    "crossSell": {
+      "eyebrow": "Rozšíření",
+      "title": "Z betonového závaží mobilní dílna: ARCAN",
+      "text": "Chcete víc než samotnou hmotnost? Závaží lze rozšířit na typ ARCAN, multifunkční box s vysuvnými zásuvkami na nářadí, svěrákem, světlem a zásobou vody. Z traktoru se stane mobilní dílna.",
+      "label": "Prohlédnout ARCAN",
+      "href": "/produkty/arcan/"
+    },
+    "audiences": [
+      {
+        "title": "Zemědělci",
+        "description": "Těžké zadní nářadí a práce, při kterých se odlehčuje přední náprava a traktor ztrácí stabilitu."
+      },
+      {
+        "title": "Obce a města",
+        "description": "Komunální traktory s radlicí, sypačem nebo mulčovačem, které musí jezdit stabilně po silnici i mimo ni."
+      },
+      {
+        "title": "Lesníci",
+        "description": "Vyvážení stroje při práci se zadním nářadím a navijákem v nerovném terénu."
+      },
+      {
+        "title": "Stavebnictví a služby",
+        "description": "Traktory a nosiče s těžkým zadním nářadím a manipulací s materiálem na stavbách."
+      }
+    ],
+    "functions": [
+      {
+        "id": "univerzalni",
+        "title": "Univerzální do tříbodového závěsu",
+        "lead": "Jedno závaží, mnoho traktorů.",
+        "description": "Závaží se zavěšuje do předního tříbodového závěsu a vyrábíme je pro traktory Case, Deutz-Fahr, New Holland, Fendt, JCB Fastrac, John Deere i Zetor. V poptávce uveďte typ stroje a uchycení ověříme před výrobou.",
+        "points": [
+          "Zavěšení do předního tříbodového závěsu",
+          "Provedení pro Case, Deutz-Fahr, New Holland, Fendt, JCB Fastrac, John Deere a Zetor",
+          "Uchycení na váš stroj ověříme před výrobou"
+        ]
+      },
+      {
+        "id": "hmotnost",
+        "title": "Hmotnost po 100 kg",
+        "lead": "Přesně tolik, kolik váš traktor potřebuje.",
+        "description": "Nemusíte kupovat o stovky kilogramů víc, než potřebujete, ani se spokojit s nejbližší větší velikostí. Hmotnost zvolíte od 500 do 2 000 kg po 100 kg.",
+        "points": [
+          "16 hmotnostních variant od 500 do 2 000 kg",
+          "Hmotnost přizpůsobená stroji i nářadí",
+          "Hmotnost vyznačená přímo na závaží"
+        ]
+      },
+      {
+        "id": "zpracovani",
+        "title": "Kvalitní plech a profesionální svár",
+        "lead": "Zpracování, které vydrží roky v terénu.",
+        "description": "Plášť závaží tvoří kvalitní ocelový plech. Vnitřní ocelová konstrukce je s bočnicemi pevně svařená a prostor vyplňuje beton, takže se závaží při každodenním nasazování nedeformuje.",
+        "points": [
+          "Plášť z kvalitního ocelového plechu",
+          "Vnitřní ocelová konstrukce svařená s bočnicemi",
+          "Profesionální a pevný svár",
+          "Povrchová úprava v barvě podle přání"
+        ]
+      },
+      {
+        "id": "ce",
+        "title": "Prohlášení o shodě CE",
+        "lead": "S papíry v pořádku, na silnici i pro pojišťovnu.",
+        "description": "Od roku 2022 mají naše závaží prohlášení o shodě CE. S takovým závažím můžete legálně jezdit po silnici a při škodní události odpadá spor s pojišťovnou o to, zda je závaží přípustnou součástí soupravy.",
+        "points": [
+          "Prohlášení o shodě CE od roku 2022",
+          "Legální provoz na pozemních komunikacích",
+          "Klidnější jednání s pojišťovnou při škodní události",
+          "Prohlášení o shodě najdete ve fotogalerii"
+        ]
+      }
+    ],
+    "benefits": [
+      {
+        "title": "Stabilní a bezpečný traktor",
+        "description": "Závaží vyvažuje těžké zadní nářadí, přední náprava zůstává zatížená a traktor se lépe řídí i brzdí."
+      },
+      {
+        "title": "Lepší práce s těžkým nářadím",
+        "description": "Správně vyvážený stroj lépe drží stopu a zvládá nářadí, na které by sám nestačil."
+      },
+      {
+        "title": "Legálně na silnici",
+        "description": "Prohlášení o shodě CE znamená, že závaží smíte používat na veřejných komunikacích."
+      },
+      {
+        "title": "Klid při škodní události",
+        "description": "Doložené CE odstraňuje důvod, proč by pojišťovna zpochybňovala plnění kvůli závaží."
+      },
+      {
+        "title": "Vyrobeno na dlouhou životnost",
+        "description": "Ocelový plech, svařená výztuž a nátěr vydrží každodenní nasazování na poli i na silnici."
+      },
+      {
+        "title": "Přesně podle vašeho stroje",
+        "description": "Hmotnost po 100 kg, barva podle přání a možnost rozšíření na ARCAN s mobilní dílnou."
+      }
+    ],
+    "configuration": [
+      {
+        "title": "Hmotnost",
+        "description": "500 až 2 000 kg po 100 kg, podle stroje a nářadí, se kterým pracujete."
+      },
+      {
+        "title": "Barva",
+        "description": "Černá, šedá, zelená John Deere nebo jiný odstín podle přání, například barva vašeho traktoru nebo firmy."
+      },
+      {
+        "title": "Počet kusů",
+        "description": "Jedno závaží i několik kusů pro více traktorů, množstevní nabídku připravíme na míru."
+      },
+      {
+        "title": "Typ traktoru",
+        "description": "Uveďte značku a typ stroje, uchycení do tříbodového závěsu ověříme před výrobou."
+      },
+      {
+        "title": "Rozšíření na ARCAN",
+        "description": "Závaží lze rozšířit na multifunkční ARCAN s vysuvnými zásuvkami na nářadí, světlem a vodou."
+      }
+    ],
+    "specs": [
+      {
+        "label": "Typ",
+        "value": "Přední závaží do tříbodového závěsu"
+      },
+      {
+        "label": "Hmotnost",
+        "value": "500 až 2 000 kg, po 100 kg"
+      },
+      {
+        "label": "Konstrukce",
+        "value": "Ocelový plech, svařená vnitřní výztuž, betonová výplň"
+      },
+      {
+        "label": "Barva",
+        "value": "Černá, šedá, zelená JD, jiná po domluvě"
+      },
+      {
+        "label": "Traktory",
+        "value": "Case, Deutz-Fahr, New Holland, Fendt, JCB Fastrac, John Deere, Zetor"
+      },
+      {
+        "label": "Rozšíření",
+        "value": "Na multifunkční ARCAN s mobilní dílnou"
+      }
+    ],
+    "protection": [
+      {
+        "label": "Označení CE",
+        "value": "Prohlášení o shodě"
+      },
+      {
+        "label": "Prohlášení o shodě od roku",
+        "value": "2022"
+      },
+      {
+        "label": "Provoz na silnici",
+        "value": "Legální díky CE"
+      }
+    ],
+    "faq": [
+      {
+        "question": "Na jaké traktory se betonová závaží hodí?",
+        "answer": "Závaží se zavěšuje do předního tříbodového závěsu. Vyrábíme je pro traktory Case, Deutz-Fahr, New Holland, Fendt, JCB Fastrac, John Deere a Zetor. V poptávce uveďte značku a typ svého stroje a ověříme, jak se závaží uchytí."
+      },
+      {
+        "question": "Jakou hmotnost betonového závaží si mohu vybrat?",
+        "answer": "Od 500 do 2 000 kg po 100 kg, tedy 16 hmotnostních variant. Správnou hmotnost určuje typ traktoru a nářadí, se kterým pracujete. Pokud si nejste jistí, poradíme."
+      },
+      {
+        "question": "Jaké barvy závaží jsou k dispozici?",
+        "answer": "Nejčastěji černá, šedá a zelená John Deere. Závaží lze nalakovat i v jiném odstínu podle domluvy, například v barvě vašeho traktoru nebo firemní barvě."
+      },
+      {
+        "question": "Mohu se závažím jezdit po silnici?",
+        "answer": "Ano. Od roku 2022 mají naše betonová závaží prohlášení o shodě CE, takže je můžete legálně používat na veřejných komunikacích. Prohlášení o shodě je k vidění ve fotogalerii."
+      },
+      {
+        "question": "Jak je to s pojištěním při škodní události?",
+        "answer": "Díky prohlášení o shodě CE jde o závaží, které je přípustnou součástí soupravy, a pojišťovna proto nemá důvod plnění zpochybňovat kvůli závaží. Konkrétní podmínky vždy určuje vaše pojistná smlouva."
+      },
+      {
+        "question": "Z čeho jsou betonová závaží vyrobená?",
+        "answer": "Plášť tvoří kvalitní ocelový plech, vnitřní ocelová konstrukce je s bočnicemi pevně svařená a prostor vyplňuje beton. Svary jsou profesionální a závaží se lakuje v barvě podle přání."
+      },
+      {
+        "question": "Kolik betonová závaží stojí?",
+        "answer": "Cena závisí na hmotnosti, barvě a počtu kusů, proto ji uvádíme v nabídce na míru. Vyplňte poptávku a ozveme se vám nejpozději do dvou pracovních dnů."
+      },
+      {
+        "question": "Lze závaží rozšířit na ARCAN?",
+        "answer": "Ano. Z betonového závaží lze udělat multifunkční ARCAN s vysuvnými zásuvkami na nářadí, svěrákem, světlem a zásobou vody, tedy mobilní dílnu na traktoru. Stav označení CE u ARCANu najdete na stránce ARCANu."
+      },
+      {
+        "question": "Jak závaží objednat a kdy ho převezmu?",
+        "answer": "Odešlete poptávku s hmotností, barvou a počtem kusů. Ozveme se do dvou pracovních dnů s cenovou nabídkou a termínem. Závaží vyrábíme ve Vysokém Mýtě (Libecina), způsob předání domluvíme v nabídce."
       }
     ]
   }

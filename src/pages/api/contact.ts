@@ -53,6 +53,8 @@ type QuoteDetails = {
   productName: string;
   company: string;
   quantity: number;
+  /** Zvolené možnosti produktu (např. hmotnost, barva) jako dvojice popisek/hodnota. */
+  options: [label: string, value: string][];
   /** ISO date (YYYY-MM-DD), empty when the customer gave no preferred delivery date. */
   deliveryDate: string;
 };
@@ -116,6 +118,18 @@ function validateQuote(raw: Record<string, unknown>): { ok: true; value: QuoteDe
   const product = products.find((item) => item.id === raw.product);
   if (!product) return { ok: false, error: 'Neznámý produkt.' };
 
+  const chosen = typeof raw.options === 'object' && raw.options !== null ? (raw.options as Record<string, unknown>) : {};
+  const options: QuoteDetails['options'] = [];
+  for (const option of product.quote.options) {
+    const candidate = chosen[option.id];
+    const value = typeof candidate === 'string' ? candidate : '';
+    const match = option.values.find((item) => item.value === value);
+    if (!match && (option.required || value)) {
+      return { ok: false, error: `Vyberte prosím možnost „${option.label}“.` };
+    }
+    if (match) options.push([option.label, match.label]);
+  }
+
   const company = typeof raw.company === 'string' ? stripControlChars(raw.company) : '';
   if (company.length > COMPANY_MAX_LENGTH) return { ok: false, error: 'Název firmy je příliš dlouhý.' };
 
@@ -132,7 +146,7 @@ function validateQuote(raw: Record<string, unknown>): { ok: true; value: QuoteDe
     }
   }
 
-  return { ok: true, value: { productName: product.name, company, quantity, deliveryDate } };
+  return { ok: true, value: { productName: product.name, company, quantity, options, deliveryDate } };
 }
 
 function validate(data: unknown): { ok: true; value: ContactPayload } | { ok: false; error: string } {
@@ -299,6 +313,7 @@ function button(href: string, label: string): string {
 function quoteRows(quote: QuoteDetails): [string, string][] {
   return [
     ['Produkt', quote.productName],
+    ...quote.options,
     ['Počet kusů', String(quote.quantity)],
     ...(quote.deliveryDate ? [['Požadovaný termín dodání', formatDate(quote.deliveryDate)] as [string, string]] : []),
   ];
