@@ -93,42 +93,64 @@ const optional = '<span class="text-slate-500 normal-case tracking-normal">(nepo
             </div>
           </div>
 
-          {quote.options.length > 0 && (
-            <div class="grid md:grid-cols-2 gap-6">
-              {quote.options.map((option) => (
-                <div>
-                  <label for={`quote-option-${option.id}`} class={labelClass}>{option.label}</label>
-                  <select
-                    id={`quote-option-${option.id}`}
-                    name={option.id}
-                    data-option={option.id}
-                    required={option.required}
-                    aria-describedby={`quote-error-option-${option.id}`}
-                    class={inputClass}
-                  >
-                    <option value="">{option.placeholder}</option>
-                    {option.values.map((item) => (
-                      <option value={item.value}>{item.label}</option>
+          {quote.options.length > 0 ? (
+            <>
+              <div id="quote-items" class="space-y-4" data-max="10"></div>
+              <template id="quote-item-template">
+                <fieldset data-item class="border border-slate-200 rounded-xl p-4 bg-white/70">
+                  <div data-head class="flex items-center justify-between gap-3">
+                    <p data-title class="flex-1 text-slate-900 text-sm font-semibold">Konfigurace <span data-item-number></span></p>
+                    <button type="button" data-remove class="hidden text-sm text-orange-800 font-medium underline underline-offset-4 hover:text-orange-900">Odebrat</button>
+                  </div>
+                  <div data-config class="grid md:grid-cols-2 gap-4 mt-4">
+                    {quote.options.map((option) => (
+                      <div>
+                        <label data-label-for={option.id} class={labelClass}>{option.label}</label>
+                        <select data-field={option.id} data-option={option.id} required={option.required} class={inputClass}>
+                          <option value="">{option.placeholder}</option>
+                          {option.values.map((item) => (
+                            <option value={item.value}>{item.label}</option>
+                          ))}
+                        </select>
+                        <p data-error-for={option.id} class="hidden text-red-600 text-sm mt-2"></p>
+                      </div>
                     ))}
-                  </select>
-                  <p id={`quote-error-option-${option.id}`} class="hidden text-red-600 text-sm mt-2"></p>
-                </div>
-              ))}
+                  </div>
+                  <div data-qty class="mt-4">
+                    <label data-label-for="quantity" class={labelClass}>Počet kusů</label>
+                    <input type="number" data-field="quantity" value="1" min="1" max="999" step="1" inputmode="numeric" required class={inputClass} />
+                    <p data-error-for="quantity" class="hidden text-red-600 text-sm mt-2"></p>
+                  </div>
+                </fieldset>
+              </template>
+              <button
+                type="button"
+                id="quote-add-item"
+                class="text-orange-800 font-semibold underline underline-offset-4 hover:text-orange-900"
+              >
+                + Přidat další konfiguraci
+              </button>
+
+              <div>
+                <label for="quote-date" class={labelClass}>Termín dodání <Fragment set:html={optional} /></label>
+                <input type="date" id="quote-date" name="deliveryDate" aria-describedby="quote-error-date" class={inputClass} />
+                <p id="quote-error-date" class="hidden text-red-600 text-sm mt-2"></p>
+              </div>
+            </>
+          ) : (
+            <div class="grid md:grid-cols-2 gap-6">
+              <div>
+                <label for="quote-quantity" class={labelClass}>Počet kusů</label>
+                <input type="number" id="quote-quantity" name="quantity" value="1" min="1" max="999" step="1" inputmode="numeric" required aria-describedby="quote-error-quantity" class={inputClass} />
+                <p id="quote-error-quantity" class="hidden text-red-600 text-sm mt-2"></p>
+              </div>
+              <div>
+                <label for="quote-date" class={labelClass}>Termín dodání <Fragment set:html={optional} /></label>
+                <input type="date" id="quote-date" name="deliveryDate" aria-describedby="quote-error-date" class={inputClass} />
+                <p id="quote-error-date" class="hidden text-red-600 text-sm mt-2"></p>
+              </div>
             </div>
           )}
-
-          <div class="grid md:grid-cols-2 gap-6">
-            <div>
-              <label for="quote-quantity" class={labelClass}>Počet kusů</label>
-              <input type="number" id="quote-quantity" name="quantity" value="1" min="1" max="999" step="1" inputmode="numeric" required aria-describedby="quote-error-quantity" class={inputClass} />
-              <p id="quote-error-quantity" class="hidden text-red-600 text-sm mt-2"></p>
-            </div>
-            <div>
-              <label for="quote-date" class={labelClass}>Termín dodání <Fragment set:html={optional} /></label>
-              <input type="date" id="quote-date" name="deliveryDate" aria-describedby="quote-error-date" class={inputClass} />
-              <p id="quote-error-date" class="hidden text-red-600 text-sm mt-2"></p>
-            </div>
-          </div>
 
           <div>
             <label for="quote-message" class={labelClass}>{quote.messageLabel} <Fragment set:html={optional} /></label>
@@ -305,12 +327,111 @@ const optional = '<span class="text-slate-500 normal-case tracking-normal">(nepo
     return el ? [{ el, err: byId(err), validate }] : [];
   });
 
-  const optionSelects = Array.from(form?.querySelectorAll<HTMLSelectElement>('select[data-option]') ?? []);
-  for (const el of optionSelects) {
-    fields.push({
-      el,
-      err: byId(`quote-error-option-${el.dataset.option}`),
-      validate: (select) => (select.required && !select.value ? 'Vyberte prosím z nabídky.' : ''),
+  const itemsEl = byId<HTMLElement>('quote-items');
+  const itemTemplate = byId<HTMLTemplateElement>('quote-item-template');
+  const addButton = byId<HTMLButtonElement>('quote-add-item');
+  const maxItems = Number(itemsEl?.dataset.max ?? 1);
+  let itemUid = 0;
+
+  const itemRows = () => Array.from(itemsEl?.querySelectorAll<HTMLElement>('[data-item]') ?? []);
+
+  function validateItemField(el: HTMLInputElement | HTMLSelectElement): string {
+    if (el instanceof HTMLSelectElement) return el.required && !el.value ? 'Vyberte prosím z nabídky.' : '';
+    const n = Number(el.value);
+    return Number.isInteger(n) && n >= 1 && n <= 999 ? '' : 'Zadejte prosím počet kusů od 1 do 999.';
+  }
+
+  function refreshItems() {
+    const rows = itemRows();
+    rows.forEach((row, index) => {
+      const number = row.querySelector('[data-item-number]');
+      if (number) number.textContent = String(index + 1);
+      row.querySelector('[data-remove]')?.classList.toggle('hidden', rows.length === 1);
+    });
+    addButton?.classList.toggle('hidden', rows.length >= maxItems);
+  }
+
+  /** Uložená konfigurace se sbalí do řádku, upravit lze jen počet kusů. */
+  function collapseItem(row: HTMLElement) {
+    const head = row.querySelector<HTMLElement>('[data-head]');
+    const qty = row.querySelector<HTMLElement>('[data-qty]');
+    const title = row.querySelector<HTMLElement>('[data-title]');
+    const config = row.querySelector<HTMLElement>('[data-config]');
+    if (!head || !qty || !title || !config) return;
+    const summary = Array.from(row.querySelectorAll<HTMLSelectElement>('select[data-option]'))
+      .map((select) => select.selectedOptions[0]?.textContent?.trim() ?? '')
+      .join(' · ');
+    title.textContent = summary;
+    config.classList.add('hidden');
+    row.classList.replace('p-4', 'p-3');
+    qty.classList.remove('mt-4');
+    qty.querySelector('label')?.classList.add('sr-only');
+    qty.querySelector('input')?.classList.add('w-24!', 'py-2!');
+    qty.querySelector('input')?.setAttribute('aria-label', `Počet kusů: ${summary}`);
+    head.insertBefore(qty, head.querySelector('[data-remove]'));
+    row.dataset.collapsed = 'true';
+  }
+
+  function addItem() {
+    if (!itemsEl || !itemTemplate || itemRows().length >= maxItems) return;
+    const row = (itemTemplate.content.cloneNode(true) as DocumentFragment).querySelector<HTMLElement>('[data-item]');
+    if (!row) return;
+    itemUid += 1;
+    const field = (name: string) => row.querySelector<HTMLInputElement | HTMLSelectElement>(`[data-field="${name}"]`);
+    row.querySelectorAll<HTMLElement>('[data-label-for]').forEach((label) => {
+      const name = label.dataset.labelFor ?? '';
+      label.setAttribute('for', `quote-${name}-${itemUid}`);
+      const el = field(name);
+      const err = row.querySelector<HTMLElement>(`[data-error-for="${name}"]`);
+      if (el) {
+        el.id = `quote-${name}-${itemUid}`;
+        if (err) {
+          err.id = `quote-error-${name}-${itemUid}`;
+          el.setAttribute('aria-describedby', err.id);
+        }
+        const evt = el instanceof HTMLSelectElement ? 'change' : 'input';
+        el.addEventListener(evt, () => {
+          if (el.getAttribute('aria-invalid') === 'true') {
+            setError({ el, err, validate: validateItemField }, validateItemField(el));
+          }
+        });
+      }
+    });
+    row.querySelector('[data-remove]')?.addEventListener('click', () => {
+      row.remove();
+      refreshItems();
+    });
+    itemsEl.appendChild(row);
+    refreshItems();
+  }
+
+  function itemFields(): Field[] {
+    return itemRows().flatMap((row) =>
+      Array.from(row.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-field]')).map((el) => ({
+        el,
+        err: row.querySelector<HTMLElement>(`[data-error-for="${el.dataset.field}"]`),
+        validate: validateItemField,
+      })),
+    );
+  }
+
+  if (itemsEl) {
+    addItem();
+    addButton?.addEventListener('click', () => {
+      const last = itemRows().at(-1);
+      if (last && last.dataset.collapsed !== 'true') {
+        let firstInvalid: HTMLElement | null = null;
+        for (const field of itemFields().filter((f) => last.contains(f.el))) {
+          if (!validateField(field) && !firstInvalid) firstInvalid = field.el;
+        }
+        if (firstInvalid) {
+          firstInvalid.focus();
+          return;
+        }
+        collapseItem(last);
+      }
+      addItem();
+      itemRows().at(-1)?.querySelector<HTMLElement>('[data-field]')?.focus();
     });
   }
 
@@ -356,7 +477,7 @@ const optional = '<span class="text-slate-500 normal-case tracking-normal">(nepo
     status?.classList.add('hidden');
 
     let firstInvalid: HTMLElement | null = null;
-    for (const field of fields) {
+    for (const field of [...fields, ...itemFields()]) {
       if (!validateField(field) && !firstInvalid) firstInvalid = field.el;
     }
     if (firstInvalid) {
@@ -371,10 +492,16 @@ const optional = '<span class="text-slate-500 normal-case tracking-normal">(nepo
       email: String(data.get('email') ?? ''),
       phone: String(data.get('phone') ?? ''),
       company: String(data.get('company') ?? ''),
-      quantity: Number(data.get('quantity')),
+      items: itemsEl
+        ? itemRows().map((row) => ({
+            options: Object.fromEntries(
+              Array.from(row.querySelectorAll<HTMLSelectElement>('select[data-option]')).map((el) => [el.dataset.option, el.value]),
+            ),
+            quantity: Number(row.querySelector<HTMLInputElement>('[data-field="quantity"]')?.value),
+          }))
+        : [{ options: {}, quantity: Number(data.get('quantity')) }],
       deliveryDate: String(data.get('deliveryDate') ?? ''),
       message: String(data.get('message') ?? ''),
-      options: Object.fromEntries(optionSelects.map((el) => [el.dataset.option, el.value])),
       gdpr: data.get('gdpr') !== null,
       website: String(data.get('website') ?? ''),
       elapsedMs: Date.now() - renderedAt,
@@ -398,6 +525,10 @@ const optional = '<span class="text-slate-500 normal-case tracking-normal">(nepo
 
       form.reset();
       fields.forEach((field) => setError(field, ''));
+      if (itemsEl) {
+        itemsEl.replaceChildren();
+        addItem();
+      }
       showStatus(
         'Děkujeme, vaše poptávka byla odeslána. Potvrzení jsme vám zaslali e-mailem a ozveme se do dvou pracovních dnů.',
         'success',
