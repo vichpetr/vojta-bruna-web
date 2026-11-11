@@ -48,13 +48,19 @@ const REQUIRED_MAX_LENGTHS = { name: 100, email: 254, message: 5000 };
 const PHONE_MAX_LENGTH = 40;
 const COMPANY_MAX_LENGTH = 150;
 const MAX_QUANTITY = 999;
+const MAX_ITEMS = 10;
+
+type QuoteItem = {
+  quantity: number;
+  /** Zvolené možnosti produktu (např. hmotnost, barva) jako dvojice popisek/hodnota. */
+  options: [label: string, value: string][];
+};
 
 type QuoteDetails = {
   productName: string;
   company: string;
-  quantity: number;
-  /** Zvolené možnosti produktu (např. hmotnost, barva) jako dvojice popisek/hodnota. */
-  options: [label: string, value: string][];
+  /** Jedna poptávka může obsahovat více konfigurací produktu. */
+  items: QuoteItem[];
   /** ISO date (YYYY-MM-DD), empty when the customer gave no preferred delivery date. */
   deliveryDate: string;
 };
@@ -118,25 +124,34 @@ function validateQuote(raw: Record<string, unknown>): { ok: true; value: QuoteDe
   const product = products.find((item) => item.id === raw.product);
   if (!product) return { ok: false, error: 'Neznámý produkt.' };
 
-  const chosen = typeof raw.options === 'object' && raw.options !== null ? (raw.options as Record<string, unknown>) : {};
-  const options: QuoteDetails['options'] = [];
-  for (const option of product.quote.options) {
-    const candidate = chosen[option.id];
-    const value = typeof candidate === 'string' ? candidate : '';
-    const match = option.values.find((item) => item.value === value);
-    if (!match && (option.required || value)) {
-      return { ok: false, error: `Vyberte prosím možnost „${option.label}“.` };
+  if (!Array.isArray(raw.items) || raw.items.length < 1 || raw.items.length > MAX_ITEMS) {
+    return { ok: false, error: `Zadejte prosím 1 až ${MAX_ITEMS} konfigurací.` };
+  }
+  const items: QuoteItem[] = [];
+  for (const rawItem of raw.items as unknown[]) {
+    const item = typeof rawItem === 'object' && rawItem !== null ? (rawItem as Record<string, unknown>) : {};
+
+    const chosen = typeof item.options === 'object' && item.options !== null ? (item.options as Record<string, unknown>) : {};
+    const options: QuoteItem['options'] = [];
+    for (const option of product.quote.options) {
+      const candidate = chosen[option.id];
+      const value = typeof candidate === 'string' ? candidate : '';
+      const match = option.values.find((entry) => entry.value === value);
+      if (!match && (option.required || value)) {
+        return { ok: false, error: `Vyberte prosím možnost „${option.label}“.` };
+      }
+      if (match) options.push([option.label, match.label]);
     }
-    if (match) options.push([option.label, match.label]);
+
+    const quantity = typeof item.quantity === 'number' ? item.quantity : Number(item.quantity);
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QUANTITY) {
+      return { ok: false, error: `Zadejte prosím počet kusů od 1 do ${MAX_QUANTITY}.` };
+    }
+    items.push({ options, quantity });
   }
 
   const company = typeof raw.company === 'string' ? stripControlChars(raw.company) : '';
   if (company.length > COMPANY_MAX_LENGTH) return { ok: false, error: 'Název firmy je příliš dlouhý.' };
-
-  const quantity = typeof raw.quantity === 'number' ? raw.quantity : Number(raw.quantity);
-  if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QUANTITY) {
-    return { ok: false, error: `Zadejte prosím počet kusů od 1 do ${MAX_QUANTITY}.` };
-  }
 
   const deliveryDate = typeof raw.deliveryDate === 'string' ? raw.deliveryDate.trim() : '';
   if (deliveryDate) {
@@ -146,7 +161,7 @@ function validateQuote(raw: Record<string, unknown>): { ok: true; value: QuoteDe
     }
   }
 
-  return { ok: true, value: { productName: product.name, company, quantity, options, deliveryDate } };
+  return { ok: true, value: { productName: product.name, company, items, deliveryDate } };
 }
 
 function validate(data: unknown): { ok: true; value: ContactPayload } | { ok: false; error: string } {
@@ -311,10 +326,20 @@ function button(href: string, label: string): string {
 
 /** Order, product and delivery details of a quote request, as label/value pairs. */
 function quoteRows(quote: QuoteDetails): [string, string][] {
+  const [first] = quote.items;
+  const itemRows: [string, string][] =
+    quote.items.length === 1
+      ? [...first.options, ['Počet kusů', String(first.quantity)]]
+      : [
+          ...quote.items.map((item, index): [string, string] => [
+            `Konfigurace ${index + 1}`,
+            [...item.options.map(([, value]) => value), `${item.quantity} ks`].join(', '),
+          ]),
+          ['Celkem kusů', String(quote.items.reduce((sum, item) => sum + item.quantity, 0))],
+        ];
   return [
     ['Produkt', quote.productName],
-    ...quote.options,
-    ['Počet kusů', String(quote.quantity)],
+    ...itemRows,
     ...(quote.deliveryDate ? [['Požadovaný termín dodání', formatDate(quote.deliveryDate)] as [string, string]] : []),
   ];
 }
