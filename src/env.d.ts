@@ -13,10 +13,8 @@ type Env = {
   TURNSTILE_SECRET_KEY?: string;
 };
 
-type Runtime = import('@astrojs/cloudflare').Runtime<Env>;
-
-declare namespace App {
-  interface Locals extends Runtime {}
+declare module 'cloudflare:workers' {
+  export const env: Env;
 }
 
 interface ImportMetaEnv {

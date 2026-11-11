@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { env as workerEnv } from 'cloudflare:workers';
 import { WorkerMailer, type EmailOptions } from 'worker-mailer';
 import products from '../../data/products.json';
 
@@ -421,13 +422,13 @@ ${button(`tel:${PHONE.replace(/\s/g, '')}`, `Zavolat: ${PHONE}`)}
   };
 }
 
-export const POST: APIRoute = async ({ request, locals }) => {
-  const env = locals.runtime?.env;
+export const POST: APIRoute = async ({ request }) => {
+  const env: Partial<Env> = workerEnv;
   const smtp: SmtpConfig = {
-    host: (env?.SMTP_HOST ?? import.meta.env.SMTP_HOST ?? DEFAULT_SMTP_HOST).trim(),
-    port: Number(env?.SMTP_PORT ?? import.meta.env.SMTP_PORT ?? DEFAULT_SMTP_PORT),
-    user: (env?.SMTP_USER ?? import.meta.env.SMTP_USER ?? DEFAULT_FROM_EMAIL).trim(),
-    password: env?.SMTP_PASSWORD ?? import.meta.env.SMTP_PASSWORD ?? '',
+    host: (env.SMTP_HOST ?? import.meta.env.SMTP_HOST ?? DEFAULT_SMTP_HOST).trim(),
+    port: Number(env.SMTP_PORT ?? import.meta.env.SMTP_PORT ?? DEFAULT_SMTP_PORT),
+    user: (env.SMTP_USER ?? import.meta.env.SMTP_USER ?? DEFAULT_FROM_EMAIL).trim(),
+    password: env.SMTP_PASSWORD ?? import.meta.env.SMTP_PASSWORD ?? '',
   };
 
   if (!smtp.password || ![465, 587].includes(smtp.port)) {
@@ -454,7 +455,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
   // Cloudflare Turnstile – ověřujeme jen když je nastavený secret, aby formulář
   // fungoval i před dokončením konfigurace (spoléhá pak na honeypot + časový limit).
   const turnstileSecret =
-    locals.runtime?.env?.TURNSTILE_SECRET_KEY ?? import.meta.env.TURNSTILE_SECRET_KEY;
+    env.TURNSTILE_SECRET_KEY ?? import.meta.env.TURNSTILE_SECRET_KEY;
   if (turnstileSecret) {
     const token = typeof raw.turnstileToken === 'string' ? raw.turnstileToken : '';
     const ip = request.headers.get('CF-Connecting-IP') ?? undefined;

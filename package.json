@@ -11,17 +11,17 @@
     "cf-typegen": "wrangler types"
   },
   "dependencies": {
-    "@astrojs/check": "^0.9.7",
-    "@astrojs/cloudflare": "^12.6.12",
-    "@astrojs/sitemap": "^3.7.3",
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/cloudflare": "^14.4.7",
+    "@astrojs/sitemap": "^3.7.4",
     "@tailwindcss/vite": "^4.2.1",
-    "astro": "^5.17.1",
+    "astro": "^7.4.11",
     "tailwindcss": "^4.2.1",
     "typescript": "^5.9.3",
     "worker-mailer": "~1.2.1"
   },
   "devDependencies": {
     "@playwright/test": "^1.58.2",
-    "wrangler": "^4.71.0"
+    "wrangler": "^4.160.1"
   }
 }
