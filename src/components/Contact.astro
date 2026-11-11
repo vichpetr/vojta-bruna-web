@@ -209,6 +209,7 @@ import { TURNSTILE_SITE_KEY } from '../lib/turnstile';
 </section>
 
 <script>
+  import { readAttribution } from '../scripts/attribution';
   const form = document.getElementById('contact-form') as HTMLFormElement | null;
   const button = document.getElementById('contact-submit') as HTMLButtonElement | null;
   const label = document.getElementById('contact-submit-label');
@@ -385,6 +386,7 @@ import { TURNSTILE_SITE_KEY } from '../lib/turnstile';
       website: String(data.get('website') ?? ''),
       elapsedMs: Date.now() - renderedAt,
       turnstileToken: String(data.get('cf-turnstile-response') ?? ''),
+      attribution: readAttribution(),
     };
 
     if (button) button.disabled = true;

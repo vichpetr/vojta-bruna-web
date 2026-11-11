@@ -2,6 +2,10 @@ import type { APIRoute } from 'astro';
 import { env as workerEnv } from 'cloudflare:workers';
 import { WorkerMailer, type EmailOptions } from 'worker-mailer';
 import products from '../../data/products.json';
+import { getDb } from '../../lib/admin/db';
+import { loadPricing } from '../../lib/admin/settings';
+import { defaultPricingConfig, colorById } from '../../lib/pricing';
+import { equipmentText, parseConfigurator, saveWebInquiry } from '../../lib/admin/intake';
 
 export const prerender = false;
 
@@ -349,7 +353,18 @@ function quoteRows(quote: QuoteDetails): [string, string][] {
   ];
 }
 
-export function notificationEmail({ name, email, phone, message, quote }: ContactPayload): OutgoingMail {
+/** Údaje o uložení poptávky do CRM pro interní e-mail. */
+type CrmInfo = { id: number; number: string; sourceName: string | null };
+
+function crmRows(crm: CrmInfo | null): [string, string][] {
+  if (!crm) return [];
+  return [
+    ['Poptávka v administraci', `${crm.number} – ${SITE_URL}/admin/poptavky/${crm.id}`],
+    ['Zdroj', crm.sourceName ?? 'neznámý (bez sledovacího odkazu)'],
+  ];
+}
+
+export function notificationEmail({ name, email, phone, message, quote }: ContactPayload, crm: CrmInfo | null = null): OutgoingMail {
   const heading = quote ? `Nová poptávka produktu ${quote.productName}` : 'Nová poptávka z webu';
   const messageLabel = quote ? 'Konfigurace a poznámky' : 'Popis projektu';
   return {
@@ -365,6 +380,7 @@ export function notificationEmail({ name, email, phone, message, quote }: Contac
       `E-mail: ${email}`,
       ...(phone ? [`Telefon: ${phone}`] : []),
       ...(message ? ['', ...(quote ? [`${messageLabel}:`] : []), message] : []),
+      ...(crm ? ['', ...crmRows(crm).map(([label, value]) => `${label}: ${value}`)] : []),
     ].join('\n'),
     html: emailLayout({
       preheader: `${heading} od ${name}`,
@@ -375,6 +391,7 @@ ${quote?.company ? field('Firma', escapeHtml(quote.company)) : ''}
 ${field('E-mail', `<a href="mailto:${escapeHtml(email)}" style="color:#c2410c;text-decoration:underline;">${escapeHtml(email)}</a>`)}
 ${phone ? field('Telefon', `<a href="tel:${escapeHtml(phone.replace(/\s/g, ''))}" style="color:#c2410c;text-decoration:underline;">${escapeHtml(phone)}</a>`) : ''}
 ${message ? messagePanel(messageLabel, message) : ''}
+${crm ? `<div style="height:16px;"></div>${field('Poptávka v administraci', `<a href="${SITE_URL}/admin/poptavky/${crm.id}" style="color:#c2410c;text-decoration:underline;">${escapeHtml(crm.number)}</a>`)}${field('Zdroj', escapeHtml(crm.sourceName ?? 'neznámý (bez sledovacího odkazu)'))}` : ''}
 ${button(`mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent('Re: Vaše poptávka')}`, 'Odpovědět zákazníkovi')}`,
     }),
   };
@@ -472,11 +489,35 @@ export const POST: APIRoute = async ({ request }) => {
     return json({ error: result.error }, 400);
   }
 
+  // CRM: konfigurace z konfigurátoru a uložení poptávky. Selhání databáze nesmí
+  // zablokovat e-mail – poptávka pak dorazí jen do schránky info@ jako dřív.
+  let crm: CrmInfo | null = null;
   try {
-    await sendMail(smtp, notificationEmail(result.value));
+    const db = getDb();
+    const pricing = db ? (await loadPricing(db)).config : defaultPricingConfig();
+    const configured = parseConfigurator(raw.configurator, pricing);
+    if (configured && result.value.quote?.items[0]) {
+      const extras: [string, string][] = [];
+      const color = colorById(pricing, configured.colorId);
+      if (color) extras.push(['Odstín', color.name]);
+      if (configured.product === 'arcan') {
+        const equipment = equipmentText(pricing, configured);
+        if (equipment) extras.push(['Výbava', equipment]);
+      }
+      result.value.quote.items[0].options.push(...extras);
+    }
+    if (db) crm = await saveWebInquiry(db, pricing, result.value, raw, configured);
+  } catch (error) {
+    console.error('Failed to save inquiry to CRM:', error);
+  }
+
+  try {
+    await sendMail(smtp, notificationEmail(result.value, crm));
   } catch (error) {
     console.error('Failed to send notification email:', error);
-    return json({ error: 'Zprávu se nepodařilo odeslat. Zkuste to prosím znovu.' }, 502);
+    // Poptávka uložená v CRM se neztratí (uvidíte ji v /admin), proto zákazníka
+    // nenutíme odesílat znovu a nevznikají duplicity. Bez CRM je to chyba jako dřív.
+    if (!crm) return json({ error: 'Zprávu se nepodařilo odeslat. Zkuste to prosím znovu.' }, 502);
   }
 
   // The customer confirmation is a nicety — a failure here must not tell the

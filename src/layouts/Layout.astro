@@ -166,6 +166,10 @@ const faqSchema = {
 		{structuredData.map((schema) => (
 			<script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />
 		))}
+		<script>
+			import { captureAttribution } from '../scripts/attribution';
+			captureAttribution();
+		</script>
 	</head>
 	<body class="bg-slate-50 text-slate-900 font-sans selection:bg-orange-500 selection:text-white pt-16 md:pt-20">
 		<slot />

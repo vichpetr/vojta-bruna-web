@@ -50,6 +50,12 @@ const optional = '<span class="text-slate-500 normal-case tracking-normal">(nepo
             </li>
           ))}
         </ol>
+        {(productId === 'arcan' || productId === 'betonova-zavazi') && (
+          <p class="-mt-4 mb-8 text-slate-700">
+            Chcete si {productId === 'arcan' ? 'ARCAN poskládat i se zásuvkami a vybavením' : 'závaží poskládat'} sami?
+            <a href={`/konfigurator/?produkt=${productId === 'arcan' ? 'arcan' : 'zavazi'}`} class="font-semibold text-orange-800 underline underline-offset-4 hover:text-orange-900">Otevřít konfigurátor</a>
+          </p>
+        )}
 
         <p class="text-slate-600 leading-relaxed">
           Raději mluvíte? Zavolejte Vojtěchu Brůnovi na
@@ -207,6 +213,7 @@ const optional = '<span class="text-slate-500 normal-case tracking-normal">(nepo
 </section>
 
 <script>
+  import { readAttribution } from '../scripts/attribution';
   const form = document.getElementById('quote-form') as HTMLFormElement | null;
   const button = document.getElementById('quote-submit') as HTMLButtonElement | null;
   const label = document.getElementById('quote-submit-label');
@@ -506,6 +513,7 @@ const optional = '<span class="text-slate-500 normal-case tracking-normal">(nepo
       website: String(data.get('website') ?? ''),
       elapsedMs: Date.now() - renderedAt,
       turnstileToken: String(data.get('cf-turnstile-response') ?? ''),
+      attribution: readAttribution(),
     };
 
     if (button) button.disabled = true;

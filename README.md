@@ -132,6 +132,9 @@ the login secrets only `/admin` stops working.
 | `/admin/zdroje` | Traffic sources and tracking links `/go/<slug>` (redirect adds `src` + UTM, counts clicks per day, no cookies) |
 | `/admin/kalkulace`, `/admin/produkty`, `/admin/uzivatele` | Calculator and price list, product settings, users |
 | `/nabidka/<token>` | Public quote for the customer (noindex), who can accept it online |
+| `/konfigurator/` | Public configurator for both products (options from the admin settings, no prices); preset via `?produkt=&hmotnost=&barva=` or a tracking link's preset |
+
+Web inquiries (contact form, product forms, configurator) are stored in the CRM by `api/contact` before the e-mails are sent, together with the source captured by `src/scripts/attribution.ts` (first and last entry of the browser tab, `sessionStorage` only). A database failure never blocks the e-mail; if the CRM saved the inquiry, a failed notification e-mail no longer makes the customer resend it.
 
 ### Setting up the Seznam login (one-off)
 

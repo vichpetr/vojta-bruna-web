@@ -1,0 +1,282 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Navbar from '../components/Navbar.astro';
+import Footer from '../components/Footer.astro';
+import { TURNSTILE_SITE_KEY } from '../lib/turnstile';
+import { getDb, parseJson } from '../lib/admin/db';
+import { loadPricing } from '../lib/admin/settings';
+import { KIND_PRODUCT, siteColorFor } from '../lib/admin/intake';
+import { WEIGHTS, defaultPricingConfig, type PricingConfig } from '../lib/pricing';
+
+export const prerender = false;
+
+/**
+ * Konfigurátor poptávky závaží a ARCANu. Volby (barvy, zásuvky, vybavení)
+ * se berou ze sazeb v administraci, ceny se zatím nezobrazují. Předvolbu lze
+ * poslat v odkazu (?produkt=arcan&hmotnost=1200&barva=c3) nebo ji nese
+ * sledovací odkaz /go/… (parametr src).
+ */
+const db = getDb();
+let config: PricingConfig = defaultPricingConfig();
+let sourcePreset = null as { product?: string; weight?: number; colorId?: string } | null;
+try {
+  if (db) {
+    config = (await loadPricing(db)).config;
+    const src = (Astro.url.searchParams.get('src') ?? '').toLowerCase();
+    if (/^[a-z0-9-]{1,64}$/.test(src)) {
+      const row = await db.prepare('SELECT preset FROM sources WHERE slug = ? AND active = 1').bind(src).first<{ preset: string | null }>();
+      sourcePreset = parseJson(row?.preset ?? null, null);
+    }
+  }
+} catch (err) {
+  console.error('konfigurator', err);
+}
+
+const q = Astro.url.searchParams;
+const product = (q.get('produkt') ?? sourcePreset?.product) === 'arcan' ? 'arcan' : 'zavazi';
+const weightParam = Number(q.get('hmotnost') ?? sourcePreset?.weight);
+const weight = WEIGHTS.includes(weightParam) ? weightParam : 1000;
+const colorParam = q.get('barva') ?? sourcePreset?.colorId ?? '';
+const colorId = config.colors.some((c) => c.id === colorParam) ? colorParam : (config.colors[0]?.id ?? '');
+
+/** Jen veřejné údaje pro prohlížeč – žádné ceny ani sazby. */
+const options = {
+  arcanMax: config.arcan.max,
+  colors: config.colors.map((c) => ({ id: c.id, name: c.name, site: siteColorFor(c.name) })),
+  drawers: config.arcan.drawers.map((d) => ({ id: d.id, name: d.name, size: d.size })),
+  equip: config.arcan.equip.map((e) => ({ id: e.id, name: e.name })),
+  preset: { product, weight, colorId },
+  productIds: KIND_PRODUCT,
+};
+
+const labelClass = 'text-slate-600 text-sm uppercase tracking-wider mb-3 block font-medium';
+const inputClass = 'w-full bg-white border border-slate-300 rounded-xl px-4 py-3.5 text-slate-900 placeholder:text-slate-500 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20 aria-[invalid=true]:border-red-500';
+const optional = '<span class="text-slate-500 normal-case tracking-normal">(nepovinné)</span>';
+---
+<Layout title="Konfigurátor závaží a ARCANu | BRUTECH" description="Poskládejte si betonové závaží nebo ARCAN s mobilní dílnou: hmotnost, barva, zásuvky a vybavení. Nezávazná poptávka, ozveme se do dvou pracovních dnů." includeFaq={false}>
+  <Navbar />
+  <main class="bg-gradient-to-b from-slate-50 via-white to-slate-50">
+    <script id="konfigurator-data" type="application/json" set:html={JSON.stringify(options).replace(/</g, '\\u003c')} />
+    <section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16" aria-labelledby="konf-title">
+      <p class="inline-flex items-center bg-orange-500/10 border border-orange-500/20 rounded-full px-4 py-2 mb-6 text-orange-700 uppercase tracking-wider text-sm font-medium">Konfigurátor</p>
+      <h1 id="konf-title" class="text-4xl md:text-5xl font-bold text-slate-900 leading-tight">Poskládejte si závaží</h1>
+      <p class="mt-4 max-w-2xl text-lg text-slate-700">Vyberte produkt, hmotnost a barvu, u ARCANu i zásuvky a vybavení. Pošlete nezávaznou poptávku a do dvou pracovních dnů vám pošleme cenovou nabídku.</p>
+
+      <form id="konf-form" novalidate class="mt-10 grid lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] gap-8 items-start">
+        <div class="absolute left-[-9999px] top-0 w-px h-px overflow-hidden" aria-hidden="true">
+          <label for="konf-website">Toto pole nevyplňujte</label>
+          <input type="text" id="konf-website" name="website" tabindex="-1" autocomplete="off" />
+        </div>
+
+        <div class="space-y-8">
+          <fieldset class="bg-white border border-slate-200 rounded-2xl p-6 md:p-8">
+            <legend class="sr-only">Produkt</legend>
+            <h2 class="text-xl font-bold text-slate-900 mb-5">1. Produkt</h2>
+            <div class="grid sm:grid-cols-2 gap-3" role="radiogroup">
+              <label class="cursor-pointer rounded-xl border-2 border-slate-200 p-4 has-[:checked]:border-orange-500 has-[:checked]:bg-orange-50">
+                <input type="radio" name="product" value="zavazi" checked={product === 'zavazi'} class="sr-only" />
+                <span class="block font-bold text-slate-900">Betonové závaží</span>
+                <span class="text-sm text-slate-600">500–2 000 kg po 100 kg, CE</span>
+              </label>
+              <label class="cursor-pointer rounded-xl border-2 border-slate-200 p-4 has-[:checked]:border-orange-500 has-[:checked]:bg-orange-50">
+                <input type="radio" name="product" value="arcan" checked={product === 'arcan'} class="sr-only" />
+                <span class="block font-bold text-slate-900">ARCAN</span>
+                <span class="text-sm text-slate-600">závaží s mobilní dílnou, do {config.arcan.max.toLocaleString('cs-CZ')} kg</span>
+              </label>
+            </div>
+            <div class="grid sm:grid-cols-[1fr_1.5fr_0.8fr] gap-5 mt-6">
+              <div>
+                <label for="konf-weight" class={labelClass}>Hmotnost</label>
+                <select id="konf-weight" name="weight" class={inputClass}>
+                  {WEIGHTS.map((w) => <option value={w} selected={w === weight}>{w.toLocaleString('cs-CZ')} kg</option>)}
+                </select>
+              </div>
+              <div>
+                <label for="konf-color" class={labelClass}>Barva</label>
+                <select id="konf-color" name="colorId" class={inputClass}>
+                  {config.colors.map((c) => <option value={c.id} selected={c.id === colorId}>{c.name}</option>)}
+                </select>
+              </div>
+              <div>
+                <label for="konf-qty" class={labelClass}>Počet kusů</label>
+                <input id="konf-qty" name="quantity" type="number" min="1" max="999" value="1" inputmode="numeric" class={inputClass} />
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset id="konf-arcan" class="bg-white border border-slate-200 rounded-2xl p-6 md:p-8" hidden={product !== 'arcan'}>
+            <legend class="sr-only">Výbava ARCANu</legend>
+            <h2 class="text-xl font-bold text-slate-900 mb-1">2. Zásuvky a vybavení</h2>
+            <p class="text-slate-600 mb-5">Počet a velikost zásuvek i vybavení upravíme podle vašeho stroje. Zvolte, co chcete mít.</p>
+            <h3 class="text-sm uppercase tracking-wider text-slate-500 font-semibold mb-3">Zásuvky</h3>
+            <div class="grid gap-2">
+              {config.arcan.drawers.map((d) => (
+                <label class="flex items-center gap-4 rounded-xl border border-slate-200 px-4 py-3">
+                  <span class="flex-1"><span class="font-semibold text-slate-900">{d.name}</span> <span class="text-sm text-slate-600">{d.size}</span></span>
+                  <input type="number" min="0" max="20" value="0" data-drawer={d.id} aria-label={`Počet zásuvek ${d.name}`} class="w-20 rounded-lg border border-slate-300 px-3 py-2 text-right focus:border-orange-500 focus:outline-none" />
+                </label>
+              ))}
+            </div>
+            <h3 class="text-sm uppercase tracking-wider text-slate-500 font-semibold mt-6 mb-3">Vybavení</h3>
+            <div class="grid sm:grid-cols-2 gap-2">
+              {config.arcan.equip.map((e) => (
+                <label class="flex items-center gap-3 rounded-xl border border-slate-200 px-4 py-3 has-[:checked]:border-orange-500 has-[:checked]:bg-orange-50">
+                  <input type="checkbox" data-equip={e.id} class="w-5 h-5 shrink-0 accent-orange-500" />
+                  <span class="text-slate-900">{e.name}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-6 md:p-8 space-y-5 lg:sticky lg:top-24">
+          <h2 class="text-xl font-bold text-slate-900">Vaše poptávka</h2>
+          <p id="konf-summary" class="rounded-xl bg-slate-50 border-l-4 border-orange-500 px-4 py-3 text-slate-800" aria-live="polite"></p>
+          <div>
+            <label for="konf-name" class={labelClass}>Jméno a příjmení</label>
+            <input id="konf-name" name="name" autocomplete="name" required class={inputClass} />
+          </div>
+          <div>
+            <label for="konf-email" class={labelClass}>E-mail</label>
+            <input id="konf-email" name="email" type="email" autocomplete="email" required class={inputClass} />
+          </div>
+          <div class="grid sm:grid-cols-2 gap-5">
+            <div>
+              <label for="konf-phone" class={labelClass}>Telefon <Fragment set:html={optional} /></label>
+              <input id="konf-phone" name="phone" type="tel" autocomplete="tel" class={inputClass} />
+            </div>
+            <div>
+              <label for="konf-ico" class={labelClass}>IČO <Fragment set:html={optional} /></label>
+              <input id="konf-ico" name="ico" inputmode="numeric" maxlength="8" class={inputClass} />
+            </div>
+          </div>
+          <div>
+            <label for="konf-company" class={labelClass}>Firma / obec <Fragment set:html={optional} /></label>
+            <input id="konf-company" name="company" autocomplete="organization" maxlength="150" class={inputClass} />
+          </div>
+          <div>
+            <label for="konf-date" class={labelClass}>Termín dodání <Fragment set:html={optional} /></label>
+            <input id="konf-date" name="deliveryDate" type="date" class={inputClass} />
+          </div>
+          <div>
+            <label for="konf-message" class={labelClass}>Typ stroje a poznámky <Fragment set:html={optional} /></label>
+            <textarea id="konf-message" name="message" rows="3" maxlength="5000" placeholder="Např. Zetor Forterra, přední závěs kat. II" class={`${inputClass} resize-none`}></textarea>
+          </div>
+          <label class="flex items-start gap-3 text-sm text-slate-600 leading-relaxed">
+            <input type="checkbox" name="gdpr" required class="mt-1 w-5 h-5 shrink-0 accent-orange-500" />
+            <span>Souhlasím se zpracováním osobních údajů za účelem vyřízení poptávky. Více v <a href="/ochrana-osobnich-udaju/" target="_blank" class="text-orange-700 underline underline-offset-4">zásadách ochrany osobních údajů</a>.</span>
+          </label>
+          <div class="cf-turnstile" data-sitekey={TURNSTILE_SITE_KEY} data-language="cs" data-theme="light"></div>
+          <p id="konf-status" role="status" class="hidden rounded-xl px-4 py-3 text-sm"></p>
+          <button id="konf-submit" class="w-full bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-slate-900 px-8 py-4 rounded-xl font-bold shadow-xl shadow-orange-500/25 disabled:opacity-60">Odeslat nezávaznou poptávku</button>
+        </div>
+      </form>
+    </section>
+  </main>
+  <Footer />
+</Layout>
+
+<script>
+  import { readAttribution } from '../scripts/attribution';
+
+  type Options = {
+    arcanMax: number;
+    colors: { id: string; name: string; site: string }[];
+    drawers: { id: string; name: string; size: string }[];
+    equip: { id: string; name: string }[];
+    productIds: Record<'zavazi' | 'arcan', string>;
+  };
+  const opts = JSON.parse(document.getElementById('konfigurator-data')!.textContent!) as Options;
+  const form = document.getElementById('konf-form') as HTMLFormElement;
+  const weightEl = document.getElementById('konf-weight') as HTMLSelectElement;
+  const arcanBox = document.getElementById('konf-arcan') as HTMLElement;
+  const summary = document.getElementById('konf-summary')!;
+  const status = document.getElementById('konf-status')!;
+  const submit = document.getElementById('konf-submit') as HTMLButtonElement;
+  const renderedAt = Date.now();
+  const fmtKg = (w: number) => `${w.toLocaleString('cs-CZ')} kg`;
+
+  const state = () => {
+    const product = (form.querySelector<HTMLInputElement>('input[name="product"]:checked')?.value ?? 'zavazi') as 'zavazi' | 'arcan';
+    const drawers: Record<string, number> = {};
+    form.querySelectorAll<HTMLInputElement>('[data-drawer]').forEach((el) => { const n = Math.max(0, Math.round(Number(el.value) || 0)); if (n) drawers[el.dataset.drawer!] = n; });
+    const equip: Record<string, number> = {};
+    form.querySelectorAll<HTMLInputElement>('[data-equip]').forEach((el) => { if (el.checked) equip[el.dataset.equip!] = 1; });
+    return { product, weight: Number(weightEl.value), colorId: (form.elements.namedItem('colorId') as HTMLSelectElement).value, quantity: Math.max(1, Math.round(Number((form.elements.namedItem('quantity') as HTMLInputElement).value) || 1)), drawers, equip };
+  };
+
+  function render() {
+    const s = state();
+    arcanBox.hidden = s.product !== 'arcan';
+    Array.from(weightEl.options).forEach((o) => (o.disabled = s.product === 'arcan' && Number(o.value) > opts.arcanMax));
+    if (s.product === 'arcan' && s.weight > opts.arcanMax) weightEl.value = String(opts.arcanMax);
+    const st = state();
+    const color = opts.colors.find((c) => c.id === st.colorId);
+    const parts = [`${st.product === 'arcan' ? 'ARCAN' : 'Betonové závaží'} ${fmtKg(st.weight)}`, color?.name ?? ''];
+    if (st.product === 'arcan') {
+      opts.drawers.forEach((d) => st.drawers[d.id] && parts.push(`${st.drawers[d.id]}× zásuvka ${d.name}`));
+      opts.equip.forEach((e) => st.equip[e.id] && parts.push(e.name));
+    }
+    summary.textContent = `${parts.filter(Boolean).join(', ')} · ${st.quantity} ks`;
+  }
+  form.addEventListener('input', render);
+  form.addEventListener('change', render);
+  render();
+
+  // Turnstile až při interakci s formulářem (stejně jako u produktového formuláře).
+  const tsEl = form.querySelector<HTMLElement>('.cf-turnstile');
+  let tsRequested = false;
+  const loadTurnstile = () => {
+    if (tsRequested || !tsEl) return;
+    tsRequested = true;
+    const script = document.createElement('script');
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    script.async = true;
+    script.onload = () => (window as any).turnstile?.render(tsEl, { sitekey: tsEl.dataset.sitekey, language: 'cs', theme: 'light' });
+    document.head.appendChild(script);
+  };
+  form.addEventListener('focusin', loadTurnstile, { once: true });
+
+  function show(text: string, ok: boolean) {
+    status.textContent = text;
+    status.className = `rounded-xl px-4 py-3 text-sm ${ok ? 'bg-green-50 text-green-900 border border-green-200' : 'bg-red-50 text-red-900 border border-red-200'}`;
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const data = new FormData(form);
+    const s = state();
+    if (!String(data.get('name') ?? '').trim() || !String(data.get('email') ?? '').trim()) return show('Vyplňte prosím jméno a e-mail.', false);
+    if (data.get('gdpr') === null) return show('Potvrďte prosím souhlas se zpracováním osobních údajů.', false);
+    const color = opts.colors.find((c) => c.id === s.colorId);
+    const payload = {
+      product: opts.productIds[s.product],
+      name: String(data.get('name') ?? ''),
+      email: String(data.get('email') ?? ''),
+      phone: String(data.get('phone') ?? ''),
+      company: String(data.get('company') ?? ''),
+      ico: String(data.get('ico') ?? ''),
+      items: [{ options: s.product === 'zavazi' ? { weightKg: String(s.weight), color: color?.site ?? 'jina' } : {}, quantity: s.quantity }],
+      deliveryDate: String(data.get('deliveryDate') ?? ''),
+      message: [s.product === 'arcan' ? `ARCAN ${fmtKg(s.weight)}` : '', String(data.get('message') ?? '')].filter(Boolean).join('\n'),
+      configurator: { product: s.product, weight: s.weight, colorId: s.colorId, drawers: s.drawers, equip: s.equip },
+      gdpr: true,
+      website: String(data.get('website') ?? ''),
+      elapsedMs: Date.now() - renderedAt,
+      turnstileToken: String(data.get('cf-turnstile-response') ?? ''),
+      attribution: readAttribution(),
+    };
+    submit.disabled = true;
+    try {
+      const res = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      const result = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) throw new Error(result.error ?? 'Poptávku se nepodařilo odeslat.');
+      show('Děkujeme, poptávka je odeslaná. Potvrzení jsme vám poslali e-mailem a ozveme se do dvou pracovních dnů.', true);
+      (window as any).turnstile?.reset?.();
+    } catch (err) {
+      show(err instanceof Error ? err.message : 'Poptávku se nepodařilo odeslat.', false);
+    } finally {
+      submit.disabled = false;
+    }
+  });
+</script>
