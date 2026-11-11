@@ -4,6 +4,8 @@ export const GET: APIRoute = ({ site }) => {
   const body = `User-agent: *
 Allow: /
 Disallow: /api/
+Disallow: /admin/
+Disallow: /go/
 
 Sitemap: ${new URL('sitemap-index.xml', site).href}
 `;

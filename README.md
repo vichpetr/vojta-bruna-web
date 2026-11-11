@@ -105,6 +105,51 @@ GitHub secrets are needed. See [Deployment](#deployment).
 `SMTP_PASSWORD` is set on the Worker itself (`wrangler secret put`), not in Git or
 in GitHub, and is read at runtime.
 
+## Administration (`/admin`)
+
+Internal admin for pricing, CRM and quotes, served by the same Worker. Everything under
+`/admin` and `/api/admin` is server-rendered, `noindex`, disallowed in `robots.txt`, kept out
+of the sitemap and protected by `src/middleware.ts` (session check + same-origin check on
+every non-GET request). The public site does not depend on it: without the `DB` binding or
+the login secrets only `/admin` stops working.
+
+| Piece | Where |
+| ----- | ----- |
+| Database | Cloudflare D1 `brutech-crm`, binding `DB`, migrations in `migrations/` |
+| Login | „Přihlášení přes Seznam“ (OAuth 2.0 + PKCE, scope `identity`), `src/lib/admin/auth.ts` |
+| Who may log in | e-mails on `ADMIN_DOMAIN` (bru-tech.cz) that are active in `admin_users`; `ADMIN_EMAILS` (var) are always allowed and seeded on first login |
+| Pricing logic | `src/lib/pricing.ts` — one source of truth for the calculator, price list and quotes (unit tests: `npm run test:unit`) |
+| Product settings | `/admin/produkty`, stored as JSON in `settings` (`key = 'pricing'`) with history in `settings_history` |
+
+### Setting up the Seznam login (one-off)
+
+1. Go to <https://vyvojari.seznam.cz/oauth/admin>, add a service (e.g. *BRUTECH administrace*) with the
+   redirect URL `https://bru-tech.cz/admin/auth/callback` (add `http://localhost:4321/admin/auth/callback` for local tests if needed).
+2. Store the credentials and a random session key as Worker secrets:
+
+   ```sh
+   npx wrangler secret put SEZNAM_CLIENT_ID
+   npx wrangler secret put SEZNAM_CLIENT_SECRET
+   openssl rand -base64 48 | npx wrangler secret put SESSION_SECRET
+   ```
+
+3. `ADMIN_EMAILS` in `wrangler.jsonc` lists the first administrators. Further users are added in `/admin/uzivatele`.
+
+The login page shows which of these pieces are still missing.
+
+### Database migrations
+
+```sh
+npm run db:migrate:local    # local D1 for wrangler dev
+npm run db:migrate:remote   # production D1 (run before deploying code that needs a new migration)
+```
+
+### Local development of the admin
+
+Put `SESSION_SECRET` and `DEV_AUTH_EMAIL="info@bru-tech.cz"` into `.dev.vars`, run `npm run db:migrate:local`,
+`npm run build` and `npx wrangler dev --config dist/server/wrangler.json --persist-to .wrangler/state`.
+The login page then offers a local sign-in button (only on `localhost`/`127.0.0.1`; `DEV_AUTH_EMAIL` must never be set in production).
+
 ## Commands
 
 Run from the project root:

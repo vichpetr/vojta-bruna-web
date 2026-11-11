@@ -1,0 +1,63 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  active?: 'prehled' | 'poptavky' | 'zakaznici' | 'nabidky' | 'zdroje' | 'kalkulace' | 'produkty' | 'uzivatele';
+  wide?: boolean;
+}
+
+const { title, active, wide = false } = Astro.props;
+const admin = Astro.locals.admin;
+
+const nav = [
+  { key: 'prehled', href: '/admin', label: 'Přehled' },
+  { key: 'poptavky', href: '/admin/poptavky', label: 'Poptávky' },
+  { key: 'zakaznici', href: '/admin/zakaznici', label: 'Zákazníci' },
+  { key: 'nabidky', href: '/admin/nabidky', label: 'Nabídky' },
+  { key: 'zdroje', href: '/admin/zdroje', label: 'Zdroje' },
+  { key: 'kalkulace', href: '/admin/kalkulace', label: 'Kalkulace' },
+  { key: 'produkty', href: '/admin/produkty', label: 'Produkty a sazby' },
+  { key: 'uzivatele', href: '/admin/uzivatele', label: 'Uživatelé' },
+] as const;
+---
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title} · BRUTECH administrace</title>
+  </head>
+  <body class="min-h-screen bg-slate-100 text-slate-900 antialiased">
+    {admin && (
+      <header class="bg-gray-900 text-slate-100 border-b-4 border-orange-500 print:hidden">
+        <div class="mx-auto max-w-7xl px-4 flex flex-wrap items-center gap-x-6 gap-y-2 py-3">
+          <a href="/admin" class="font-bold tracking-wide text-lg">BRU<span class="text-orange-500">TECH</span> <span class="font-normal text-slate-400 text-sm">administrace</span></a>
+          <nav aria-label="Administrace" class="flex flex-wrap gap-1 text-sm order-3 w-full lg:order-none lg:w-auto">
+            {nav.map((item) => (
+              <a
+                href={item.href}
+                aria-current={item.key === active ? 'page' : undefined}
+                class:list={[
+                  'rounded px-3 py-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-400',
+                  item.key === active ? 'bg-orange-500 text-white' : 'text-slate-300 hover:bg-gray-800 hover:text-white',
+                ]}
+              >{item.label}</a>
+            ))}
+          </nav>
+          <div class="ml-auto flex items-center gap-3 text-sm">
+            <span class="text-slate-400 hidden sm:inline">{admin.name ?? admin.email}</span>
+            <form method="post" action="/admin/odhlasit">
+              <button class="rounded border border-gray-700 px-3 py-1.5 hover:border-orange-500">Odhlásit</button>
+            </form>
+          </div>
+        </div>
+      </header>
+    )}
+    <main class:list={['mx-auto px-4 py-6', wide ? 'max-w-[1400px]' : 'max-w-7xl']}>
+      <slot />
+    </main>
+  </body>
+</html>

@@ -17,4 +17,5 @@ jobs:
       - run: npm install -g npm@10.9.2
       - run: npm ci
       - run: npx astro check
+      - run: npm run test:unit
       - run: npm run build

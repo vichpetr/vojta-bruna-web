@@ -9,8 +9,21 @@
   "vars": {
     "SMTP_HOST": "smtp.seznam.cz",
     "SMTP_PORT": "465",
-    "SMTP_USER": "noreply@bru-tech.cz"
+    "SMTP_USER": "noreply@bru-tech.cz",
+    // Administrace: kdo se smí vždy přihlásit přes Seznam (další uživatele přidáte v /admin/uzivatele).
+    // Secrets: SEZNAM_CLIENT_ID, SEZNAM_CLIENT_SECRET, SESSION_SECRET (wrangler secret put).
+    "ADMIN_EMAILS": "info@bru-tech.cz",
+    "ADMIN_DOMAIN": "bru-tech.cz"
   },
+  // Administrace a CRM (/admin). Migrace v migrations/: npx wrangler d1 migrations apply brutech-crm --remote
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "brutech-crm",
+      "database_id": "db8f1ecb-6df4-4319-9bb9-2e0cd278be20",
+      "migrations_dir": "migrations"
+    }
+  ],
   "observability": {
     "enabled": true
   },

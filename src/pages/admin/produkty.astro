@@ -1,0 +1,262 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { requireDb } from '../../lib/admin/db';
+import { loadPricing } from '../../lib/admin/settings';
+import { dateTime } from '../../lib/admin/format';
+
+export const prerender = false;
+
+const db = requireDb();
+const { config, updatedAt, updatedBy } = await loadPricing(db);
+const { results: history } = await db
+  .prepare(`SELECT id, updated_at, updated_by FROM settings_history WHERE key = 'pricing' ORDER BY id DESC LIMIT 8`)
+  .all<{ id: number; updated_at: string; updated_by: string | null }>();
+
+type Field = { path: string; label: string; unit: string; step: string; hint?: string };
+const groups: { title: string; hint?: string; fields: Field[] }[] = [
+  {
+    title: 'Materiál',
+    hint: 'Hmotnost plechu = plocha × tloušťka × 7,85 kg/m² na mm. Prořez zvyšuje nakupované množství, ne hmotnost výrobku.',
+    fields: [
+      { path: 'mat.plech', label: 'Cena plechu', unit: 'Kč/kg', step: '0.5' },
+      { path: 'mat.prorez', label: 'Prořez plechu', unit: '%', step: '1' },
+      { path: 'mat.vyztuz', label: 'Cena výztuže', unit: 'Kč/kg', step: '0.5' },
+      { path: 'mat.beton', label: 'Cena betonu', unit: 'Kč/m³', step: '50' },
+      { path: 'mat.betonHustota', label: 'Objemová hmotnost betonu', unit: 'kg/m³', step: '10' },
+    ],
+  },
+  {
+    title: 'Svařování a práce',
+    fields: [
+      { path: 'svar.cm', label: 'Cena za cm sváru', unit: 'Kč/cm', step: '0.1', hint: 'drát, plyn, opotřebení svářečky' },
+      { path: 'svar.sazbaSvar', label: 'Sazba svařování', unit: 'Kč/h', step: '10' },
+      { path: 'svar.sazbaOst', label: 'Sazba ostatní práce', unit: 'Kč/h', step: '10', hint: 'lití, broušení, lakování, montáž' },
+    ],
+  },
+  {
+    title: 'Režie, přirážka, DPH',
+    fields: [
+      { path: 'fin.rezie', label: 'Režie', unit: '%', step: '1', hint: 'z přímých nákladů' },
+      { path: 'fin.marze', label: 'Výchozí přirážka', unit: '%', step: '1', hint: 'k výrobním nákladům' },
+      { path: 'fin.dph', label: 'DPH', unit: '%', step: '1' },
+    ],
+  },
+  {
+    title: 'Doprava',
+    fields: [
+      { path: 'doprava.kcKm', label: 'Sazba vlastní dopravy', unit: 'Kč/km', step: '1' },
+      { path: 'doprava.nakladka', label: 'Nakládka a vykládka', unit: 'Kč', step: '50' },
+    ],
+  },
+  {
+    title: 'ARCAN',
+    hint: 'Co se k základu závaží přičítá: plášť boxu se zásuvkami, svary navíc a kompletace.',
+    fields: [
+      { path: 'arcan.max', label: 'Nejvyšší hmotnost', unit: 'kg', step: '100' },
+      { path: 'arcan.area', label: 'Plech boxu navíc', unit: 'm²', step: '0.05' },
+      { path: 'arcan.tl', label: 'Tloušťka plechu boxu', unit: 'mm', step: '0.5' },
+      { path: 'arcan.svary', label: 'Svary navíc', unit: 'cm', step: '10' },
+      { path: 'arcan.hSvar', label: 'Svařování navíc', unit: 'h', step: '0.25' },
+      { path: 'arcan.hOst', label: 'Kompletace a elektro', unit: 'h', step: '0.25' },
+    ],
+  },
+];
+const fieldCls = 'w-full min-w-0 border-0 bg-transparent px-3 py-2 tabular-nums focus:outline-none';
+---
+<AdminLayout title="Produkty a sazby" active="produkty">
+  <div class="flex flex-wrap items-end gap-4">
+    <div>
+      <h1 class="text-2xl font-bold">Produkty a sazby</h1>
+      <p class="mt-1 text-sm text-slate-600">
+        {updatedAt ? <>Naposledy uloženo {dateTime(updatedAt)}{updatedBy && <> · {updatedBy}</>}</> : 'Zatím se používají výchozí orientační sazby. Přepište je skutečnými cenami a uložte.'}
+      </p>
+    </div>
+    <div class="ml-auto flex items-center gap-3">
+      <span id="dirty" class="text-sm text-amber-700" role="status"></span>
+      <button id="reset" type="button" class="rounded border border-slate-300 bg-white px-4 py-2 text-sm hover:border-orange-500">Načíst výchozí sazby</button>
+      <button id="save" type="button" class="rounded bg-orange-600 px-5 py-2 font-semibold text-white hover:bg-orange-700 disabled:opacity-50">Uložit změny</button>
+    </div>
+  </div>
+
+  <script id="pricing-config" type="application/json" set:html={JSON.stringify(config).replace(/</g, '\\u003c')} />
+
+  <div class="mt-6 grid gap-5 lg:grid-cols-2">
+    {groups.map((g) => (
+      <section class="rounded-lg border border-slate-200 bg-white p-5">
+        <h2 class="text-lg font-semibold">{g.title}</h2>
+        {g.hint && <p class="mt-1 text-sm text-slate-600">{g.hint}</p>}
+        <div class="mt-3 grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] items-start gap-3">
+          {g.fields.map((f) => (
+            <label class="grid gap-1 text-sm">
+              <span class="font-medium text-slate-600">{f.label}</span>
+              <span class="flex overflow-hidden rounded border border-slate-300 bg-white focus-within:border-orange-500">
+                <input data-path={f.path} type="number" step={f.step} inputmode="decimal" class={fieldCls} />
+                <span class="flex items-center border-l border-slate-200 bg-slate-50 px-2 text-xs text-slate-500">{f.unit}</span>
+              </span>
+              {f.hint && <span class="text-xs text-slate-500">{f.hint}</span>}
+            </label>
+          ))}
+          {g.title === 'Doprava' && (
+            <label class="flex items-center gap-2 self-end text-sm"><input data-path="doprava.zpet" type="checkbox" class="h-4 w-4 accent-orange-600" /> Počítat cestu tam i zpět</label>
+          )}
+        </div>
+      </section>
+    ))}
+
+    <section class="rounded-lg border border-slate-200 bg-white p-5">
+      <h2 class="text-lg font-semibold">Barvy</h2>
+      <p class="mt-1 text-sm text-slate-600">Cena za m² lakované plochy a pevný příplatek za kus.</p>
+      <div id="t-colors" class="mt-3"></div>
+    </section>
+
+    <section class="rounded-lg border border-slate-200 bg-white p-5">
+      <h2 class="text-lg font-semibold">Komponenty na každý kus</h2>
+      <p class="mt-1 text-sm text-slate-600">Přičtou se ke každému závaží i ARCANu.</p>
+      <div id="t-komp" class="mt-3"></div>
+    </section>
+
+    <section class="rounded-lg border border-slate-200 bg-white p-5 lg:col-span-2">
+      <div class="flex flex-wrap items-center gap-3">
+        <h2 class="text-lg font-semibold">Rozměrová řada závaží</h2>
+        <button id="scale" type="button" class="ml-auto rounded border border-slate-300 px-3 py-1 text-sm hover:border-orange-500">Dopočítat řadu podle řádku 1 000 kg</button>
+      </div>
+      <p class="mt-1 max-w-prose text-sm text-slate-600">Údaje pro každou hmotnost. Až budou změřené skutečné kusy, přepište je. Tlačítko přepočítá ostatní řádky z řádku 1 000 kg (plochy na 2/3, svary a časy na 1/3, výztuž lineárně).</p>
+      <div id="t-series" class="mt-3"></div>
+    </section>
+
+    <section class="rounded-lg border border-slate-200 bg-white p-5 lg:col-span-2">
+      <h2 class="text-lg font-semibold">ARCAN: typy zásuvek</h2>
+      <p class="mt-1 text-sm text-slate-600">Cena zahrnuje materiál a výsuvy. Hmotnost se odečte od betonu.</p>
+      <div id="t-drawers" class="mt-3"></div>
+      <h2 class="mt-6 text-lg font-semibold">ARCAN: vybavení</h2>
+      <div id="t-equip" class="mt-3"></div>
+    </section>
+
+    <section class="rounded-lg border border-slate-200 bg-white p-5 lg:col-span-2">
+      <h2 class="text-lg font-semibold">Historie změn</h2>
+      {history.length ? (
+        <ul class="mt-2 divide-y divide-slate-100 text-sm">
+          {history.map((h) => <li class="py-1.5">{dateTime(h.updated_at)} · {h.updated_by ?? 'neznámý'}</li>)}
+        </ul>
+      ) : <p class="mt-2 text-sm text-slate-600">Zatím žádné uložené změny.</p>}
+    </section>
+  </div>
+</AdminLayout>
+
+<script>
+  import { defaultPricingConfig, seriesFromReference, type PricingConfig } from '../../lib/pricing';
+  import { editTable, newId, readJson, flash, num } from '../../scripts/admin/dom';
+
+  let config = readJson<PricingConfig>('pricing-config');
+  const dirtyEl = document.getElementById('dirty');
+  const saveBtn = document.getElementById('save') as HTMLButtonElement;
+  let dirty = false;
+  const markDirty = () => {
+    dirty = true;
+    if (dirtyEl) dirtyEl.textContent = 'Neuložené změny';
+  };
+  window.addEventListener('beforeunload', (e) => {
+    if (dirty) e.preventDefault();
+  });
+
+  const getPath = (path: string) => path.split('.').reduce<any>((o, k) => o?.[k], config);
+  const setPath = (path: string, value: unknown) => {
+    const keys = path.split('.');
+    const last = keys.pop()!;
+    keys.reduce<any>((o, k) => o[k], config)[last] = value;
+  };
+
+  function renderAll() {
+    document.querySelectorAll<HTMLInputElement>('[data-path]').forEach((el) => {
+      const v = getPath(el.dataset.path!);
+      if (el.type === 'checkbox') el.checked = !!v;
+      else el.value = String(v ?? '');
+    });
+    const host = (id: string) => document.getElementById(id)!;
+    editTable(host('t-colors'), config.colors as any[], [
+      { key: 'name', label: 'Barva' },
+      { key: 'm2', label: 'Kč/m²', type: 'num', step: '10' },
+      { key: 'fix', label: 'Příplatek Kč/ks', type: 'num', step: '100' },
+    ], { onChange: markDirty, newRow: () => ({ id: newId('c'), name: 'Nová barva', m2: 250, fix: 0 }) });
+    editTable(host('t-komp'), config.komponenty as any[], [
+      { key: 'name', label: 'Položka' },
+      { key: 'price', label: 'Kč/ks', type: 'num', step: '50' },
+    ], { onChange: markDirty, newRow: () => ({ id: newId('k'), name: 'Nová položka', price: 0 }) });
+    editTable(host('t-series'), config.series as any[], [
+      { key: 'w', label: 'Hmotnost', readonly: true, format: (v) => `${Number(v).toLocaleString('cs-CZ')} kg` },
+      { key: 'area', label: 'Plech m²', type: 'num', step: '0.05' },
+      { key: 'tl', label: 'Tloušťka mm', type: 'num', step: '0.5' },
+      { key: 'vyztuz', label: 'Výztuž kg', type: 'num', step: '1' },
+      { key: 'lak', label: 'Lak m²', type: 'num', step: '0.05' },
+      { key: 'svary', label: 'Svary cm', type: 'num', step: '10' },
+      { key: 'hSvar', label: 'Svařování h', type: 'num', step: '0.25' },
+      { key: 'hOst', label: 'Ostatní práce h', type: 'num', step: '0.25' },
+    ], { onChange: markDirty, fixed: true });
+    editTable(host('t-drawers'), config.arcan.drawers as any[], [
+      { key: 'name', label: 'Název' },
+      { key: 'size', label: 'Rozměr' },
+      { key: 'price', label: 'Cena Kč', type: 'num', step: '100' },
+      { key: 'kg', label: 'Hmotnost kg', type: 'num', step: '0.5' },
+      { key: 'h', label: 'Montáž h', type: 'num', step: '0.25' },
+    ], { onChange: markDirty, newRow: () => ({ id: newId('d'), name: 'Nová zásuvka', size: '', price: 0, kg: 0, h: 0.5 }) });
+    editTable(host('t-equip'), config.arcan.equip as any[], [
+      { key: 'name', label: 'Vybavení' },
+      { key: 'price', label: 'Cena Kč', type: 'num', step: '100' },
+      { key: 'kg', label: 'Hmotnost kg', type: 'num', step: '0.5' },
+    ], { onChange: markDirty, newRow: () => ({ id: newId('e'), name: 'Nové vybavení', price: 0, kg: 0 }) });
+  }
+
+  document.querySelectorAll<HTMLInputElement>('[data-path]').forEach((el) => {
+    el.addEventListener(el.type === 'checkbox' ? 'change' : 'input', () => {
+      setPath(el.dataset.path!, el.type === 'checkbox' ? el.checked : num(el.value));
+      markDirty();
+    });
+  });
+
+  document.getElementById('scale')!.addEventListener('click', () => {
+    const ref = config.series.find((r) => r.w === 1000);
+    if (!ref) return;
+    const { w: _w, ...geom } = ref;
+    config.series = seriesFromReference(geom);
+    renderAll();
+    markDirty();
+  });
+
+  const resetBtn = document.getElementById('reset') as HTMLButtonElement;
+  let armed = false;
+  resetBtn.addEventListener('click', () => {
+    if (!armed) {
+      armed = true;
+      resetBtn.textContent = 'Opravdu? Klikněte znovu';
+      setTimeout(() => {
+        armed = false;
+        resetBtn.textContent = 'Načíst výchozí sazby';
+      }, 4000);
+      return;
+    }
+    armed = false;
+    resetBtn.textContent = 'Načíst výchozí sazby';
+    config = defaultPricingConfig();
+    renderAll();
+    markDirty();
+  });
+
+  saveBtn.addEventListener('click', async () => {
+    saveBtn.disabled = true;
+    try {
+      const res = await fetch('/api/admin/nastaveni', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(config) });
+      if (!res.ok) throw new Error(String(res.status));
+      const data = (await res.json()) as { config: PricingConfig };
+      config = data.config;
+      dirty = false;
+      renderAll();
+      flash(dirtyEl, 'Uloženo');
+    } catch {
+      flash(dirtyEl, 'Uložení se nepovedlo, zkuste to znovu.', 6000);
+    } finally {
+      saveBtn.disabled = false;
+    }
+  });
+
+  renderAll();
+</script>

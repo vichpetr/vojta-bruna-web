@@ -22,3 +22,11 @@ TURNSTILE_SECRET_KEY="1x0000000000000000000000000000000AA"
 # protože se zapéká do statické stránky při buildu. Pozor: PUBLIC_TURNSTILE_SITE_KEY
 # musí být build variable, NE runtime „Variables and secrets" Workeru (ty build nevidí).
 # Testovací site key (vždy projde): 1x00000000000000000000AA
+
+# --- Administrace /admin (přihlášení přes Seznam) ---
+# V produkci secrets: npx wrangler secret put SEZNAM_CLIENT_ID / SEZNAM_CLIENT_SECRET / SESSION_SECRET
+SESSION_SECRET="zmen-me-na-nahodny-retezec-alespon-32-znaku"
+# Lokálně se lze přihlásit bez Seznamu (jen na localhostu). V produkci NIKDY nenastavovat.
+DEV_AUTH_EMAIL="info@bru-tech.cz"
+# SEZNAM_CLIENT_ID=""
+# SEZNAM_CLIENT_SECRET=""

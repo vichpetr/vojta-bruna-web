@@ -11,7 +11,8 @@ import sitemap from '@astrojs/sitemap';
 export default defineConfig({
   // Odvozuje se z ní canonical, sitemap i absolutní URL OG obrázku
   site: 'https://bru-tech.cz',
-  integrations: [sitemap()],
+  // Administrace a sledovací odkazy do sitemapy nepatří.
+  integrations: [sitemap({ filter: (page) => !/\/(admin|go)(\/|$)/.test(new URL(page).pathname) })],
   vite: {
     plugins: [tailwindcss()]
   },

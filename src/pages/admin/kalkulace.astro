@@ -1,0 +1,285 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { requireDb } from '../../lib/admin/db';
+import { loadPricing } from '../../lib/admin/settings';
+
+export const prerender = false;
+
+const { config } = await loadPricing(requireDb());
+/** Předvyplnění z poptávky: ?z=<JSON CalcInput>, ?poptavka=<id>. */
+const preset = Astro.url.searchParams.get('z');
+const inquiryId = Number(Astro.url.searchParams.get('poptavka')) || null;
+const box = 'rounded-lg border border-slate-200 bg-white p-5';
+const unitInput = 'w-full min-w-0 border-0 bg-transparent px-3 py-2 tabular-nums focus:outline-none';
+const unitWrap = 'flex overflow-hidden rounded border border-slate-300 bg-white focus-within:border-orange-500';
+const unitTag = 'flex items-center border-l border-slate-200 bg-slate-50 px-2 text-xs text-slate-500';
+---
+<AdminLayout title="Kalkulace" active="kalkulace" wide>
+  <script id="pricing-config" type="application/json" set:html={JSON.stringify(config).replace(/</g, '\\u003c')} />
+  <script id="calc-preset" type="application/json" set:html={(preset ?? 'null').replace(/</g, '\\u003c')} />
+
+  <div class="flex flex-wrap items-center gap-3">
+    <h1 class="text-2xl font-bold">Kalkulace</h1>
+    <div role="tablist" class="ml-auto flex rounded-md border border-slate-300 bg-white p-0.5 text-sm">
+      <button type="button" role="tab" data-tab="kus" aria-selected="true" class="rounded px-3 py-1.5 aria-selected:bg-orange-600 aria-selected:text-white">Kalkulace kusu</button>
+      <button type="button" role="tab" data-tab="rada" aria-selected="false" class="rounded px-3 py-1.5 aria-selected:bg-orange-600 aria-selected:text-white">Ceník řady</button>
+    </div>
+  </div>
+  <p class="mt-1 text-sm text-slate-600">Počítá se ze sazeb v <a class="text-orange-700 underline" href="/admin/produkty">Produktech a sazbách</a>. Změny tady se neukládají, z výsledku můžete vytvořit nabídku.</p>
+
+  <div id="tab-kus" class="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(340px,0.9fr)]">
+    <div class="grid gap-5">
+      <section class={box}>
+        <h2 class="text-lg font-semibold">Produkt</h2>
+        <div role="radiogroup" aria-label="Produkt" class="mt-3 grid gap-2 sm:grid-cols-2">
+          <label class="cursor-pointer rounded-lg border-2 border-slate-200 px-4 py-3 has-[:checked]:border-orange-500 has-[:checked]:bg-orange-50">
+            <input type="radio" name="product" value="zavazi" class="sr-only" /><strong class="block">Betonové závaží</strong><span class="text-sm text-slate-600">500–2 000 kg po 100 kg</span>
+          </label>
+          <label class="cursor-pointer rounded-lg border-2 border-slate-200 px-4 py-3 has-[:checked]:border-orange-500 has-[:checked]:bg-orange-50">
+            <input type="radio" name="product" value="arcan" class="sr-only" /><strong class="block">ARCAN</strong><span class="text-sm text-slate-600">s mobilní dílnou, nejvýše {config.arcan.max.toLocaleString('cs-CZ')} kg</span>
+          </label>
+        </div>
+        <div class="mt-4 grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] items-start gap-3">
+          <label class="grid gap-1 text-sm"><span class="font-medium text-slate-600">Hmotnost</span><select id="c-weight" class="rounded border border-slate-300 bg-white px-3 py-2"></select></label>
+          <label class="grid gap-1 text-sm"><span class="font-medium text-slate-600">Barva</span><select id="c-color" class="rounded border border-slate-300 bg-white px-3 py-2"></select></label>
+          <label class="grid gap-1 text-sm"><span class="font-medium text-slate-600">Počet kusů</span><span class={unitWrap}><input id="c-qty" type="number" min="1" step="1" class={unitInput} /><span class={unitTag}>ks</span></span></label>
+          <label class="grid gap-1 text-sm"><span class="font-medium text-slate-600">Přirážka</span><span class={unitWrap}><input id="c-marze" type="number" step="1" class={unitInput} placeholder={String(config.fin.marze)} /><span class={unitTag}>%</span></span><span id="marze-note" class="text-xs text-slate-500"></span></label>
+        </div>
+      </section>
+
+      <section class={box}>
+        <div class="flex flex-wrap items-center gap-3">
+          <h2 class="text-lg font-semibold">Plášť, svary a práce</h2>
+          <span id="geom-chip" class="rounded-full border px-2.5 py-0.5 text-xs font-semibold"></span>
+          <button id="geom-reset" type="button" class="text-sm text-orange-700 underline">Vrátit hodnoty z řady</button>
+        </div>
+        <p class="mt-1 text-sm text-slate-600">Načítá se z rozměrové řady. Beton se dopočítá: zvolená hmotnost minus ocel a výbava.</p>
+        <div class="mt-3 grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] items-start gap-3">
+          {[
+            ['area', 'Plocha plechu', 'm²', '0.05'], ['tl', 'Tloušťka plechu', 'mm', '0.5'], ['vyztuz', 'Výztuž', 'kg', '1'], ['lak', 'Lakovaná plocha', 'm²', '0.05'],
+            ['svary', 'Délka svarů', 'cm', '10'], ['hSvar', 'Čas svařování', 'h', '0.25'], ['hOst', 'Lití, broušení, lakování', 'h', '0.25'],
+          ].map(([k, label, unit, step]) => (
+            <label class="grid gap-1 text-sm"><span class="font-medium text-slate-600">{label}</span><span class={unitWrap}><input data-g={k} type="number" step={step} min="0" class={unitInput} /><span class={unitTag}>{unit}</span></span></label>
+          ))}
+        </div>
+      </section>
+
+      <section id="arcan-panel" class={box}>
+        <h2 class="text-lg font-semibold">ARCAN: zásuvky a vybavení</h2>
+        <h3 class="mt-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Zásuvky (počet kusů)</h3>
+        <div id="drawer-list" class="mt-2 grid gap-1.5"></div>
+        <h3 class="mt-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Vybavení (počet kusů)</h3>
+        <div id="equip-list" class="mt-2 grid gap-1.5"></div>
+      </section>
+
+      <section class={box}>
+        <h2 class="text-lg font-semibold">Doprava</h2>
+        <div role="radiogroup" aria-label="Doprava" class="mt-3 grid gap-2 sm:grid-cols-3">
+          {[['odber', 'Osobní odběr', 'Vysoké Mýto'], ['vlastni', 'Vlastní doprava', `${config.doprava.kcKm} Kč/km`], ['dopravce', 'Dopravce', 'pevná cena']].map(([v, t, s]) => (
+            <label class="cursor-pointer rounded-lg border-2 border-slate-200 px-3 py-2 has-[:checked]:border-orange-500 has-[:checked]:bg-orange-50">
+              <input type="radio" name="tmode" value={v} class="sr-only" /><strong class="block text-sm">{t}</strong><span class="text-xs text-slate-600">{s}</span>
+            </label>
+          ))}
+        </div>
+        <div class="mt-3 grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] items-start gap-3">
+          <label id="f-km" class="grid gap-1 text-sm"><span class="font-medium text-slate-600">Vzdálenost</span><span class={unitWrap}><input id="t-km" type="number" min="0" step="5" class={unitInput} /><span class={unitTag}>km</span></span></label>
+          <label id="f-fixed" class="grid gap-1 text-sm"><span class="font-medium text-slate-600">Cena dopravce</span><span class={unitWrap}><input id="t-fixed" type="number" min="0" step="100" class={unitInput} /><span class={unitTag}>Kč</span></span></label>
+        </div>
+      </section>
+    </div>
+
+    <aside class="lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto rounded-lg border border-slate-200 bg-white" aria-label="Výsledek kalkulace">
+      <div id="summary"></div>
+      <form id="quote-form" method="post" action="/admin/nabidky/nova" hidden class="border-t border-slate-200 px-5 py-4">
+        <input type="hidden" name="calc" />
+        {inquiryId && <input type="hidden" name="inquiry_id" value={inquiryId} />}
+        <button class="w-full rounded bg-gray-900 px-4 py-2 font-semibold text-white hover:bg-gray-800">{inquiryId ? 'Vytvořit nabídku k poptávce' : 'Vytvořit nabídku'}</button>
+      </form>
+    </aside>
+  </div>
+
+  <div id="tab-rada" class="mt-5" hidden>
+    <section class={box}>
+      <div class="flex flex-wrap items-center gap-3">
+        <h2 class="text-lg font-semibold">Ceník celé řady</h2>
+        <label class="ml-auto flex items-center gap-2 text-sm"><input id="rada-dph" type="checkbox" class="h-4 w-4 accent-orange-600" /> Ceny s DPH</label>
+        <button id="rada-copy" type="button" class="rounded border border-slate-300 px-3 py-1.5 text-sm hover:border-orange-500">Kopírovat tabulku</button>
+        <span id="rada-status" role="status" class="text-sm text-green-700"></span>
+      </div>
+      <p id="rada-info" class="mt-1 text-sm text-slate-600"></p>
+      <div class="mt-3 overflow-x-auto rounded border border-slate-200"><table id="rada-table" class="w-full text-sm tabular-nums"></table></div>
+    </section>
+  </div>
+</AdminLayout>
+
+<script>
+  import {
+    WEIGHTS, allowedWeights, calculate, colorById, geometryFor, transportCost,
+    type CalcInput, type Geometry, type PricingConfig, type TransportInput,
+  } from '../../lib/pricing';
+  import { copyText, esc, flash, fmt, kc, num, readJson } from '../../scripts/admin/dom';
+
+  const S = readJson<PricingConfig>('pricing-config');
+  const preset = readJson<(Partial<CalcInput> & { qty?: number; transport?: TransportInput }) | null>('calc-preset');
+
+  const C = {
+    product: 'zavazi' as CalcInput['product'],
+    weight: 1000,
+    colorId: S.colors[0]?.id ?? '',
+    qty: 1,
+    marze: null as number | null,
+    geom: geometryFor(S, 1000) as Geometry,
+    geomFromSeries: true,
+    drawers: {} as Record<string, number>,
+    equip: {} as Record<string, number>,
+    transport: { mode: 'odber', km: 100, fixed: 3500 } as TransportInput,
+  };
+  if (preset) {
+    if (preset.product === 'arcan' || preset.product === 'zavazi') C.product = preset.product;
+    if (WEIGHTS.includes(Number(preset.weight))) C.weight = Number(preset.weight);
+    if (preset.colorId) C.colorId = preset.colorId;
+    if (preset.qty) C.qty = Math.max(1, Math.round(preset.qty));
+    if (preset.marze !== undefined) C.marze = preset.marze ?? null;
+    C.drawers = { ...(preset.drawers ?? {}) };
+    C.equip = { ...(preset.equip ?? {}) };
+    if (preset.transport) C.transport = { ...C.transport, ...preset.transport };
+    if (preset.geom) { C.geom = preset.geom; C.geomFromSeries = false; } else C.geom = geometryFor(S, C.weight);
+  }
+
+  const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  const input = (): CalcInput => ({ product: C.product, weight: C.weight, colorId: C.colorId, marze: C.marze, geom: C.geom, drawers: C.drawers, equip: C.equip });
+  const UNIT_DEC: Record<string, number> = { kg: 1, 'm³': 3, 'm²': 2, h: 2, cm: 0, ks: 0 };
+
+  function renderForm() {
+    const arcan = C.product === 'arcan';
+    document.querySelectorAll<HTMLInputElement>('input[name="product"]').forEach((r) => (r.checked = r.value === C.product));
+    const allowed = allowedWeights(S, C.product);
+    $('#c-weight').innerHTML = WEIGHTS.map((w) => `<option value="${w}" ${w === C.weight ? 'selected' : ''} ${allowed.includes(w) ? '' : 'disabled'}>${fmt(w)} kg${allowed.includes(w) ? '' : ' (nad limit ARCANu)'}</option>`).join('');
+    $('#c-color').innerHTML = S.colors.map((c) => `<option value="${esc(c.id)}" ${c.id === C.colorId ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
+    $<HTMLInputElement>('#c-qty').value = String(C.qty);
+    $<HTMLInputElement>('#c-marze').value = C.marze === null ? '' : String(C.marze);
+    document.querySelectorAll<HTMLInputElement>('[data-g]').forEach((el) => (el.value = String(C.geom[el.dataset.g as keyof Geometry])));
+    $('#arcan-panel').hidden = !arcan;
+    const row = (kind: 'drawer' | 'equip', id: string, name: string, sub: string, price: number, n: number) =>
+      `<div class="grid grid-cols-[1fr_auto_96px] items-center gap-3 rounded border px-3 py-2 ${n > 0 ? 'border-orange-400 bg-orange-50' : 'border-slate-200'}">
+        <div class="text-sm font-semibold">${esc(name)}<span class="block text-xs font-normal text-slate-500">${esc(sub)}</span></div>
+        <div class="text-right text-xs text-slate-500 tabular-nums">${kc(price)}/ks</div>
+        <input data-${kind}="${esc(id)}" type="number" min="0" step="1" value="${n}" aria-label="Počet: ${esc(name)}" class="rounded border border-slate-300 px-2 py-1 text-right tabular-nums">
+      </div>`;
+    $('#drawer-list').innerHTML = S.arcan.drawers.map((d) => row('drawer', d.id, d.name, `${d.size} · ${fmt(d.kg, 1)} kg`, d.price, num(C.drawers[d.id]))).join('');
+    $('#equip-list').innerHTML = S.arcan.equip.map((e) => row('equip', e.id, e.name, `${fmt(e.kg, 1)} kg`, e.price, num(C.equip[e.id]))).join('');
+    document.querySelectorAll<HTMLInputElement>('input[name="tmode"]').forEach((r) => (r.checked = r.value === C.transport.mode));
+    $<HTMLInputElement>('#t-km').value = String(C.transport.km ?? 0);
+    $<HTMLInputElement>('#t-fixed').value = String(C.transport.fixed ?? 0);
+    $('#f-km').hidden = C.transport.mode !== 'vlastni';
+    $('#f-fixed').hidden = C.transport.mode !== 'dopravce';
+    update();
+  }
+
+  function update() {
+    const chip = $('#geom-chip');
+    chip.textContent = C.geomFromSeries ? 'z rozměrové řady' : 'upraveno ručně';
+    chip.className = `rounded-full border px-2.5 py-0.5 text-xs font-semibold ${C.geomFromSeries ? 'border-slate-300 text-slate-600' : 'border-amber-500 bg-amber-50 text-amber-800'}`;
+    $('#geom-reset').hidden = C.geomFromSeries;
+    const r = calculate(S, input());
+    const tr = transportCost(S, C.transport);
+    const qty = Math.max(1, C.qty);
+    const net = r.cena * qty + tr.cost;
+    const vat = (net * S.fin.dph) / 100;
+    $('#marze-note').textContent = `výchozí ${fmt(S.fin.marze)} %, marže z ceny ${fmt(r.marzePct, 1)} %`;
+    const color = colorById(S, C.colorId);
+    const m = r.mass;
+    const tot = Math.max(C.weight, m.steel + m.vybava);
+    const pct = (x: number) => `${(Math.max(0, x) / tot) * 100}%`;
+    const groups = [...new Set(r.lines.map((l) => l.group))];
+    $('#summary').innerHTML = `
+      <div class="border-b-4 border-orange-500 bg-gray-900 px-5 py-4 text-white">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">${C.product === 'arcan' ? 'ARCAN' : 'Betonové závaží'} · ${fmt(C.weight)} kg · ${esc(color?.name ?? '')}</p>
+        <p class="mt-1 text-4xl font-bold tabular-nums">${fmt(Math.round(r.cena))} <span class="text-2xl text-orange-400">Kč</span></p>
+        <p class="text-sm text-slate-300 tabular-nums">za kus bez DPH · s DPH ${kc(r.cenaSDph)} · ${fmt(r.kcKg, 1)} Kč/kg</p>
+      </div>
+      <div class="grid gap-4 px-5 py-4">
+        ${r.warnings.map((w) => `<p role="alert" class="rounded border-l-4 px-3 py-2 text-sm ${w.level === 'bad' ? 'border-red-600 bg-red-50' : 'border-amber-500 bg-amber-50'}">${esc(w.text)}</p>`).join('')}
+        <div class="grid grid-cols-3 gap-2 text-sm">
+          <div class="rounded bg-slate-50 px-3 py-2"><span class="block text-xs text-slate-500">Výrobní náklady</span><b class="tabular-nums">${kc(r.naklady)}</b></div>
+          <div class="rounded bg-slate-50 px-3 py-2"><span class="block text-xs text-slate-500">Zisk na kus</span><b class="tabular-nums">${kc(r.zisk)}</b></div>
+          <div class="rounded bg-slate-50 px-3 py-2"><span class="block text-xs text-slate-500">Marže z ceny</span><b class="tabular-nums">${fmt(r.marzePct, 1)} %</b></div>
+        </div>
+        <div>
+          <div class="mb-1 flex justify-between text-xs text-slate-500"><span>Hmotnostní bilance</span><b class="text-slate-900">${fmt(C.weight)} kg</b></div>
+          <div class="flex h-3 overflow-hidden rounded bg-slate-100"><i style="width:${pct(m.steel)}" class="block h-full bg-slate-500"></i><i style="width:${pct(m.vybava)}" class="block h-full bg-orange-500"></i><i style="width:${pct(m.beton)}" class="block h-full bg-slate-300"></i></div>
+          <p class="mt-1 text-xs text-slate-600 tabular-nums">Ocel ${fmt(m.steel)} kg${m.vybava ? ` · výbava ${fmt(m.vybava)} kg` : ''} · beton ${fmt(Math.max(0, m.beton))} kg = ${fmt(r.betonM3, 3)} m³</p>
+        </div>
+        <table class="w-full text-sm"><tbody>
+          ${groups.map((g) => {
+            const ls = r.lines.filter((l) => l.group === g);
+            return `<tr><td class="pt-3 text-xs font-semibold uppercase tracking-wider text-slate-500">${esc(g)}</td><td class="pt-3 text-right font-semibold tabular-nums">${kc(ls.reduce((a, l) => a + l.total, 0))}</td></tr>` +
+              ls.map((l) => `<tr class="border-b border-slate-100"><td class="py-1">${esc(l.name)}<span class="block text-xs text-slate-500 tabular-nums">${fmt(l.qty, UNIT_DEC[l.unit] ?? 0)} ${l.unit} × ${fmt(l.price, l.price % 1 ? 2 : 0)} Kč</span></td><td class="py-1 text-right tabular-nums align-top">${kc(l.total)}</td></tr>`).join('');
+          }).join('')}
+          <tr class="border-t-2 border-slate-900 font-semibold"><td class="pt-2">Přímé náklady</td><td class="pt-2 text-right tabular-nums">${kc(r.direct)}</td></tr>
+          <tr class="text-slate-600"><td>Režie ${fmt(S.fin.rezie)} %</td><td class="text-right tabular-nums">${kc(r.rezie)}</td></tr>
+          <tr class="font-semibold"><td>Výrobní náklady na kus</td><td class="text-right tabular-nums">${kc(r.naklady)}</td></tr>
+          <tr class="text-slate-600"><td>Přirážka ${fmt(r.prirazka, 1)} %</td><td class="text-right tabular-nums">${kc(r.zisk)}</td></tr>
+        </tbody></table>
+        <table class="w-full rounded bg-slate-50 text-sm"><tbody>
+          <tr><td class="px-3 pt-2">${qty} ks × ${kc(r.cena)}</td><td class="px-3 pt-2 text-right tabular-nums">${kc(r.cena * qty)}</td></tr>
+          <tr><td class="px-3">${esc(tr.label)}</td><td class="px-3 text-right tabular-nums">${kc(tr.cost)}</td></tr>
+          <tr><td class="px-3">Celkem bez DPH</td><td class="px-3 text-right tabular-nums">${kc(net)}</td></tr>
+          <tr><td class="px-3">DPH ${fmt(S.fin.dph)} %</td><td class="px-3 text-right tabular-nums">${kc(vat)}</td></tr>
+          <tr class="text-lg font-bold"><td class="px-3 pb-2">Celkem s DPH</td><td class="px-3 pb-2 text-right tabular-nums">${kc(net + vat)}</td></tr>
+        </tbody></table>
+      </div>`;
+    const form = $<HTMLFormElement>('#quote-form');
+    form.hidden = !r.ok;
+    (form.elements.namedItem('calc') as HTMLInputElement).value = JSON.stringify({ ...input(), geom: C.geomFromSeries ? null : C.geom, qty, transport: C.transport });
+    renderSeries();
+  }
+
+  function renderSeries() {
+    const withVat = $<HTMLInputElement>('#rada-dph').checked;
+    const f = withVat ? 1 + S.fin.dph / 100 : 1;
+    const color = colorById(S, C.colorId);
+    $('#rada-info').textContent = `Barva „${color?.name ?? ''}“, přirážka ${fmt(C.marze ?? S.fin.marze, 1)} %, ARCAN s výbavou z kalkulace kusu. Ceny za kus ${withVat ? 's DPH' : 'bez DPH'}, bez dopravy.`;
+    const head = ['Hmotnost', 'Beton m³', 'Náklady závaží', 'Cena závaží', 'Kč/kg', 'Náklady ARCAN', 'Cena ARCAN', 'Kč/kg ARCAN'];
+    const rows: string[][] = [head];
+    for (const w of WEIGHTS) {
+      const z = calculate(S, { ...input(), product: 'zavazi', weight: w, geom: null });
+      const a = w <= S.arcan.max ? calculate(S, { ...input(), product: 'arcan', weight: w, geom: null }) : null;
+      const cells = (x: ReturnType<typeof calculate> | null) => (x && x.ok ? [kc(x.naklady * f), kc(x.cena * f), fmt(x.kcKg * f, 1)] : ['—', '—', '—']);
+      rows.push([`${fmt(w)} kg`, fmt(z.betonM3, 3), ...cells(z), ...cells(a)]);
+    }
+    $('#rada-table').innerHTML =
+      `<thead class="bg-slate-50 text-xs text-slate-500"><tr>${head.map((h, i) => `<th class="px-3 py-2 ${i ? 'text-right' : 'text-left'}">${h}</th>`).join('')}</tr></thead><tbody>` +
+      rows.slice(1).map((r) => `<tr class="border-t border-slate-100 ${r[0] === `${fmt(C.weight)} kg` ? 'bg-orange-50' : ''}">${r.map((c, i) => `<td class="px-3 py-1.5 ${i ? 'text-right' : 'text-left font-semibold'} ${i === 3 || i === 6 ? 'font-semibold' : ''}">${c}</td>`).join('')}</tr>`).join('') + '</tbody>';
+    (window as any).__rada = rows;
+  }
+
+  document.querySelectorAll<HTMLInputElement>('input[name="product"]').forEach((r) =>
+    r.addEventListener('change', () => {
+      C.product = r.value as CalcInput['product'];
+      const allowed = allowedWeights(S, C.product);
+      if (!allowed.includes(C.weight)) { C.weight = allowed[allowed.length - 1]; if (C.geomFromSeries) C.geom = geometryFor(S, C.weight); }
+      renderForm();
+    }));
+  $('#c-weight').addEventListener('change', (e) => { C.weight = Number((e.target as HTMLSelectElement).value); C.geom = geometryFor(S, C.weight); C.geomFromSeries = true; renderForm(); });
+  $('#c-color').addEventListener('change', (e) => { C.colorId = (e.target as HTMLSelectElement).value; update(); });
+  $('#c-qty').addEventListener('input', (e) => { C.qty = Math.max(1, Math.round(num((e.target as HTMLInputElement).value)) || 1); update(); });
+  $('#c-marze').addEventListener('input', (e) => { const v = (e.target as HTMLInputElement).value; C.marze = v === '' ? null : num(v); update(); });
+  document.querySelectorAll<HTMLInputElement>('[data-g]').forEach((el) => el.addEventListener('input', () => { (C.geom as any)[el.dataset.g!] = num(el.value); C.geomFromSeries = false; update(); }));
+  $('#geom-reset').addEventListener('click', () => { C.geom = geometryFor(S, C.weight); C.geomFromSeries = true; renderForm(); });
+  $('#drawer-list').addEventListener('input', (e) => { const t = e.target as HTMLInputElement; if (t.dataset.drawer) { C.drawers[t.dataset.drawer] = Math.max(0, Math.round(num(t.value))); update(); highlight(t); } });
+  $('#equip-list').addEventListener('input', (e) => { const t = e.target as HTMLInputElement; if (t.dataset.equip) { C.equip[t.dataset.equip] = Math.max(0, Math.round(num(t.value))); update(); highlight(t); } });
+  function highlight(t: HTMLInputElement) { const row = t.parentElement!; const on = num(t.value) > 0; row.classList.toggle('border-orange-400', on); row.classList.toggle('bg-orange-50', on); row.classList.toggle('border-slate-200', !on); }
+  document.querySelectorAll<HTMLInputElement>('input[name="tmode"]').forEach((r) => r.addEventListener('change', () => { C.transport.mode = r.value as TransportInput['mode']; renderForm(); }));
+  $('#t-km').addEventListener('input', (e) => { C.transport.km = num((e.target as HTMLInputElement).value); update(); });
+  $('#t-fixed').addEventListener('input', (e) => { C.transport.fixed = num((e.target as HTMLInputElement).value); update(); });
+  $('#rada-dph').addEventListener('change', renderSeries);
+  $('#rada-copy').addEventListener('click', async () => { const ok = await copyText(((window as any).__rada as string[][]).map((r) => r.join('\t')).join('\n')); flash($('#rada-status'), ok ? 'Zkopírováno' : 'Kopírování se nepovedlo'); });
+  document.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+    $('#tab-kus').hidden = b.dataset.tab !== 'kus';
+    $('#tab-rada').hidden = b.dataset.tab !== 'rada';
+  }));
+
+  renderForm();
+</script>

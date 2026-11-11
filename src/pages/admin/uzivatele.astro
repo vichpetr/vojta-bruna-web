@@ -1,0 +1,93 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import Flash from '../../components/admin/Flash.astro';
+import { adminDomain } from '../../lib/admin/auth';
+import { requireDb } from '../../lib/admin/db';
+import { dateTime } from '../../lib/admin/format';
+
+export const prerender = false;
+
+const db = requireDb();
+const me = Astro.locals.admin!;
+const domain = adminDomain();
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action') ?? '');
+  const email = String(form.get('email') ?? '').trim().toLowerCase();
+  let query = '';
+  if (action === 'add') {
+    const name = String(form.get('name') ?? '').trim() || null;
+    if (!/^[^\s@]+@[^\s@]+$/.test(email) || !email.endsWith(`@${domain}`)) {
+      query = `chyba=${encodeURIComponent(`Zadejte e-mail na doméně ${domain}.`)}`;
+    } else {
+      await db
+        .prepare(`INSERT INTO admin_users (email, name, created_by) VALUES (?, ?, ?)
+                  ON CONFLICT(email) DO UPDATE SET active = 1, name = COALESCE(excluded.name, name)`)
+        .bind(email, name, me.email)
+        .run();
+      query = `ok=${encodeURIComponent(`Uživatel ${email} může přihlašovat.`)}`;
+    }
+  } else if (action === 'toggle' && email) {
+    if (email === me.email) {
+      query = `chyba=${encodeURIComponent('Sami sebe deaktivovat nemůžete.')}`;
+    } else {
+      await db.prepare('UPDATE admin_users SET active = 1 - active WHERE email = ?').bind(email).run();
+      query = `ok=${encodeURIComponent(`Přístup pro ${email} změněn.`)}`;
+    }
+  }
+  return Astro.redirect(`/admin/uzivatele?${query}`, 303);
+}
+
+const { results: users } = await db
+  .prepare('SELECT email, name, active, created_at, created_by, last_login_at FROM admin_users ORDER BY active DESC, email')
+  .all<{ email: string; name: string | null; active: number; created_at: string; created_by: string | null; last_login_at: string | null }>();
+---
+<AdminLayout title="Uživatelé" active="uzivatele">
+  <h1 class="text-2xl font-bold">Uživatelé administrace</h1>
+  <p class="mt-1 max-w-prose text-sm text-slate-600">Přihlásit se mohou jen aktivní adresy na doméně {domain}, a to přes svůj účet na Seznamu.</p>
+  <div class="mt-4"><Flash ok={Astro.url.searchParams.get('ok')} error={Astro.url.searchParams.get('chyba')} /></div>
+
+  <div class="mt-4 grid gap-6 lg:grid-cols-3">
+    <section class="lg:col-span-2 overflow-x-auto rounded-lg border border-slate-200 bg-white">
+      <table class="w-full text-sm">
+        <thead class="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+          <tr><th class="px-4 py-2">E-mail</th><th class="px-4 py-2">Jméno</th><th class="px-4 py-2">Poslední přihlášení</th><th class="px-4 py-2">Stav</th><th class="px-4 py-2"><span class="sr-only">Akce</span></th></tr>
+        </thead>
+        <tbody>
+          {users.map((u) => (
+            <tr class="border-t border-slate-100">
+              <td class="px-4 py-2 font-medium">{u.email}</td>
+              <td class="px-4 py-2">{u.name ?? '—'}</td>
+              <td class="px-4 py-2 text-slate-600">{u.last_login_at ? dateTime(u.last_login_at) : 'zatím ne'}</td>
+              <td class="px-4 py-2">{u.active ? <span class="text-green-700 font-semibold">Aktivní</span> : <span class="text-slate-500">Deaktivován</span>}</td>
+              <td class="px-4 py-2 text-right">
+                {u.email !== me.email && (
+                  <form method="post">
+                    <input type="hidden" name="action" value="toggle" />
+                    <input type="hidden" name="email" value={u.email} />
+                    <button class="text-orange-700 underline hover:text-orange-900">{u.active ? 'Deaktivovat' : 'Znovu povolit'}</button>
+                  </form>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="rounded-lg border border-slate-200 bg-white p-5">
+      <h2 class="font-semibold">Přidat uživatele</h2>
+      <form method="post" class="mt-3 grid gap-3">
+        <input type="hidden" name="action" value="add" />
+        <label class="grid gap-1 text-sm"><span class="font-medium text-slate-700">E-mail</span>
+          <input name="email" type="email" required placeholder={`jmeno@${domain}`} class="rounded border border-slate-300 px-3 py-2 focus:border-orange-500 focus:outline-none" />
+        </label>
+        <label class="grid gap-1 text-sm"><span class="font-medium text-slate-700">Jméno</span>
+          <input name="name" type="text" class="rounded border border-slate-300 px-3 py-2 focus:border-orange-500 focus:outline-none" />
+        </label>
+        <button class="rounded bg-orange-600 px-4 py-2 font-semibold text-white hover:bg-orange-700">Povolit přístup</button>
+      </form>
+    </section>
+  </div>
+</AdminLayout>
