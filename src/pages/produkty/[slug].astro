@@ -6,16 +6,7 @@ import Footer from '../../components/Footer.astro';
 import ProductQuoteForm from '../../components/ProductQuoteForm.astro';
 import products from '../../data/products.json';
 
-import heroImage from '../../assets/products/arcan/arcan-celni-zavazi-na-traktoru.jpg';
-import onTractorImage from '../../assets/products/arcan/arcan-na-traktoru-celkovy-pohled.jpg';
-import drawersImage from '../../assets/products/arcan/arcan-vysunute-zasuvky-a-sverak.jpg';
-import nightImage from '../../assets/products/arcan/arcan-osvetleni-za-tmy.jpg';
-import nightDrawersImage from '../../assets/products/arcan/arcan-osvetlene-zasuvky.jpg';
-import waterImage from '../../assets/products/arcan/arcan-zasuvka-s-vodou-a-hygienou.jpg';
-import viseFrontImage from '../../assets/products/arcan/arcan-sverak-a-zasuvky-zepredu.jpg';
-import viseDetailImage from '../../assets/products/arcan/arcan-sverak-detail.jpg';
-import cordlessImage from '../../assets/products/arcan/arcan-zasuvka-aku-naradi.jpg';
-import toolsImage from '../../assets/products/arcan/arcan-zasuvka-naradi-a-hasici-pristroj.jpg';
+import { productImages, type ProductPhoto } from '../../lib/product-images';
 
 type Product = (typeof products)[number];
 
@@ -28,40 +19,16 @@ export function getStaticPaths() {
 
 const { product } = Astro.props as { product: Product };
 
-const functionImages: Record<string, { image: ImageMetadata; alt: string }> = {
-  zavazi: {
-    image: onTractorImage,
-    alt: 'Traktor s předním závažím ARCAN při práci na louce',
-  },
-  dilna: {
-    image: drawersImage,
-    alt: 'ARCAN s vysunutými zásuvkami na nářadí a vysunutým svěrákem',
-  },
-  energie: {
-    image: nightImage,
-    alt: 'Osvětlený ARCAN za tmy',
-  },
-  voda: {
-    image: waterImage,
-    alt: 'Vysunutá zásuvka ARCANu s nádrží na vodu a dávkovačem na mytí rukou',
-  },
-};
-
-const gallery = [
-  { image: viseFrontImage, alt: 'ARCAN zepředu s vysunutým svěrákem a zásuvkami z obou stran', caption: 'Zásuvky z obou stran a vysunutý svěrák' },
-  { image: viseDetailImage, alt: 'Detail vysunutého svěráku na ARCANu', caption: 'Svěrák a pracovní plocha jako ponk' },
-  { image: cordlessImage, alt: 'Zásuvka ARCANu s akumulátorovým nářadím a nabíječkou', caption: 'Akumulátorové nářadí po ruce' },
-  { image: toolsImage, alt: 'Zásuvka ARCANu s ručním nářadím a hasicím přístrojem', caption: 'Nářadí a hasicí přístroj' },
-  { image: nightDrawersImage, alt: 'Osvětlené vysunuté zásuvky ARCANu za tmy', caption: 'Osvětlení pro práci za šera' },
-  { image: heroImage, alt: 'ARCAN na traktoru, pohled na boční roletu a reflexní plochu', caption: 'Robustní svařená ocel' },
-];
+const images = productImages[product.id];
+const photoClass = (photo: ProductPhoto) =>
+  photo.fit === 'contain' ? 'object-contain bg-slate-50' : 'object-cover';
 
 const pageURL = new URL(Astro.url.pathname, Astro.site).href;
 const businessId = new URL('/#firma', Astro.site).href;
 const absolute = (src: string) => new URL(src, Astro.site).href;
 
 const schemaImages = await Promise.all(
-  [heroImage, onTractorImage, drawersImage].map(async (image) =>
+  images.schema.map(async (image) =>
     absolute((await getImage({ src: image, width: 1600, format: 'jpg' })).src),
   ),
 );
@@ -74,10 +41,10 @@ const structuredData = [
     description: product.description,
     url: pageURL,
     image: schemaImages,
-    category: 'Závaží na traktor',
+    category: product.schema.category,
     brand: { '@type': 'Brand', name: 'BRUTECH' },
     manufacturer: { '@id': businessId },
-    weight: { '@type': 'QuantitativeValue', maxValue: 1500, unitCode: 'KGM' },
+    weight: { '@type': 'QuantitativeValue', ...product.schema.weight, unitCode: 'KGM' },
     additionalProperty: product.specs.map((spec) => ({
       '@type': 'PropertyValue',
       name: spec.label,
@@ -112,8 +79,8 @@ const checkIcon =
   description={product.metaDescription}
   includeFaq={false}
   structuredData={structuredData}
-  ogImage="/images/og-arcan.jpg"
-  ogImageAlt="ARCAN – ocelové závaží s mobilní dílnou na traktoru"
+  ogImage={product.og.image}
+  ogImageAlt={product.og.alt}
 >
   <Navbar />
   <main>
@@ -139,9 +106,9 @@ const checkIcon =
             <p class="text-slate-700 text-lg leading-relaxed mb-8">{product.description}</p>
 
             <ul class="flex flex-wrap gap-3 mb-10">
-              <li class="border border-slate-300 bg-white rounded-full px-4 py-2 text-sm font-medium text-slate-800">Až 1 500 kg</li>
-              <li class="border border-slate-300 bg-white rounded-full px-4 py-2 text-sm font-medium text-slate-800">Přední i zadní tříbodový závěs</li>
-              <li class="border border-slate-300 bg-white rounded-full px-4 py-2 text-sm font-medium text-slate-800">Patent ČR udělen</li>
+              {product.highlights.map((highlight) => (
+                <li class="border border-slate-300 bg-white rounded-full px-4 py-2 text-sm font-medium text-slate-800">{highlight}</li>
+              ))}
             </ul>
 
             <div class="flex flex-wrap gap-4">
@@ -152,24 +119,24 @@ const checkIcon =
                 Poptat cenovou nabídku
               </a>
               <a
-                href="#funkce"
+                href={product.ctaSecondary.href}
                 class="inline-block border-2 border-sky-500/40 hover:border-sky-500 bg-sky-50 text-sky-700 px-8 py-4 rounded-xl font-semibold"
               >
-                Co ARCAN umí
+                {product.ctaSecondary.label}
               </a>
             </div>
           </div>
 
           <figure class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl shadow-slate-900/10">
             <Image
-              src={heroImage}
-              alt="ARCAN – ocelové závaží s mobilní dílnou nasazené na přední závěs traktoru"
+              src={images.hero.image}
+              alt={images.hero.alt}
               widths={[480, 768, 1024, 1280]}
               sizes="(min-width: 1280px) 600px, (min-width: 1024px) 45vw, 100vw"
               format="webp"
               loading="eager"
               fetchpriority="high"
-              class="w-full aspect-[3/2] object-cover"
+              class={`w-full aspect-[3/2] ${photoClass(images.hero)}`}
             />
           </figure>
         </div>
@@ -179,11 +146,8 @@ const checkIcon =
     <section id="vyuziti" class="py-20 bg-white" aria-labelledby="use-title">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="max-w-3xl mb-12">
-          <h2 id="use-title" class="text-3xl md:text-4xl font-bold text-slate-900 mb-6">K čemu ARCAN slouží</h2>
-          <p class="text-slate-600 text-lg leading-relaxed">
-            Tam, kde stroj pracuje daleko od dílny, ARCAN přináší zázemí k němu. Slouží jako závaží, ale zároveň vozí
-            nářadí, světlo, elektřinu a vodu. Využijí ho zejména:
-          </p>
+          <h2 id="use-title" class="text-3xl md:text-4xl font-bold text-slate-900 mb-6">{product.sections.audiences.title}</h2>
+          <p class="text-slate-600 text-lg leading-relaxed">{product.sections.audiences.intro}</p>
         </div>
         <ul class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {product.audiences.map((audience) => (
@@ -199,19 +163,17 @@ const checkIcon =
     <section id="funkce" class="py-20 bg-slate-50" aria-labelledby="functions-title">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="max-w-3xl mb-14">
-          <h2 id="functions-title" class="text-3xl md:text-4xl font-bold text-slate-900 mb-6">Čtyři funkce v jedné konstrukci</h2>
-          <p class="text-slate-600 text-lg leading-relaxed">
-            Závaží, dílna, energie a voda v jednom svařeném celku, který se nasazuje na tříbodový závěs stroje.
-          </p>
+          <h2 id="functions-title" class="text-3xl md:text-4xl font-bold text-slate-900 mb-6">{product.sections.functions.title}</h2>
+          <p class="text-slate-600 text-lg leading-relaxed">{product.sections.functions.intro}</p>
         </div>
 
         <div class="space-y-16">
           {product.functions.map((fn, index) => {
-            const photo = functionImages[fn.id];
+            const photo = images.functions[fn.id];
             return (
               <article class="grid lg:grid-cols-2 gap-10 items-center">
                 <div class={index % 2 === 1 ? 'lg:order-2' : ''}>
-                  <p class="text-orange-800 text-xs uppercase tracking-wider font-medium mb-3">Funkce {index + 1}</p>
+                  <p class="text-orange-800 text-xs uppercase tracking-wider font-medium mb-3">{product.sections.functions.eyebrow} {index + 1}</p>
                   <h3 class="text-2xl md:text-3xl font-bold text-slate-900 mb-3">{fn.title}</h3>
                   <p class="text-slate-900 font-semibold mb-4">{fn.lead}</p>
                   <p class="text-slate-600 leading-relaxed mb-6">{fn.description}</p>
@@ -232,7 +194,7 @@ const checkIcon =
                     sizes="(min-width: 1280px) 600px, (min-width: 1024px) 45vw, 100vw"
                     format="webp"
                     loading="lazy"
-                    class="w-full aspect-[3/2] object-cover"
+                    class={`w-full aspect-[3/2] ${photoClass(photo)}`}
                   />
                 </figure>
               </article>
@@ -245,10 +207,8 @@ const checkIcon =
     <section id="prinosy" class="py-20 bg-[#1e3a5f]" aria-labelledby="benefits-title">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="max-w-3xl mb-12">
-          <h2 id="benefits-title" class="text-3xl md:text-4xl font-bold text-white mb-6">V čem vám ARCAN pomůže</h2>
-          <p class="text-slate-200 text-lg leading-relaxed">
-            Méně cest pro nářadí, méně improvizace a víc času na práci, kvůli které stroj vyjel.
-          </p>
+          <h2 id="benefits-title" class="text-3xl md:text-4xl font-bold text-white mb-6">{product.sections.benefits.title}</h2>
+          <p class="text-slate-200 text-lg leading-relaxed">{product.sections.benefits.intro}</p>
         </div>
         <ul class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {product.benefits.map((benefit) => (
@@ -264,10 +224,8 @@ const checkIcon =
     <section id="konfigurace" class="py-20 bg-white" aria-labelledby="config-title">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="max-w-3xl mb-12">
-          <h2 id="config-title" class="text-3xl md:text-4xl font-bold text-slate-900 mb-6">Konfigurace na míru</h2>
-          <p class="text-slate-600 text-lg leading-relaxed">
-            ARCAN vyrábíme podle toho, na jaký stroj a pro jakou práci ho potřebujete. Tohle všechno můžete při poptávce určit:
-          </p>
+          <h2 id="config-title" class="text-3xl md:text-4xl font-bold text-slate-900 mb-6">{product.sections.configuration.title}</h2>
+          <p class="text-slate-600 text-lg leading-relaxed">{product.sections.configuration.intro}</p>
         </div>
         <ul class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
           {product.configuration.map((option) => (
@@ -281,14 +239,14 @@ const checkIcon =
           href="#poptavka"
           class="inline-block bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-slate-900 px-8 py-4 rounded-xl transition-all font-bold shadow-xl shadow-orange-500/25"
         >
-          Poptat konfiguraci na míru
+          {product.sections.configuration.cta}
         </a>
       </div>
     </section>
 
     <section id="technicke-udaje" class="py-20 bg-slate-50" aria-labelledby="specs-title">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h2 id="specs-title" class="text-3xl md:text-4xl font-bold text-slate-900 mb-10">Technické údaje a ochrana</h2>
+        <h2 id="specs-title" class="text-3xl md:text-4xl font-bold text-slate-900 mb-10">{product.sections.specs.title}</h2>
         <div class="grid lg:grid-cols-3 gap-8">
           <dl class="lg:col-span-2 grid sm:grid-cols-2 gap-6 bg-white border border-slate-200 rounded-2xl p-8">
             {product.specs.map((spec) => (
@@ -312,9 +270,9 @@ const checkIcon =
 
     <section id="galerie" class="py-20 bg-white" aria-labelledby="gallery-title">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h2 id="gallery-title" class="text-3xl md:text-4xl font-bold text-slate-900 mb-10">Fotogalerie ARCANu</h2>
+        <h2 id="gallery-title" class="text-3xl md:text-4xl font-bold text-slate-900 mb-10">{product.sections.gallery.title}</h2>
         <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {gallery.map((photo) => (
+          {images.gallery.map((photo) => (
             <figure class="overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
               <Image
                 src={photo.image}
@@ -323,7 +281,7 @@ const checkIcon =
                 sizes="(min-width: 1280px) 400px, (min-width: 640px) 50vw, 100vw"
                 format="webp"
                 loading="lazy"
-                class="w-full aspect-[3/2] object-cover"
+                class={`w-full aspect-[3/2] ${photoClass(photo)}`}
               />
               <figcaption class="px-5 py-4 text-slate-600 text-sm">{photo.caption}</figcaption>
             </figure>
@@ -336,7 +294,7 @@ const checkIcon =
 
     <section id="faq" class="py-20 bg-white" aria-labelledby="product-faq-title">
       <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h2 id="product-faq-title" class="text-3xl md:text-4xl font-bold text-slate-900 mb-10">Časté dotazy k ARCANu</h2>
+        <h2 id="product-faq-title" class="text-3xl md:text-4xl font-bold text-slate-900 mb-10">{product.sections.faq.title}</h2>
         <div class="space-y-4">
           {product.faq.map((item) => (
             <details class="group border border-slate-200 rounded-2xl p-6 open:border-orange-500/50">
@@ -353,9 +311,7 @@ const checkIcon =
 
     <section class="py-16 bg-slate-50">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-6">
-        <p class="text-slate-700 text-lg max-w-2xl">
-          ARCAN je produktem dílny BRUTECH ve Vysokém Mýtě. Zajímá vás i zakázkové svařování a zámečnictví?
-        </p>
+        <p class="text-slate-700 text-lg max-w-2xl">{product.sections.closing.text}</p>
         <div class="flex flex-wrap gap-4">
           <a href="/#sluzby" class="border-2 border-sky-500/40 hover:border-sky-500 bg-sky-50 text-sky-700 px-6 py-3 rounded-xl font-semibold">Služby BRUTECH</a>
           <a href="/#kontakt" class="bg-slate-900 text-white px-6 py-3 rounded-xl font-semibold">Kontakt</a>
