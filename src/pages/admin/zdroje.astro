@@ -15,8 +15,8 @@ const db = requireDb();
 const me = Astro.locals.admin!;
 const { config } = await loadPricing(db);
 
-const UTM_SOURCE: Record<string, string> = { 'google-ads': 'google', sklik: 'seznam', meta: 'facebook', youtube: 'youtube', inzerce: 'inzerce', veletrh: 'veletrh', tisk: 'tisk', email: 'email', jine: 'jine' };
-const UTM_MEDIUM: Record<string, string> = { 'google-ads': 'cpc', sklik: 'cpc', meta: 'paid-social', youtube: 'video', inzerce: 'listing', veletrh: 'offline', tisk: 'offline', email: 'email', jine: 'referral' };
+const UTM_SOURCE: Record<string, string> = { 'google-ads': 'google', sklik: 'seznam', meta: 'facebook', 'google-profil': 'google', 'firmy-cz': 'firmy.cz', linkedin: 'linkedin', youtube: 'youtube', inzerce: 'inzerce', veletrh: 'veletrh', tisk: 'tisk', email: 'email', jine: 'jine' };
+const UTM_MEDIUM: Record<string, string> = { 'google-ads': 'cpc', sklik: 'cpc', meta: 'social', 'google-profil': 'organic-profile', 'firmy-cz': 'organic-profile', linkedin: 'social', youtube: 'video', inzerce: 'listing', veletrh: 'offline', tisk: 'offline', email: 'email', jine: 'referral' };
 const slugify = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 64);
 const targets = [{ path: '/', label: 'Úvodní stránka' }, ...products.map((p) => ({ path: `/produkty/${p.slug}/`, label: p.name }))];
 
