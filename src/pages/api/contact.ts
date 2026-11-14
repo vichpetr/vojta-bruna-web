@@ -2,6 +2,11 @@ import type { APIRoute } from 'astro';
 import { env as workerEnv } from 'cloudflare:workers';
 import { WorkerMailer, type EmailOptions } from 'worker-mailer';
 import products from '../../data/products.json';
+import { getDb } from '../../lib/admin/db';
+import { loadPricing } from '../../lib/admin/settings';
+import { saveWebInquiry, type CrmInfo } from '../../lib/admin/intake';
+import { defaultPricingConfig, type CalcInput } from '../../lib/pricing';
+import { KIND_PRODUCT, parseConfigurator, configuratorSummary } from '../../lib/configurator';
 
 export const prerender = false;
 
@@ -184,7 +189,7 @@ function validate(data: unknown): { ok: true; value: ContactPayload } | { ok: fa
   };
 
   if (raw.gdpr !== true) {
-    return { ok: false, error: 'Je nutné potvrdit souhlas se zpracováním osobních údajů.' };
+    return { ok: false, error: 'Potvrďte prosím seznámení se zásadami ochrany osobních údajů.' };
   }
 
   // The note on a quote request is optional; a contact message is not.
@@ -349,7 +354,7 @@ function quoteRows(quote: QuoteDetails): [string, string][] {
   ];
 }
 
-export function notificationEmail({ name, email, phone, message, quote }: ContactPayload): OutgoingMail {
+export function notificationEmail({ name, email, phone, message, quote }: ContactPayload, crm?: CrmInfo): OutgoingMail {
   const heading = quote ? `Nová poptávka produktu ${quote.productName}` : 'Nová poptávka z webu';
   const messageLabel = quote ? 'Konfigurace a poznámky' : 'Popis projektu';
   return {
@@ -363,6 +368,7 @@ export function notificationEmail({ name, email, phone, message, quote }: Contac
       `Jméno: ${name}`,
       ...(quote?.company ? [`Firma: ${quote.company}`] : []),
       `E-mail: ${email}`,
+      ...(crm ? [`CRM: ${SITE_URL}/admin/poptavky/${crm.id} (${crm.number})`] : []),
       ...(phone ? [`Telefon: ${phone}`] : []),
       ...(message ? ['', ...(quote ? [`${messageLabel}:`] : []), message] : []),
     ].join('\n'),
@@ -375,6 +381,7 @@ ${quote?.company ? field('Firma', escapeHtml(quote.company)) : ''}
 ${field('E-mail', `<a href="mailto:${escapeHtml(email)}" style="color:#c2410c;text-decoration:underline;">${escapeHtml(email)}</a>`)}
 ${phone ? field('Telefon', `<a href="tel:${escapeHtml(phone.replace(/\s/g, ''))}" style="color:#c2410c;text-decoration:underline;">${escapeHtml(phone)}</a>`) : ''}
 ${message ? messagePanel(messageLabel, message) : ''}
+${crm ? field('Poptávka v CRM', `<a href="${SITE_URL}/admin/poptavky/${crm.id}">${escapeHtml(crm.number)}</a>`) : ''}
 ${button(`mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent('Re: Vaše poptávka')}`, 'Odpovědět zákazníkovi')}`,
     }),
   };
@@ -431,11 +438,6 @@ export const POST: APIRoute = async ({ request }) => {
     password: env.SMTP_PASSWORD ?? import.meta.env.SMTP_PASSWORD ?? '',
   };
 
-  if (!smtp.password || ![465, 587].includes(smtp.port)) {
-    console.error('SMTP is not configured (SMTP_PASSWORD secret missing or SMTP_PORT not 465/587)');
-    return json({ error: 'Odesílání e-mailů není nakonfigurováno.' }, 500);
-  }
-
   let body: unknown;
   try {
     body = await request.json();
@@ -472,20 +474,49 @@ export const POST: APIRoute = async ({ request }) => {
     return json({ error: result.error }, 400);
   }
 
+  const db = getDb();
+  if (!db) return json({ error: 'Příjem poptávek je dočasně nedostupný. Zkuste to prosím později.' }, 503);
+  let crm: CrmInfo;
   try {
-    await sendMail(smtp, notificationEmail(result.value));
+    const pricing = raw.configurator !== undefined ? (await loadPricing(db)).config : defaultPricingConfig();
+    let configured: CalcInput | null = null;
+    if (raw.configurator !== undefined) {
+      configured = parseConfigurator(raw.configurator, pricing);
+      if (!configured || KIND_PRODUCT[configured.product] !== raw.product || !result.value.quote || result.value.quote.items.length !== 1) {
+        return json({ error: 'Konfigurace není platná. Zkontrolujte hmotnost, barvu a vybavení nebo obnovte stránku.' }, 400);
+      }
+      result.value.quote.items[0].options = [['Konfigurace', configuratorSummary(pricing, configured)]];
+      const ico = typeof raw.ico === 'string' ? raw.ico.trim() : '';
+      if (ico && !/^\d{8}$/.test(ico)) return json({ error: 'IČO musí obsahovat 8 číslic.' }, 400);
+      if (ico) result.value.quote.items[0].options.push(['IČO', ico]);
+    }
+    crm = await saveWebInquiry(db, pricing, result.value, raw, configured);
   } catch (error) {
-    console.error('Failed to send notification email:', error);
-    return json({ error: 'Zprávu se nepodařilo odeslat. Zkuste to prosím znovu.' }, 502);
+    console.error('Inquiry persistence failed');
+    return json({ error: 'Poptávku se nepodařilo uložit. Zkuste to prosím znovu.' }, 503);
+  }
+  const preview = env.CONTACT_EMAILS_ENABLED === 'false';
+  if (crm.duplicate || preview) return json({ ok: true, preview, confirmationSent: false }, 200);
+  const smtpReady = Boolean(smtp.password) && [465, 587].includes(smtp.port);
+  if (!smtpReady) {
+    await db.prepare(`INSERT INTO inquiry_events (inquiry_id, type, body) VALUES (?, 'email', 'E-mail neodeslán: chybí SMTP konfigurace')`).bind(crm.id).run().catch(() => console.error('Failed to record mail delivery failure'));
+    return json({ ok: true, confirmationSent: false }, 200);
   }
 
-  // The customer confirmation is a nicety — a failure here must not tell the
-  // sender their enquiry was lost, because info@ already has it.
+  try {
+    await sendMail(smtp, notificationEmail(result.value, crm));
+  } catch (error) {
+    console.error('Notification email failed');
+    await db.prepare(`INSERT INTO inquiry_events (inquiry_id, type, body) VALUES (?, 'email', 'Interní e-mail se nepodařilo odeslat; poptávka je uložená')`).bind(crm.id).run().catch(() => console.error('Failed to record mail delivery failure'));
+  }
+
+  let confirmationSent = false;
   try {
     await sendMail(smtp, autoreplyEmail(result.value));
+    confirmationSent = true;
   } catch (error) {
-    console.error('Failed to send autoreply email:', error);
+    console.error('Customer confirmation failed');
   }
 
-  return json({ ok: true }, 200);
+  return json({ ok: true, confirmationSent }, 200);
 };

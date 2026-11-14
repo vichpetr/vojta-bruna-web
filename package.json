@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "build:preview": "PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA CLOUDFLARE_ENV=preview astro build",
     "preview": "npm run build && wrangler dev",
     "astro": "astro",
     "deploy": "npm run build && wrangler deploy",

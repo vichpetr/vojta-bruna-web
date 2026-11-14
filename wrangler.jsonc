@@ -40,6 +40,7 @@
       "vars": {
         "ADMIN_DOMAIN": "bru-tech.cz",
         "ADMIN_EMAILS": "petr.vich@bru-tech.cz, vojtech.bruna@bru-tech.cz",
+        "CONTACT_EMAILS_ENABLED": "false",
         "REMINDER_EMAILS_ENABLED": "false",
         "REMINDER_EMAIL_TO": ""
       },

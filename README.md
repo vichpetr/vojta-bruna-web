@@ -317,6 +317,22 @@ this hostname before authenticated browser review. Never copy customer data into
 
 ```sh
 npx wrangler d1 migrations apply brutech-crm-preview --env preview --remote
-CLOUDFLARE_ENV=preview npm run build
+npm run build:preview
 npx wrangler deploy --env preview
 ```
+
+### Configurator and web inquiry intake (BT-ADM-17/18/21)
+
+`/konfigurator/` offers weights, colors and ARCAN equipment without public prices.
+All public forms save inquiries in CRM before sending mail. Repeated submissions
+with the same UUID are idempotent. Mail failures do not discard saved inquiries.
+Preview stores synthetic inquiries in its separate D1 database and never sends mail
+(`CONTACT_EMAILS_ENABLED=false`). `npm run build:preview` uses Cloudflare's public
+Turnstile test sitekey, separately from the production build.
+
+Before merging/deploying to production, apply `0003_web_intake_retention.sql` to
+production D1. Preview migrations use the existing command above. New analytics
+consent v2 covers consent-based campaign attribution to CRM; inquiries work when
+analytics is declined. The daily cron also removes rejected inquiries after
+12 months and expires CRM attribution. See [CRM privacy and operations](docs/crm-privacy.md)
+for exact retention scope, legal source limitations and mailbox cleanup.

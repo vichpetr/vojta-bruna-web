@@ -5,7 +5,7 @@ type AnalyticsWindow = Window & {
   [key: `ga-disable-${string}`]: boolean;
 };
 
-const consentKey = 'brutech-analytics-v1';
+const consentKey = 'brutech-analytics-v2';
 const consentLifetime = 180 * 24 * 60 * 60 * 1000;
 let measurementId = '';
 let enabled = false;
@@ -31,7 +31,7 @@ export function analyticsLocation(href: string): string {
   return clean.href;
 }
 
-export function trackLead(form: 'contact' | 'product_quote'): void {
+export function trackLead(form: 'contact' | 'product_quote' | 'configurator'): void {
   send('generate_lead', { form_name: form });
 }
 
@@ -61,6 +61,7 @@ export function initializeAnalytics(id: string): void {
   if (settings) settings.hidden = false;
   const apply = (granted: boolean) => {
     enabled = granted;
+    document.dispatchEvent(new Event('brutech:analytics-consent'));
     win[`ga-disable-${id}`] = !granted;
     if (!granted) {
       clearAnalyticsCookies();
