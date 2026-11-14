@@ -294,3 +294,29 @@ Worker will deploy fine and the contact form will return 500 until the secret is
   flood info@ and the mailbox's sending limit.
 - **Images are not optimised at runtime.** The Cloudflare adapter can't run `sharp`, so
   only prerendered pages get build-time optimisation (the build warns about this).
+
+### Daily CRM reminders and isolated preview
+
+The scheduled Worker sends reminders for open inquiries (`nova`, `kontaktovano`,
+`nabidka`) with a reminder due today or earlier. It runs daily at 07:00 UTC
+(08:00 Prague in winter, 09:00 in summer). Empty digests are skipped. Each recipient
+gets a separate message; successful deliveries are recorded per Prague day.
+Failures release the delivery for retry; interrupted runs can retry after a
+15 minute lease. SMTP acceptance followed by a process failure may still produce
+a duplicate on retry. Up to 100 reminders are included, with a link to the full dashboard.
+
+Before production deployment, apply migration `0002_reminder_deliveries.sql`.
+`REMINDER_EMAILS_ENABLED=true` enables sending to `REMINDER_EMAIL_TO` (comma-separated).
+SMTP uses the existing `SMTP_PASSWORD` secret. This PR only deploys preview.
+
+The `preview` environment uses Worker `vojta-bruna-web-preview` and a separate
+`brutech-crm-preview` database. It has no cron triggers, no email recipients, no
+production secrets and no production routes. Its workers.dev URL is public;
+admin authentication is still required. OAuth must be configured separately for
+this hostname before authenticated browser review. Never copy customer data into preview.
+
+```sh
+npx wrangler d1 migrations apply brutech-crm-preview --env preview --remote
+CLOUDFLARE_ENV=preview npm run build
+npx wrangler deploy --env preview
+```
