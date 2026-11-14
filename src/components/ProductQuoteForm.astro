@@ -207,6 +207,7 @@ const optional = '<span class="text-slate-500 normal-case tracking-normal">(nepo
 </section>
 
 <script>
+  import { trackLead } from '../lib/analytics';
   const form = document.getElementById('quote-form') as HTMLFormElement | null;
   const button = document.getElementById('quote-submit') as HTMLButtonElement | null;
   const label = document.getElementById('quote-submit-label');
@@ -523,6 +524,7 @@ const optional = '<span class="text-slate-500 normal-case tracking-normal">(nepo
         throw new Error(result.error ?? 'Poptávku se nepodařilo odeslat.');
       }
 
+      trackLead('product_quote');
       form.reset();
       fields.forEach((field) => setError(field, ''));
       if (itemsEl) {

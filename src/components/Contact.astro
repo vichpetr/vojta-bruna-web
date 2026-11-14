@@ -59,7 +59,7 @@ import { TURNSTILE_SITE_KEY } from '../lib/turnstile';
                 Telefon
               </p>
               <p class="text-slate-900 font-semibold text-lg">
-                +420 776 023 295
+                <a href="tel:+420776023295" class="underline underline-offset-4 hover:text-orange-700">+420 776 023 295</a>
               </p>
             </div>
           </div>
@@ -73,7 +73,7 @@ import { TURNSTILE_SITE_KEY } from '../lib/turnstile';
                 E-mail
               </p>
               <p class="text-slate-900 font-semibold text-lg">
-                info@bru-tech.cz
+                <a href="mailto:info@bru-tech.cz" class="underline underline-offset-4 hover:text-orange-700">info@bru-tech.cz</a>
               </p>
             </div>
           </div>
@@ -209,6 +209,7 @@ import { TURNSTILE_SITE_KEY } from '../lib/turnstile';
 </section>
 
 <script>
+  import { trackLead } from '../lib/analytics';
   const form = document.getElementById('contact-form') as HTMLFormElement | null;
   const button = document.getElementById('contact-submit') as HTMLButtonElement | null;
   const label = document.getElementById('contact-submit-label');
@@ -402,6 +403,7 @@ import { TURNSTILE_SITE_KEY } from '../lib/turnstile';
         throw new Error(result.error ?? 'Zprávu se nepodařilo odeslat.');
       }
 
+      trackLead('contact');
       form.reset();
       fields.forEach((field) => setError(field, ''));
       showStatus(
