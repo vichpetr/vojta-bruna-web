@@ -1,11 +1,17 @@
 # Google Analytics 4 – BRUTECH
 
+## Produkční služba
+
+Účet: Petr Vích weby (278984745). Služba: bru-tech.cz (564331524). Webový stream: BRUTECH web (16342604681), https://bru-tech.cz. Měřicí ID: **G-7NBRFN0CR5**.
+
+Služba byla založena 14. 11. 2026 s českým časovým pásmem a měnou CZK. Vylepšené měření je vypnuté, Google Signals nejsou aktivované a generate_lead je klíčovou událostí bez výchozí peněžní hodnoty, počítanou jednou za událost. Retence dat událostí: 2 měsíce.
+
 ## Aktivace
 
 1. V účtu vlastníka vytvořit službu GA4 a webový stream pro https://bru-tech.cz, časové pásmo Praha, měna CZK. Přidělit přístup správci kampaní.
 2. Ve streamu vypnout **Vylepšené měření** (zejména automatické interakce s formuláři). Implementace posílá vlastní page_view, generate_lead a contact_click. Google Signals a personalizace reklam jsou v kódu vypnuté. Reklamní souhlasy zůstávají denied.
 3. Nastavit uchovávání dat událostí na 2 měsíce. Nastavení provést v GA4; kód ho nemůže vynutit. Před aktivací ověřit nastavení zpracování údajů a smluvní podmínky služby vlastníkem účtu.
-4. Nastavit `PUBLIC_GA_MEASUREMENT_ID=G-XXXXXXXXXX` v prostředí **sestavení** webu (lokálně `.env`, CI proměnná před `npm run build`). Jde o veřejné ID, nikoli tajný klíč. Změna vyžaduje nový build. Prázdná či neplatná hodnota vypne lištu i Google tag. Případné produkční nasazení je samostatný krok.
+4. Nastavit `PUBLIC_GA_MEASUREMENT_ID=G-XXXXXXXXXX` v prostředí **sestavení** webu (lokálně `.env`, CI proměnná před `npm run build`). Jde o veřejné ID, nikoli tajný klíč. Změna vyžaduje nový build. Výchozí veřejné ID G-7NBRFN0CR5 je součástí komponenty Analytics. Prázdná či neplatná explicitní hodnota vypne lištu i Google tag. Případné produkční nasazení je samostatný krok.
 5. V GA4 označit `generate_lead` jako klíčovou událost. `contact_click` ponechat jako pomocnou událost: kliknutí neprokazuje uskutečněný hovor či odeslaný e-mail.
 6. Pro Google Ads propojit příslušný účet s GA4 a případný import generate_lead provést jen jednou, aby nevznikaly duplicitní konverze. Tato implementace nepovoluje reklamní cookies ani remarketing.
 
@@ -33,7 +39,7 @@ V přehledu **Akvizice návštěvnosti** porovnávat Zdroj / médium relace a Ka
 
 ## Ověření před nasazením
 
-- Bez ID se lišta ani tag nezobrazí.
+- S explicitně prázdným ID se lišta ani tag nezobrazí.
 - S testovacím ID a čistým úložištěm se zobrazí lišta, ale žádný požadavek na Google.
 - Odmítnutí i obnovení stránky nezpustí tag. Povolení načte tag pouze jednou a odešle jeden page_view.
 - Testovat UTM odkaz v GA4 Realtime / Tag Assistant; běžné přehledy mají zpoždění.
