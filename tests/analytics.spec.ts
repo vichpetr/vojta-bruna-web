@@ -23,10 +23,11 @@ test('consent loads one tag, sanitizes URLs and records contact intent', async (
   await page.getByRole('button', { name: 'Povolit analytiku', exact: true }).click();
   await expect(page.locator('script[src*="googletagmanager.com"]')).toHaveCount(1);
   const queue = await page.evaluate(() => (window as any).dataLayer.map((item: any) => Array.from(item)));
-  expect(queue.filter((item: any) => item[1] === 'page_view')).toHaveLength(1);
+  expect(queue.filter((item: any) => item[1] === 'page_view')).toHaveLength(0);
   const config = queue.find((item: any) => item[0] === 'config');
   expect(config[2].page_location).toBe('http://localhost:4321/?utm_source=facebook&utm_campaign=test_2026');
   expect(config[2].allow_google_signals).toBe(false);
+  expect(config[2].send_page_view).toBe(true);
   await page.evaluate(() => {
     const link = document.querySelector<HTMLAnchorElement>('a[href^="tel:"]')!;
     link.addEventListener('click', (event) => event.preventDefault());

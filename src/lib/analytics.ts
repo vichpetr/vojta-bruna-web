@@ -77,14 +77,13 @@ export function initializeAnalytics(id: string): void {
     win.gtag('consent', 'update', { analytics_storage: 'granted' });
     win.gtag('js', new Date());
     win.gtag('config', id, {
-      send_page_view: false,
+      send_page_view: true,
       allow_google_signals: false,
       allow_ad_personalization_signals: false,
       cookie_expires: 60 * 60 * 24 * 180,
       page_location: analyticsLocation(location.href),
       page_referrer: document.referrer ? new URL(document.referrer).origin + '/' : '',
     });
-    win.gtag('event', 'page_view', { page_title: document.title });
     const script = document.createElement('script');
     script.async = true;
     script.src = `https://www.googletagmanager.com/gtag/js?id=${id}`;

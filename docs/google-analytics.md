@@ -9,7 +9,7 @@ Služba byla založena 14. 11. 2026 s českým časovým pásmem a měnou CZK. V
 ## Aktivace
 
 1. V účtu vlastníka vytvořit službu GA4 a webový stream pro https://bru-tech.cz, časové pásmo Praha, měna CZK. Přidělit přístup správci kampaní.
-2. Ve streamu vypnout **Vylepšené měření** (zejména automatické interakce s formuláři). Implementace posílá vlastní page_view, generate_lead a contact_click. Google Signals a personalizace reklam jsou v kódu vypnuté. Reklamní souhlasy zůstávají denied.
+2. Ve streamu vypnout **Vylepšené měření** (zejména automatické interakce s formuláři). Google tag posílá page_view při konfiguraci; implementace posílá vlastní generate_lead a contact_click. Samostatné ruční page_view se neposílá, aby nevznikaly duplicity. Google Signals a personalizace reklam jsou v kódu vypnuté. Reklamní souhlasy zůstávají denied.
 3. Nastavit uchovávání dat událostí na 2 měsíce. Nastavení provést v GA4; kód ho nemůže vynutit. Před aktivací ověřit nastavení zpracování údajů a smluvní podmínky služby vlastníkem účtu.
 4. Nastavit `PUBLIC_GA_MEASUREMENT_ID=G-XXXXXXXXXX` v prostředí **sestavení** webu (lokálně `.env`, CI proměnná před `npm run build`). Jde o veřejné ID, nikoli tajný klíč. Změna vyžaduje nový build. Výchozí veřejné ID G-7NBRFN0CR5 je součástí komponenty Analytics. Prázdná či neplatná explicitní hodnota vypne lištu i Google tag. Případné produkční nasazení je samostatný krok.
 5. V GA4 označit `generate_lead` jako klíčovou událost. `contact_click` ponechat jako pomocnou událost: kliknutí neprokazuje uskutečněný hovor či odeslaný e-mail.
