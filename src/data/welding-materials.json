@@ -1,0 +1,101 @@
+[
+  {
+    "id": "welding-aluminium",
+    "slug": "svarovani-hliniku",
+    "title": "Svařování hliníku TIG",
+    "pageTitle": "Svařování hliníku ve Vysokém Mýtě",
+    "metaDescription": "Svařování hliníku a jeho slitin metodou TIG. BRUTECH, Libecina u Vysokého Mýta: Migatronic Pi 350 AC/DC, konzultace dílu a individuální nabídka.",
+    "description": "Svařujeme hliník a jeho slitiny metodou TIG. V dílně v Libecině u Vysokého Mýta používáme Migatronic Pi 350 AC/DC. Pošlete fotografii nebo výkres dílu a domluvíme se na provedení, ceně a termínu.",
+    "features": [
+      "Svařování hliníku a jeho slitin metodou TIG",
+      "Vybavení Migatronic Pi 350 AC/DC",
+      "Posouzení konkrétního dílu podle výkresu nebo fotografie",
+      "Zakázky v Pardubickém a Královéhradeckém kraji"
+    ],
+    "machines": [
+      "migatronic-pi-350"
+    ],
+    "certifications": [
+      "en-iso-9606-2-141-hlinik"
+    ],
+    "projects": [],
+    "sections": [
+      {
+        "title": "Hliníkové díly a svařence podle zadání",
+        "text": "Poptat můžete svaření hliníkových dílů nebo výrobu svařence podle dokumentace. Uveďte označení slitiny, rozměry, tloušťku materiálu a počet kusů. Pokud materiál neznáte, napište to do poptávky; možnosti provedení nejprve společně ověříme."
+      },
+      {
+        "title": "Co poslat pro nacenění svařování hliníku",
+        "text": "Přiložte výkres nebo celkovou fotografii a detail místa svaru. Doplňte účel dílu, požadavky na rozměry a vzhled, případné předchozí opravy a požadovaný termín. Cenu stanovíme podle konkrétního zadání a potřebné přípravy."
+      }
+    ],
+    "faq": [
+      {
+        "question": "Kde svařujete hliník?",
+        "answer": "Dílna BRUTECH je v Libecině 29 u Vysokého Mýta. Předání dílu a návštěvu domluvte předem na telefonu +420 776 023 295 nebo e-mailem info@bru-tech.cz."
+      },
+      {
+        "question": "Jakou techniku používáte na svařování hliníku?",
+        "answer": "Pro svařování hliníku metodou TIG máme Migatronic Pi 350 AC/DC. Na této stránce najdete také údaje o vybavení a doložené kvalifikaci svářeče."
+      },
+      {
+        "question": "Lze určit cenu jen podle fotografie?",
+        "answer": "Fotografie pomůže při prvním posouzení. Pro nabídku potřebujeme také rozměry, materiál, rozsah práce a počet kusů; podle zakázky si vyžádáme další podklady nebo prohlídku dílu."
+      }
+    ]
+  },
+  {
+    "id": "welding-stainless",
+    "slug": "svarovani-nerezu",
+    "title": "Svařování nerezu TIG",
+    "pageTitle": "Svařování nerezu ve Vysokém Mýtě",
+    "metaDescription": "Svařování nerezu TIG v Libecině u Vysokého Mýta. Nerezové potrubí, podstavce a svařence na zakázku. Prohlédněte si realizace a pošlete zadání BRUTECH.",
+    "description": "Svařujeme nerezovou ocel metodou TIG a vyrábíme nerezové díly podle zadání. Mezi naše realizace patří potrubní díly, podstavce, podesty i celonerezová udírna. Zakázky řešíme z dílny v Libecině u Vysokého Mýta.",
+    "features": [
+      "Svařování nerezové oceli metodou TIG",
+      "Potrubní díly a nerezové svařence",
+      "Pohledové svary a výroba podle dokumentace",
+      "Reference z potrubních rozvodů a nerezové výroby"
+    ],
+    "machines": [
+      "migatronic-pi-350"
+    ],
+    "certifications": [
+      "en-iso-9606-1-141-fm5-d10-ped",
+      "en-iso-9606-1-141-fm5-d50-ped",
+      "en-iso-9606-1-141-fm5-anb"
+    ],
+    "projects": [
+      "nerezove-potrubi-300mm",
+      "cerpaci-stanice",
+      "podstavec-varnice",
+      "podesta-nadrze",
+      "nerezova-udirna",
+      "vyfuk-hayabusa"
+    ],
+    "sections": [
+      {
+        "title": "Nerezové potrubí, podstavce a zakázkové díly",
+        "text": "V portfoliu najdete potrubní díl z nerezu 1.4301 o průměru 300 mm s odbočkami a přírubami, rozvody v čerpací stanici i podstavec pro gastronomický provoz. Pro nové zadání společně upřesníme materiál, rozměry, provedení spojů a požadavky na výsledný díl."
+      },
+      {
+        "title": "Co poslat pro nabídku nerezové výroby",
+        "text": "Pošlete výkres nebo fotografie, označení nerezové oceli, tloušťku stěny a počet kusů. U potrubí doplňte průměr, typ spojů a účel rozvodu. Napište také požadavky na vzhled svarů, předání nebo montáž a požadovaný termín."
+      }
+    ],
+    "faq": [
+      {
+        "question": "Jaké nerezové výrobky máte v referencích?",
+        "answer": "Realizovali jsme nerezové potrubní díly a rozvody, podstavec pod várnice, podestu k nádržím, udírnu a výfuk pro závodní speciál. Vybrané zakázky jsou uvedené níže."
+      },
+      {
+        "question": "Svařujete nerezové potrubí metodou TIG?",
+        "answer": "Ano, svařování nerezového potrubí metodou TIG je součástí našich realizací. Konkrétní rozsah a požadavky na zakázku posoudíme podle dokumentace."
+      },
+      {
+        "question": "Jak získám cenu svařování nerezu?",
+        "answer": "Zašlete zadání na info@bru-tech.cz nebo zavolejte +420 776 023 295. Pro nacenění pomůže výkres, materiál, rozměry, počet kusů a požadovaný termín. Cena je individuální podle rozsahu práce."
+      }
+    ]
+  }
+]
