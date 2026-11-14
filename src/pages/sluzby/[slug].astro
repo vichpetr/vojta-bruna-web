@@ -3,6 +3,7 @@ import Layout from '../../layouts/Layout.astro';
 import Navbar from '../../components/Navbar.astro';
 import Footer from '../../components/Footer.astro';
 import services from '../../data/services.json';
+import weldingMaterials from '../../data/welding-materials.json';
 import machines from '../../data/machines.json';
 import certifications from '../../data/certifications.json';
 import projects from '../../data/projects.json';
@@ -17,10 +18,13 @@ export function getStaticPaths() {
       return item;
     });
 
-  return services.map((service) => ({
+  return [...services, ...weldingMaterials].map((service) => ({
     params: { slug: service.slug },
     props: {
       service,
+      details: weldingMaterials.find((detail) => detail.id === service.id),
+      materialLinks: service.id === 'welding' ? weldingMaterials : [],
+      parentService: weldingMaterials.some((detail) => detail.id === service.id) ? services.find((entry) => entry.id === 'welding') : undefined,
       relatedMachines: pick(machines, service.machines, service.id, 'zařízení'),
       relatedCertifications: pick(certifications, service.certifications, service.id, 'osvědčení'),
       relatedProjects: pick(projects, service.projects, service.id, 'realizace'),
@@ -29,7 +33,7 @@ export function getStaticPaths() {
   }));
 }
 
-const { service, relatedMachines, relatedCertifications, relatedProjects, otherServices } = Astro.props;
+const { service, relatedMachines, relatedCertifications, relatedProjects, otherServices, details, materialLinks, parentService } = Astro.props;
 
 const pageURL = new URL(Astro.url.pathname, Astro.site).href;
 const businessId = new URL('/#firma', Astro.site).href;
@@ -52,9 +56,18 @@ const structuredData = [
     '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'BRUTECH', item: new URL('/', Astro.site).href },
-      { '@type': 'ListItem', position: 2, name: service.title, item: pageURL },
+      ...(parentService ? [{ '@type': 'ListItem', position: 2, name: parentService.title, item: new URL(`/sluzby/${parentService.slug}/`, Astro.site).href }] : []),
+      { '@type': 'ListItem', position: parentService ? 3 : 2, name: service.title, item: pageURL },
     ],
   },
+  ...(details ? [{
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: details.faq.map((faq) => ({
+      '@type': 'Question', name: faq.question,
+      acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+    })),
+  }] : []),
 ];
 ---
 
@@ -71,7 +84,8 @@ const structuredData = [
         <nav aria-label="Drobečková navigace" class="text-sm text-slate-600 mb-8">
           <a href="/" class="hover:text-orange-700 underline-offset-4 hover:underline">BRUTECH</a>
           <span aria-hidden="true" class="mx-2">/</span>
-          <span>{service.title}</span>
+          {parentService && <><a href={`/sluzby/${parentService.slug}/`} class="hover:text-orange-700 underline-offset-4 hover:underline">{parentService.title}</a><span aria-hidden="true" class="mx-2">/</span></>}
+          <span aria-current="page">{service.title}</span>
         </nav>
 
         <div class="max-w-3xl">
@@ -101,6 +115,27 @@ const structuredData = [
         </div>
       </div>
     </section>
+
+    {materialLinks.length > 0 && <section class="py-16 bg-slate-50">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h2 class="text-3xl font-bold text-slate-900 mb-8">Svařování podle materiálu</h2>
+        <ul class="grid md:grid-cols-2 gap-6">
+          {materialLinks.map((material) => <li class="bg-white border border-slate-200 rounded-2xl p-6">
+            <h3 class="text-xl font-bold mb-3"><a href={`/sluzby/${material.slug}/`} class="text-orange-800 underline underline-offset-4">{material.title}</a></h3>
+            <p class="text-slate-700 leading-relaxed">{material.description}</p>
+          </li>)}
+        </ul>
+      </div>
+    </section>}
+
+    {details && <section class="py-16 bg-white">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-2 gap-8">
+        {details.sections.map((section) => <div>
+          <h2 class="text-2xl font-bold text-slate-900 mb-4">{section.title}</h2>
+          <p class="text-slate-700 leading-relaxed">{section.text}</p>
+        </div>)}
+      </div>
+    </section>}
 
     <section class="py-20 bg-white">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -141,7 +176,7 @@ const structuredData = [
       </div>
     </section>
 
-    <section class="py-20 bg-white">
+    {relatedProjects.length > 0 && <section class="py-20 bg-white">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex flex-wrap items-baseline justify-between gap-4 mb-10">
           <h2 class="text-3xl md:text-4xl font-bold text-slate-900">Vybrané realizace</h2>
@@ -158,7 +193,19 @@ const structuredData = [
           ))}
         </ul>
       </div>
-    </section>
+    </section>}
+
+    {details && <section class="py-16 bg-slate-50">
+      <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h2 class="text-3xl font-bold text-slate-900 mb-8">Časté dotazy</h2>
+        <div class="space-y-6">
+          {details.faq.map((faq) => <div>
+            <h3 class="text-xl font-bold text-slate-900 mb-2">{faq.question}</h3>
+            <p class="text-slate-700 leading-relaxed">{faq.answer}</p>
+          </div>)}
+        </div>
+      </div>
+    </section>}
 
     <section class="py-20 bg-slate-50">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-6">

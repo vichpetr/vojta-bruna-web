@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import services from '../data/services.json';
+import weldingMaterials from '../data/welding-materials.json';
 import products from '../data/products.json';
 import machines from '../data/machines.json';
 import certifications from '../data/certifications.json';
@@ -25,7 +26,7 @@ export const GET: APIRoute = ({ site }) => {
 
 ## Služby
 
-${services.map((s) => `### ${s.title}\n\n${s.description}\n\nDetail: ${new URL(`/sluzby/${s.slug}/`, site ?? 'https://bru-tech.cz').href}\n\n${s.features.map((f) => `- ${f}`).join('\n')}`).join('\n\n')}
+${[...services, ...weldingMaterials].map((s) => `### ${s.title}\n\n${s.description}\n\nDetail: ${new URL(`/sluzby/${s.slug}/`, site ?? 'https://bru-tech.cz').href}\n\n${s.features.map((f) => `- ${f}`).join('\n')}`).join('\n\n')}
 
 ## Produkty
 
