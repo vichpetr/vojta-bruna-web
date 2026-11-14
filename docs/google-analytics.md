@@ -46,3 +46,19 @@ V přehledu **Akvizice návštěvnosti** porovnávat Zdroj / médium relace a Ka
 - Úspěšný formulář musí odeslat jeden generate_lead; chyba API, neplatný formulář ani samotné kliknutí na odeslání žádný.
 - Testovat telefon, e-mail, odvolání souhlasu, další kartu a mobilní šířku 375 px.
 - Testy `tests/analytics.spec.ts` mockují Google tag i API; ověřují chování klienta, nikoli doručení do skutečné služby GA4. Spustit s `PUBLIC_GA_MEASUREMENT_ID=G-TEST123 npx playwright test tests/analytics.spec.ts`.
+
+
+## Produkční ověření 14. 11. 2026
+
+Nasazeno na bru-tech.cz přes Worker vojta-bruna-web, finální verze `73131a78-87e4-420a-bd41-41bd89fa182e` (zdrojový commit `89b3825`). Veřejné měřicí ID je součástí sestavení a lze ho přepsat build proměnnou.
+
+- Živý formulář přijal jednu označenou poptávku „TEST GA4 - nevyřizovat“ a zobrazil potvrzení úspěchu. Test poslal běžný e-mail provozovateli a potvrzení na testovací kontakt; nešlo o obchodní poptávku.
+- V GA4 Realtime služby 564331524 byla viditelná 1 událost `generate_lead`, současně 1 klíčová událost; rozkliknutý `form_name` měl hodnotu `contact` s počtem 1.
+- Parametr `page_location` v GA4 obsahoval testovací URL s `utm_source=codex_qa`, `utm_medium=test`, `utm_campaign=ga4_live_20261114`. Zpracování zdrojových dimenzí běžných akvizičních přehledů má zpoždění; při testu nebylo vydáváno za ověřené.
+- Při první verzi živý Google tag poslal dva page_view při jediném načtení. Odstraněno ruční posílání page_view, tag jej nyní posílá přes config. Závěrečná návštěva `utm_campaign=ga4_final_20261114` prokazatelně odeslala právě jeden požadavek collect s `en=page_view`, `tid=G-7NBRFN0CR5` a úplnou testovací UTM URL.
+- Produkční build, 19 unit testů a 6 testů v Chrome prošly. Typová kontrola bez chyb. Prohlížečové testy ověřily souhlas, odmítnutí, odvolání, URL filtraci, kontakt a konverzi při úspěchu oproti chybě API.
+- Při nasazení zachována mezitím sloučená hlavní větev s CRM připomínkami. Její nutná aditivní migrace 0002 byla aplikována na produkční brutech-crm před finálním nasazením.
+
+Testovací návštěvy `codex_qa / test` ani testovací poptávku nezahrnovat do výsledků skutečných kampaní. Produktový formulář používá stejnou funkci trackLead; samostatná skutečná produktová poptávka nebyla odesílána.
+
+PR #43 obsahuje nasazené změny; do jeho sloučení nejsou na hlavní větvi. Další nasazení samotné hlavní větve by analytiku odstranilo.
