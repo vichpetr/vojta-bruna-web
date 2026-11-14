@@ -1,0 +1,34 @@
+---
+const id = import.meta.env.PUBLIC_GA_MEASUREMENT_ID ?? 'G-7NBRFN0CR5';
+const configured = /^G-[A-Z0-9]+$/.test(id);
+---
+{configured && (
+  <div data-analytics-root data-measurement-id={id}>
+    <section data-analytics-banner hidden aria-labelledby="analytics-title" class="analytics-banner">
+      <h2 id="analytics-title">Pomůžete nám zlepšit web?</h2>
+      <p>Se souhlasem používáme Google Analytics k měření návštěvnosti, zdrojů kampaní a zájmu o naše služby. Volbu můžete kdykoli změnit. <a href="/ochrana-osobnich-udaju/#analytika">Podrobnosti o měření</a></p>
+      <div class="analytics-actions">
+        <button type="button" data-analytics-reject>Odmítnout analytiku</button>
+        <button type="button" data-analytics-accept>Povolit analytiku</button>
+      </div>
+    </section>
+    <button type="button" data-analytics-settings hidden class="analytics-settings">Nastavení analytiky</button>
+  </div>
+)}
+<script>
+  import { initializeAnalytics } from '../lib/analytics';
+  const root = document.querySelector<HTMLElement>('[data-analytics-root]');
+  if (root?.dataset.measurementId) initializeAnalytics(root.dataset.measurementId);
+</script>
+<style>
+  [hidden] { display: none !important; }
+  .analytics-banner { position: fixed; z-index: 100; bottom: 3.75rem; left: 1rem; right: 1rem; max-width: 38rem; max-height: 70dvh; overflow-y: auto; padding: 1.5rem; background: white; color: #0f172a; border: 1px solid #64748b; border-radius: 12px; }
+  h2 { font-weight: 700; font-size: 1.25rem; margin-bottom: .5rem; }
+  p { font-size: .9375rem; line-height: 1.6; }
+  a { text-decoration: underline; text-underline-offset: 3px; color: #9a3412; }
+  .analytics-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.25rem; }
+  button { min-height: 44px; padding: .625rem 1rem; border-radius: 6px; cursor: pointer; background: #fff7ed; color: #9a3412; border: 1px solid #9a3412; font-weight: 600; }
+  button:hover { background: #ffedd5; }
+  button:focus-visible, a:focus-visible { outline: 3px solid #0f172a; outline-offset: 3px; }
+  .analytics-settings { position: fixed; z-index: 99; bottom: .75rem; left: 1rem; font-size: .8125rem; }
+</style>

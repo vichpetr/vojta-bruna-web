@@ -69,6 +69,7 @@ declare module 'cloudflare:workers' {
 }
 
 interface ImportMetaEnv {
+  readonly PUBLIC_GA_MEASUREMENT_ID?: string;
   readonly SMTP_HOST?: string;
   readonly SMTP_PORT?: string;
   readonly SMTP_USER?: string;
