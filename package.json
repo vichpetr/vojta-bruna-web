@@ -8,7 +8,7 @@
     "preview": "npm run build && wrangler dev",
     "astro": "astro",
     "deploy": "npm run build && wrangler deploy",
-    "cf-typegen": "wrangler types",
+    "cf-typegen": "wrangler types src/worker-bindings.d.ts --env-interface WorkerBindings --include-runtime false --include-main-module false --strict-vars false",
     "test:unit": "node --test --experimental-strip-types tests-unit/*.test.ts",
     "db:migrate:local": "wrangler d1 migrations apply brutech-crm --local",
     "db:migrate:remote": "wrangler d1 migrations apply brutech-crm --remote"

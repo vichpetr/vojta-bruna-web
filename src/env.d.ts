@@ -1,6 +1,6 @@
 /// <reference types="astro/client" />
 
-type Env = {
+type Env = WorkerBindings & {
   /** SMTP server of the sending mailbox (wrangler.jsonc vars; default smtp.seznam.cz). */
   SMTP_HOST?: string;
   /** 465 (TLS) or 587 (STARTTLS); default 465. */

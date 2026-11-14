@@ -1,5 +1,7 @@
 {
   "name": "vojta-bruna-web",
+  "main": "./src/worker.ts",
+  "triggers": { "crons": ["0 7 * * *"] },
   "compatibility_date": "2025-09-27",
   "compatibility_flags": [
     "global_fetch_strictly_public",
@@ -13,7 +15,9 @@
     // Administrace: kdo se smí vždy přihlásit přes Seznam (další uživatele přidáte v /admin/uzivatele).
     // Secrets: SEZNAM_CLIENT_ID, SEZNAM_CLIENT_SECRET, SESSION_SECRET (wrangler secret put).
     "ADMIN_EMAILS": "petr.vich@bru-tech.cz, vojtech.bruna@bru-tech.cz",
-    "ADMIN_DOMAIN": "bru-tech.cz"
+    "ADMIN_DOMAIN": "bru-tech.cz",
+    "REMINDER_EMAILS_ENABLED": "true",
+    "REMINDER_EMAIL_TO": "petr.vich@bru-tech.cz, vojtech.bruna@bru-tech.cz"
   },
   // Administrace a CRM (/admin). Migrace v migrations/: npx wrangler d1 migrations apply brutech-crm --remote
   "d1_databases": [
@@ -26,6 +30,26 @@
   ],
   "observability": {
     "enabled": true
+  },
+  "env": {
+    "preview": {
+      "name": "vojta-bruna-web-preview",
+      "workers_dev": true,
+      "routes": [],
+      "triggers": { "crons": [] },
+      "vars": {
+        "ADMIN_DOMAIN": "bru-tech.cz",
+        "ADMIN_EMAILS": "petr.vich@bru-tech.cz, vojtech.bruna@bru-tech.cz",
+        "REMINDER_EMAILS_ENABLED": "false",
+        "REMINDER_EMAIL_TO": ""
+      },
+      "d1_databases": [{
+        "binding": "DB",
+        "database_name": "brutech-crm-preview",
+        "database_id": "a51f0a3f-96fd-49a8-b7ec-448a76a15471",
+        "migrations_dir": "migrations"
+      }]
+    }
   },
   "$schema": "node_modules/wrangler/config-schema.json"
 }
