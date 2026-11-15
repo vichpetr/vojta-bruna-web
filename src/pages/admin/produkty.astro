@@ -203,10 +203,11 @@ const fieldCls = 'w-full min-w-0 border-0 bg-transparent px-3 py-2 tabular-nums 
     editTable(host('t-drawers'), config.arcan.drawers as any[], [
       { key: 'name', label: 'Název' },
       { key: 'size', label: 'Rozměr' },
+      { key: 'units', label: 'Pozice (malá = 1)', type: 'num', step: '1' },
       { key: 'price', label: 'Cena Kč', type: 'num', step: '100' },
       { key: 'kg', label: 'Hmotnost kg', type: 'num', step: '0.5' },
       { key: 'h', label: 'Montáž h', type: 'num', step: '0.25' },
-    ], { onChange: markDirty, newRow: () => ({ id: newId('d'), name: 'Nová zásuvka', size: '', price: 0, kg: 0, h: 0.5 }) });
+    ], { onChange: markDirty, newRow: () => ({ id: newId('d'), name: 'Nová zásuvka', size: '', units: 0, price: 0, kg: 0, h: 0.5 }) });
     editTable(host('t-equip'), config.arcan.equip as any[], [
       { key: 'name', label: 'Vybavení' },
       { key: 'price', label: 'Cena Kč', type: 'num', step: '100' },
