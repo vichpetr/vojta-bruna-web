@@ -1,4 +1,7 @@
 ---
+import { getDb } from '../lib/admin/db';
+import { publicIntakeEnabled } from '../lib/admin/settings';
+const intakeEnabled = await publicIntakeEnabled(getDb());
 import { TURNSTILE_SITE_KEY } from '../lib/turnstile';
 
 interface QuoteOption {
@@ -51,6 +54,11 @@ const optional = '<span class="text-slate-500 normal-case tracking-normal">(nepo
           ))}
         </ol>
 
+        {intakeEnabled && <p class="mb-8 text-slate-700">
+          Vyberte si hmotnost, barvu a u ARCANu i vybavení v
+          <a href={`/konfigurator/?produkt=${productId === 'arcan' ? 'arcan' : 'zavazi'}`} class="font-semibold text-orange-800 underline underline-offset-4 hover:text-orange-900">konfigurátoru poptávky</a>.
+        </p>}
+
         <p class="text-slate-600 leading-relaxed">
           Raději mluvíte? Zavolejte Vojtěchu Brůnovi na
           <a href="tel:+420776023295" class="text-orange-800 font-semibold underline underline-offset-4 hover:text-orange-900">+420 776 023 295</a>
@@ -62,7 +70,7 @@ const optional = '<span class="text-slate-500 normal-case tracking-normal">(nepo
       <div class="relative bg-white border border-slate-200 rounded-2xl p-8 lg:p-10">
         <div class="absolute inset-0 bg-gradient-to-br from-orange-500/5 to-amber-500/5 rounded-2xl"></div>
 
-        <form id="quote-form" novalidate class="relative space-y-6" data-product={productId}>
+        <form data-intake-enabled={intakeEnabled ? 'true' : 'false'} id="quote-form" novalidate class="relative space-y-6" data-product={productId}>
           <div class="absolute left-[-9999px] top-0 w-px h-px overflow-hidden" aria-hidden="true">
             <label for="quote-website">Toto pole nevyplňujte</label>
             <input type="text" id="quote-website" name="website" tabindex="-1" autocomplete="off" />
@@ -174,12 +182,16 @@ const optional = '<span class="text-slate-500 normal-case tracking-normal">(nepo
                 aria-describedby="quote-error-gdpr"
                 class="mt-1 w-5 h-5 shrink-0 rounded border border-slate-300 bg-white accent-orange-500 focus:ring-2 focus:ring-orange-500/20 aria-[invalid=true]:border-red-500 aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-red-500/40"
               />
-              <label for="quote-gdpr" class="text-slate-600 text-sm leading-relaxed">
+              <label for="quote-gdpr" class="text-slate-600 text-sm leading-relaxed">{intakeEnabled ? <>
+                Beru na vědomí zpracování osobních údajů za účelem
+                vyřízení této poptávky a vedení v interním CRM. Podrobnosti v
+                <a href="/ochrana-osobnich-udaju/" target="_blank" class="text-orange-700 underline underline-offset-4">zásadách ochrany osobních údajů</a>.
+              </> : <>
                 Souhlasím se zpracováním osobních údajů (jméno, e-mail, telefon, firma) za účelem
                 vyřízení této poptávky. Údaje nebudou předány třetím stranám ani
                 použity k marketingovým účelům. Více v
                 <a href="/ochrana-osobnich-udaju/" target="_blank" class="text-orange-700 underline underline-offset-4">zásadách ochrany osobních údajů</a>.
-              </label>
+              </>}</label>
             </div>
             <p id="quote-error-gdpr" class="hidden text-red-600 text-sm mt-2"></p>
           </div>
@@ -207,7 +219,9 @@ const optional = '<span class="text-slate-500 normal-case tracking-normal">(nepo
 </section>
 
 <script>
-  import { trackLead } from '../lib/analytics';
+  import { trackLead, readConsent } from '../lib/analytics';
+  import { readAttribution } from '../scripts/attribution';
+  let submissionId = crypto.randomUUID();
   const form = document.getElementById('quote-form') as HTMLFormElement | null;
   const button = document.getElementById('quote-submit') as HTMLButtonElement | null;
   const label = document.getElementById('quote-submit-label');
@@ -504,6 +518,9 @@ const optional = '<span class="text-slate-500 normal-case tracking-normal">(nepo
       deliveryDate: String(data.get('deliveryDate') ?? ''),
       message: String(data.get('message') ?? ''),
       gdpr: data.get('gdpr') !== null,
+      submissionId: form.dataset.intakeEnabled === 'true' ? submissionId : undefined,
+      analyticsConsent: form.dataset.intakeEnabled === 'true' && readConsent() === 'granted',
+      attribution: form.dataset.intakeEnabled === 'true' ? readAttribution() : null,
       website: String(data.get('website') ?? ''),
       elapsedMs: Date.now() - renderedAt,
       turnstileToken: String(data.get('cf-turnstile-response') ?? ''),
@@ -518,7 +535,7 @@ const optional = '<span class="text-slate-500 normal-case tracking-normal">(nepo
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
-      const result = (await response.json().catch(() => ({}))) as { error?: string };
+      const result = (await response.json().catch(() => ({}))) as { error?: string; preview?: boolean };
 
       if (!response.ok) {
         throw new Error(result.error ?? 'Poptávku se nepodařilo odeslat.');
@@ -526,13 +543,14 @@ const optional = '<span class="text-slate-500 normal-case tracking-normal">(nepo
 
       trackLead('product_quote');
       form.reset();
+      submissionId = crypto.randomUUID();
       fields.forEach((field) => setError(field, ''));
       if (itemsEl) {
         itemsEl.replaceChildren();
         addItem();
       }
       showStatus(
-        'Děkujeme, vaše poptávka byla odeslána. Potvrzení jsme vám zaslali e-mailem a ozveme se do dvou pracovních dnů.',
+        result.preview ? 'Testovací poptávka je uložená v preview CRM. E-maily se z preview neposílají.' : 'Děkujeme, poptávku jsme přijali. Ozveme se do dvou pracovních dnů.',
         'success',
       );
     } catch (error) {

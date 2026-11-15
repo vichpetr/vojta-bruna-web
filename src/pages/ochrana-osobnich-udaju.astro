@@ -40,15 +40,20 @@ import Footer from '../components/Footer.astro';
           <section>
             <h2 class="text-2xl font-bold text-slate-900 mb-3">Jaké údaje a proč zpracováváme</h2>
             <p>
-              Přes kontaktní formulář a formulář cenové nabídky zpracováváme jméno, e-mail, telefon
-              (nepovinně), název firmy, text poptávky a u cenové nabídky též množství a požadované
-              datum dodání. Údaje použijeme výhradně k vyřízení vaší poptávky a komunikaci s vámi.
-              K marketingovým účelům je nepoužíváme.
+              Přes kontaktní formulář, produktový formulář a konfigurátor zpracováváme jméno,
+              e-mail, nepovinný telefon, firmu a IČO, text poptávky, konfiguraci produktu, množství
+              a požadovaný termín. Poptávky ukládáme do interního CRM a zasíláme e-mailem.
+              V CRM vedeme stav vyřízení, nabídky, poznámky a připomínky. Přístup mají pověření pracovníci.
+              Kontakty z poptávek nepoužíváme k rozesílání reklam.
             </p>
             <p class="mt-2">
-              Právním základem je váš souhlas (čl. 6 odst. 1 písm. a) GDPR), který udělíte zaškrtnutím
-              políčka u formuláře. Poskytnutí údajů je dobrovolné, bez jména a e-mailu však nelze poptávku
-              vyřídit.
+              Poptávku fyzické osoby vyřizujeme za účelem opatření před uzavřením smlouvy na její žádost
+              (čl. 6 odst. 1 písm. b) GDPR). Při komunikaci se zástupcem firmy a při uchování uzavřené
+              neúspěšné poptávky vycházíme z oprávněného zájmu na obchodní komunikaci, dohledání
+              předchozího jednání na žádost zákazníka a ochraně práv (čl. 6 odst. 1 písm. f) GDPR).
+              Proti tomuto zpracování můžete vznést námitku. Jméno a e-mail potřebujeme pro odpověď;
+              ostatní označené údaje jsou nepovinné. Potvrzení seznámení se zásadami ve formuláři
+              není souhlas s analytikou ani reklamou.
             </p>
           </section>
 
@@ -57,21 +62,25 @@ import Footer from '../components/Footer.astro';
             <p>Údaje nepředáváme třetím stranám k jejich vlastním účelům. K provozu webu využíváme zpracovatele:</p>
             <ul class="list-disc pl-6 mt-2 space-y-1">
               <li>Seznam.cz, a.s. – doručení poptávky do naší e-mailové schránky a odeslání potvrzení vám,</li>
-              <li>Cloudflare, Inc. – hosting webu a ochrana formulářů proti robotům (Cloudflare Turnstile).</li>
+              <li>Cloudflare, Inc. – hosting webu, databáze interního CRM (D1) a ochrana formulářů proti robotům (Cloudflare Turnstile).</li>
             </ul>
             <p class="mt-2">
-              Cloudflare může údaje zpracovávat i mimo EU; předání se řídí standardními smluvními doložkami
-              nebo rozhodnutím Evropské komise o odpovídající ochraně.
+              Cloudflare může údaje zpracovávat i mimo EU. Jeho podmínky předání a standardní smluvní
+              doložky jsou dostupné v <a href="https://www.cloudflare.com/cloudflare-customer-dpa/" class="text-orange-700 underline underline-offset-4">dodatku o zpracování údajů Cloudflare (zejména část 6)</a>.
+              Informace o použitých zárukách a jejich kopii si můžete vyžádat na info@bru-tech.cz.
             </p>
           </section>
 
           <section>
             <h2 class="text-2xl font-bold text-slate-900 mb-3">Doba uložení</h2>
             <p>
-              Poptávku a související komunikaci uchováváme po dobu jejího vyřízení a následně nejdéle
-              3 roky pro případ navazující spolupráce nebo uplatnění právních nároků. Dojde-li k uzavření
-              smlouvy, řídí se doba uložení smlouvou a právními předpisy o účetnictví a daních. Souhlas
-              můžete kdykoli odvolat, údaje pak smažeme.
+              Údaje uchováváme po dobu vyřízení poptávky. Neúspěšné poptávky a související
+              komunikaci uchováváme nejdéle 12 měsíců od jejich uzavření. V CRM se uzavřením rozumí
+              označení poptávky jako odmítnuté; po uplynutí této doby se poptávka, její historie
+              a související nepřijaté nabídky automaticky odstraní. U e-mailových kopií zajišťujeme
+              výmaz samostatně. Přijaté zakázky, související zákaznické záznamy a doklady uchováváme
+              podle účelu smluvního vztahu a příslušných právních povinností. Údaje potřebné
+              pro konkrétní právní nárok se řeší samostatně v nezbytném rozsahu a po nezbytnou dobu.
             </p>
           </section>
 
@@ -89,6 +98,13 @@ import Footer from '../components/Footer.astro';
               Analytické cookies nastavujeme na 180 dnů. Volbu souhlasu ukládáme v prohlížeči
               na 180 dnů. Souhlas můžete odvolat přes tlačítko „Nastavení analytiky“; měření se
               zastaví a analytické cookies tohoto webu odstraníme. Odmítnutí neomezuje funkce webu.
+              Zdroj návštěvy (označení kampaně a sledovacího odkazu) ukládáme do sessionStorage
+              jen po povolení analytiky, nejdéle na 30 minut nebo do zavření karty. Při odeslání
+              poptávky můžeme se stejným souhlasem uložit první a poslední zdroj do CRM pro
+              vyhodnocení kampaně. Neukládáme reklamní identifikátory gclid/fbclid ani celé adresy
+              obsahující jiné parametry. Po odvolání souhlasu se zdroj v prohlížeči smaže;
+              odstranění dříve uložené atribuce z CRM můžete požadovat na info@bru-tech.cz.
+              Poptávku lze odeslat i bez analytiky. Atribuci v CRM uchováváme nejdéle 12 měsíců.
               Reklamní personalizaci nezapínáme. Další informace poskytuje
               <a href="https://policies.google.com/privacy" class="text-orange-700 underline underline-offset-4">ochrana soukromí Google</a>.
             </p>

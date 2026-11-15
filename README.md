@@ -317,6 +317,28 @@ this hostname before authenticated browser review. Never copy customer data into
 
 ```sh
 npx wrangler d1 migrations apply brutech-crm-preview --env preview --remote
-CLOUDFLARE_ENV=preview npm run build
+npm run build:preview
 npx wrangler deploy --env preview
 ```
+
+### Configurator and web inquiry intake (BT-ADM-17/18/21)
+
+`/konfigurator/` offers weights, colors and ARCAN equipment without public prices.
+All public forms save inquiries in CRM before sending mail. Repeated submissions
+with the same UUID are idempotent. Mail failures do not discard saved inquiries.
+Preview stores synthetic inquiries in its separate D1 database and never sends mail
+(`CONTACT_EMAILS_ENABLED=false`). `npm run build:preview` uses Cloudflare's public
+Turnstile test sitekey, separately from the production build.
+
+Before merging/deploying to production, apply `0003_web_intake_retention.sql` to
+production D1. Preview migrations use the existing command above. New analytics
+consent v2 covers consent-based campaign attribution to CRM; inquiries work when
+analytics is declined. The daily cron also removes rejected inquiries after
+12 months and expires CRM attribution. See [CRM privacy and operations](docs/crm-privacy.md)
+for exact retention scope, legal source limitations and mailbox cleanup.
+
+## Zveřejnění nových poptávek (MR 46)
+
+V `/admin/produkty` je samostatný přepínač **Zapnout nový konfigurátor a příjem poptávek do CRM**. Ukládá klíč `public_intake` do D1 `settings` včetně historie a autora. Chybějící, neplatná nebo nedostupná hodnota znamená vypnuto. Každé prostředí má vlastní nastavení. Preview i produkce začínají původní verzí; zapnutí je ruční až po dokončení konfigurace.
+
+Vypnuto: původní formuláře a SMTP příjem bez CRM, žádný odkaz na konfigurátor, `/konfigurator/` přesměruje na kontakt a přímé API podání konfigurátoru vrátí 404. Zapnuto: konfigurátor, CRM intake a souhlasem podmíněná atribuce. Vypnutí zachová existující CRM záznamy. Stránky s formuláři jsou vykreslené za běhu s `Cache-Control: no-store`, aby změna platila bez rebuildu. Ostatní veřejné právní/SEO úpravy MR nejsou přepínačem skryté. Konfigurátor není v sitemapě. Preview nadále neposílá e-maily v obou režimech.

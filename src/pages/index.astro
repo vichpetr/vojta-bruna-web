@@ -1,4 +1,6 @@
 ---
+export const prerender = false;
+Astro.response.headers.set('Cache-Control', 'no-store');
 import Layout from '../layouts/Layout.astro';
 import Navbar from '../components/Navbar.astro';
 import Hero from '../components/Hero.astro';
@@ -14,7 +16,7 @@ import Contact from '../components/Contact.astro';
 import Footer from '../components/Footer.astro';
 ---
 
-<Layout title="BRUTECH – Svařování a zámečnictví | Vojtěch Brůna, Vysoké Mýto">
+<Layout title="BRUTECH – Svařování a zámečnictví | Vysoké Mýto">
 	<Navbar />
 	<main>
 		<Hero />
