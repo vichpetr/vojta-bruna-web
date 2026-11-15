@@ -80,3 +80,11 @@ test('popis konfigurace', () => {
     'ARCAN 1 200 kg, Zelená John Deere, 4× zásuvka Střední, Svěrák na výsuvu',
   );
 });
+
+test('saved drawer types retain confirmed capacities after normalization', () => {
+  const legacy = JSON.parse(JSON.stringify(config));
+  for (const d of legacy.arcan.drawers) delete d.units;
+  assert.deepEqual(normalizeConfig(legacy).arcan.drawers.map((d) => d.units), [1, 2, 4]);
+  legacy.arcan.drawers.push({ id: 'custom', name: 'Nepotvrzená' });
+  assert.equal(normalizeConfig(legacy).arcan.drawers.at(-1)?.units, 0);
+});

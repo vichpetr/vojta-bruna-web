@@ -5,8 +5,8 @@ import Footer from '../components/Footer.astro';
 import { TURNSTILE_SITE_KEY } from '../lib/turnstile';
 import { getDb, parseJson } from '../lib/admin/db';
 import { publicIntakeEnabled, loadPricing } from '../lib/admin/settings';
-import { KIND_PRODUCT, siteColorFor } from '../lib/configurator';
-import { WEIGHTS, allowedWeights, defaultPricingConfig, type PricingConfig } from '../lib/pricing';
+import { KIND_PRODUCT, siteColorFor, publicWeights } from '../lib/configurator';
+import { WEIGHTS, defaultPricingConfig, type PricingConfig } from '../lib/pricing';
 
 export const prerender = false;
 
@@ -31,15 +31,15 @@ try {
 const q = Astro.url.searchParams;
 const product = (q.get('produkt') ?? sourcePreset?.product) === 'arcan' ? 'arcan' : 'zavazi';
 const weightParam = Number(q.get('hmotnost') ?? sourcePreset?.weight);
-const weights = allowedWeights(config, product);
+const weights = publicWeights(config, product);
 const weight = weights.includes(weightParam) ? weightParam : (weights.includes(1000) ? 1000 : weights[0]);
 const colorParam = q.get('barva') ?? sourcePreset?.colorId ?? '';
 const colorId = config.colors.some((c) => c.id === colorParam) ? colorParam : (config.colors[0]?.id ?? '');
 
 const options = {
-  arcanWeights: allowedWeights(config, 'arcan'),
+  arcanWeights: publicWeights(config, 'arcan'),
   colors: config.colors.map((c) => ({ id: c.id, name: c.name, site: siteColorFor(c.name) })),
-  drawers: config.arcan.drawers.map((d) => ({ id: d.id, name: d.name, size: d.size })),
+  drawers: config.arcan.drawers.map((d) => ({ id: d.id, name: d.name, size: d.size, units: d.units })),
   equip: config.arcan.equip.map((e) => ({ id: e.id, name: e.name })),
   preset: { product, weight, colorId },
   productIds: KIND_PRODUCT,
@@ -76,9 +76,10 @@ const optional = '<span class="text-slate-500 normal-case tracking-normal">(nepo
               <label class="cursor-pointer rounded-xl border-2 border-slate-200 p-4 has-[:checked]:border-orange-500 has-[:checked]:bg-orange-50 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-orange-600">
                 <input type="radio" name="product" value="arcan" checked={product === 'arcan'} class="sr-only" />
                 <span class="block font-bold text-slate-900">ARCAN</span>
-                <span class="text-sm text-slate-600">závaží s mobilní dílnou, do {config.arcan.max.toLocaleString('cs-CZ')} kg</span>
+                <span class="text-sm text-slate-600">závaží s mobilní dílnou, 1 500 kg</span>
               </label>
             </div>
+            <p class="mt-4 text-sm text-slate-600">Uchycení do tříbodového závěsu traktoru. Kompatibilitu ověříme podle typu stroje a kategorie závěsu; uveďte je prosím do poznámky.</p>
             <div class="grid sm:grid-cols-[1fr_1.5fr_0.8fr] gap-5 mt-6">
               <div>
                 <label for="konf-weight" class={labelClass}>Hmotnost</label>
@@ -102,7 +103,7 @@ const optional = '<span class="text-slate-500 normal-case tracking-normal">(nepo
           <fieldset id="konf-arcan" class="bg-white border border-slate-200 rounded-2xl p-6 md:p-8" hidden={product !== 'arcan'}>
             <legend class="sr-only">Výbava ARCANu</legend>
             <h2 class="text-xl font-bold text-slate-900 mb-1">2. Zásuvky a vybavení</h2>
-            <p class="text-slate-600 mb-5">Počet a velikost zásuvek i vybavení upravíme podle vašeho stroje. Zvolte, co chcete mít.</p>
+            <p class="text-slate-600 mb-5">Kapacita odpovídá 4 středním zásuvkám. Jednu střední nahradí 2 malé, jednu velkou 2 střední. Velikosti lze kombinovat.</p>
             <h3 class="text-sm uppercase tracking-wider text-slate-500 font-semibold mb-3">Zásuvky</h3>
             <div class="grid gap-2">
               {config.arcan.drawers.map((d) => (
@@ -112,6 +113,8 @@ const optional = '<span class="text-slate-500 normal-case tracking-normal">(nepo
                 </label>
               ))}
             </div>
+            <p id="konf-capacity" class="mt-3 text-sm text-slate-600" aria-live="polite"></p>
+            <p class="mt-4 text-sm text-slate-600">Napájení z elektroinstalace traktoru, typicky 12/24 V podle stroje. Samostatnou baterii nenabízíme. Konkrétní tříbodové uchycení ověříme podle vašeho traktoru; jeho typ uveďte do poznámky. Dodání a doprava po domluvě.</p>
             <h3 class="text-sm uppercase tracking-wider text-slate-500 font-semibold mt-6 mb-3">Vybavení</h3>
             <div class="grid sm:grid-cols-2 gap-2">
               {config.arcan.equip.map((e) => (
@@ -174,11 +177,12 @@ const optional = '<span class="text-slate-500 normal-case tracking-normal">(nepo
 <script>
   import { trackLead, readConsent } from '../lib/analytics';
   import { readAttribution } from '../scripts/attribution';
+  import { drawerCapacityValid, ARCAN_DRAWER_CAPACITY } from '../lib/configurator';
 
   type Options = {
     arcanWeights: number[];
     colors: { id: string; name: string; site: string }[];
-    drawers: { id: string; name: string; size: string }[];
+    drawers: { id: string; name: string; size: string; units: number }[];
     equip: { id: string; name: string }[];
     productIds: Record<'zavazi' | 'arcan', string>;
   };
@@ -210,6 +214,12 @@ const optional = '<span class="text-slate-500 normal-case tracking-normal">(nepo
     Array.from(weightEl.options).forEach((o) => (o.disabled = s.product === 'arcan' && !opts.arcanWeights.includes(Number(o.value))));
     if (s.product === 'arcan' && !opts.arcanWeights.includes(s.weight)) weightEl.value = String(opts.arcanWeights.at(-1) ?? '');
     const st = state();
+    const drawerInputs = Array.from(form.querySelectorAll<HTMLInputElement>('[data-drawer]'));
+    drawerInputs.forEach((el) => el.setCustomValidity(''));
+    const validCapacity = drawerCapacityValid(opts.drawers, st.drawers);
+    if (st.product === 'arcan' && !validCapacity) drawerInputs[0]?.setCustomValidity('Zvolená sestava překračuje kapacitu zásuvek. Uberte zásuvky.');
+    const used = opts.drawers.reduce((n, d) => n + (st.drawers[d.id] ?? 0) * d.units, 0);
+    document.getElementById('konf-capacity')!.textContent = `Obsazeno ${used} z ${ARCAN_DRAWER_CAPACITY} pozic malé zásuvky.${validCapacity ? '' : ' Uberte zásuvky; tato kombinace se nevejde.'}`;
     const color = opts.colors.find((c) => c.id === st.colorId);
     const parts = [`${st.product === 'arcan' ? 'ARCAN' : 'Betonové závaží'} ${fmtKg(st.weight)}`, color?.name ?? ''];
     if (st.product === 'arcan') {

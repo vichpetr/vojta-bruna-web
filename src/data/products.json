@@ -11,7 +11,7 @@
     "metaDescription": "ARCAN je ocelové závaží na přední i zadní tříbodový závěs traktoru s mobilní dílnou, zdrojem světla a elektřiny a vodou. Poptejte cenovou nabídku.",
     "summary": "Robustní ocelové závaží na traktor, které je zároveň mobilní dílnou, zdrojem světla a elektřiny i zásobárnou vody. Nářadí, osvětlení a hygiena jsou vždy u stroje.",
     "description": "ARCAN je robustní svařené ocelové závaží pro traktor a další stroje s tříbodovým závěsem. V jedné konstrukci spojuje čtyři funkce: závaží, mobilní dílnu, zdroj světla a elektřiny a zásobárnu vody s možností mytí. Opravy, údržbu i běžnou práci tak zvládnete přímo u stroje, bez zajíždění do dílny.",
-    "highlights": ["Až 1 500 kg", "Přední i zadní tříbodový závěs", "Patent ČR udělen"],
+    "highlights": ["1 500 kg", "Přední i zadní tříbodový závěs", "Patent ČR udělen"],
     "ctaSecondary": { "label": "Co ARCAN umí", "href": "#funkce" },
     "og": {
       "image": "/images/og-arcan.jpg",
@@ -84,11 +84,11 @@
         "id": "zavazi",
         "title": "Závaží",
         "lead": "Vyvažuje stroj vpředu i vzadu.",
-        "description": "Celková hmotnost až 1 500 kg stabilizuje traktor při práci s těžkým nářadím na protilehlé straně. Stejnou konstrukci lze nasadit na přední i zadní tříbodový závěs.",
+        "description": "Celková hmotnost 1 500 kg stabilizuje traktor při práci s těžkým nářadím na protilehlé straně. Stejnou konstrukci lze nasadit na přední i zadní tříbodový závěs.",
         "points": [
-          "Celková hmotnost až 1 500 kg",
+          "Celková hmotnost 1 500 kg",
           "Nasazení na přední i zadní tříbodový závěs",
-          "Hmotnost závaží podle potřeby zákazníka",
+          "Odzkoušená varianta 1 500 kg",
           "Robustní svařená ocel"
         ]
       },
@@ -113,7 +113,7 @@
           "Osvětlení pracovního prostoru",
           "Rozvod elektřiny v terénu",
           "Napájení z elektroinstalace traktoru (12/24 V)",
-          "Měnič nebo generátor pro 230 V podle dostupného zdroje"
+          "Měnič pro 230 V podle elektroinstalace traktoru"
         ]
       },
       {
@@ -173,11 +173,11 @@
       },
       {
         "title": "Hmotnost závaží",
-        "description": "Až 1 500 kg, podle stroje, na který se ARCAN nasazuje, a podle práce, kterou s ním děláte."
+        "description": "Odzkoušená varianta 1 500 kg. Kompatibilitu ověříme podle vašeho stroje."
       },
       {
         "title": "Napájení",
-        "description": "Z elektroinstalace traktoru (12/24 V), případně s měničem nebo generátorem pro 230 V podle dostupného zdroje."
+        "description": "Z elektroinstalace traktoru (12/24 V), případně s měničem pro 230 V podle elektroinstalace traktoru. Samostatnou baterii nenabízíme."
       },
       {
         "title": "Barva a povrchová úprava",
@@ -186,11 +186,11 @@
     ],
     "specs": [
       { "label": "Stav", "value": "Funkční výrobek, hledáme první zákazníky" },
-      { "label": "Celková hmotnost", "value": "až 1 500 kg" },
+      { "label": "Celková hmotnost", "value": "1 500 kg" },
       { "label": "Uchycení", "value": "Přední i zadní tříbodový závěs" },
       { "label": "Konstrukce", "value": "Robustní svařená ocel" },
       { "label": "Zásuvky", "value": "Z obou stran, počet a velikost podle požadavku" },
-      { "label": "Napájení", "value": "12/24 V z traktoru, 230 V přes měnič nebo generátor" }
+      { "label": "Napájení", "value": "12/24 V z traktoru, 230 V přes měnič" }
     ],
     "protection": [
       { "label": "Patent ČR", "value": "Udělen" },
@@ -208,15 +208,15 @@
       },
       {
         "question": "Kolik ARCAN váží?",
-        "answer": "Celková hmotnost ARCANu je až 1 500 kg. Hmotnost závaží lze přizpůsobit stroji i způsobu práce."
+        "answer": "Celková hmotnost ARCANu je 1 500 kg. Aktuálně nabízíme odzkoušenou variantu 1 500 kg."
       },
       {
         "question": "Co lze u ARCANu přizpůsobit?",
-        "answer": "Počet a velikost zásuvek, jejich vybavení, dílenské vybavení (svěrák a pracovní plochu), modul vody a hygieny, hmotnost závaží, napájení a také barvu a povrchovou úpravu."
+        "answer": "Počet a velikost zásuvek, jejich vybavení, dílenské vybavení (svěrák a pracovní plochu), modul vody a hygieny, napájení a také barvu a povrchovou úpravu."
       },
       {
         "question": "Jak se ARCAN napájí?",
-        "answer": "Světla a rozvod elektřiny se napájejí z elektroinstalace traktoru (12/24 V). Podle dostupného zdroje lze doplnit měnič nebo generátor pro napětí 230 V."
+        "answer": "Světla a rozvod elektřiny se napájejí z elektroinstalace traktoru (12/24 V). Podle elektroinstalace traktoru lze doplnit měnič pro napětí 230 V. Samostatnou baterii nenabízíme."
       },
       {
         "question": "Kolik ARCAN stojí?",

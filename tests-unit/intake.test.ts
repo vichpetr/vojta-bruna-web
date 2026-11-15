@@ -28,7 +28,7 @@ function fixture() {
   return { sqlite, db };
 }
 const config = defaultPricingConfig();
-const arcan = { product: 'arcan', weight: 1000, colorId: config.colors[0].id, drawers: { d1: 1 }, equip: { e1: 1 } };
+const arcan = { product: 'arcan', weight: 1500, colorId: config.colors[0].id, drawers: { d1: 1 }, equip: { e1: 1 } };
 const payload = { name: 'Testovací zákazník', email: 'TEST@example.invalid', phone: '', message: 'Zadání', quote: { productName: 'ARCAN', company: 'Test', items: [{ quantity: 2, options: [['Hmotnost', '1000 kg']] as [string, string][] }], deliveryDate: '' } };
 
 test('configurator rejects unsupported weights, products, colors and invalid equipment', () => {
@@ -85,4 +85,12 @@ test('12 month retention removes rejected inquiries and related records, preserv
     sqlite.exec("UPDATE inquiries SET status='kontaktovano' WHERE number='fresh'");
     assert.equal(sqlite.prepare("SELECT closed_at FROM inquiries WHERE number='fresh'").get()!.closed_at, null);
   } finally { sqlite.close(); }
+});
+
+ test('public ARCAN only accepts tested weight and drawer capacity including mixed sizes', () => {
+  for (const drawers of [{ d1: 8 }, { d2: 4 }, { d3: 2 }, { d3: 1, d2: 1, d1: 2 }]) assert.ok(parseConfigurator({ ...arcan, drawers }, config));
+  for (const drawers of [{ d1: 9 }, { d2: 5 }, { d3: 3 }, { d3: 1, d2: 2, d1: 1 }]) assert.equal(parseConfigurator({ ...arcan, drawers }, config), null);
+  for (const weight of [500, 1000, 1400, 1600]) assert.equal(parseConfigurator({ ...arcan, weight }, config), null);
+  assert.equal(parseConfigurator({ ...arcan, equip: { e1: 2 } }, config), null);
+  for (let weight = 500; weight <= 2000; weight += 100) assert.ok(parseConfigurator({ ...arcan, product: 'zavazi', weight, drawers: {}, equip: {} }, config));
 });

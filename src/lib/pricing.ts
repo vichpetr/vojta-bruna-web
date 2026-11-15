@@ -51,6 +51,8 @@ export interface ComponentItem {
 }
 
 export interface DrawerType {
+  /** Kapacita v jednotkách malé zásuvky; 0 = nepotvrzený typ pro veřejný konfigurátor. */
+  units: number;
   id: string;
   name: string;
   size: string;
@@ -194,9 +196,9 @@ export function defaultPricingConfig(): PricingConfig {
       hSvar: 10,
       hOst: 6,
       drawers: [
-        { id: 'd1', name: 'Malá', size: '40 × 30 × 10 cm', price: 1800, kg: 8, h: 0.5 },
-        { id: 'd2', name: 'Střední', size: '60 × 40 × 15 cm', price: 2600, kg: 12, h: 0.75 },
-        { id: 'd3', name: 'Velká', size: '80 × 50 × 20 cm', price: 3600, kg: 18, h: 1 },
+        { id: 'd1', units: 1, name: 'Malá', size: '40 × 30 × 10 cm', price: 1800, kg: 8, h: 0.5 },
+        { id: 'd2', units: 2, name: 'Střední', size: '60 × 40 × 15 cm', price: 2600, kg: 12, h: 0.75 },
+        { id: 'd3', units: 4, name: 'Velká', size: '80 × 50 × 20 cm', price: 3600, kg: 18, h: 1 },
       ],
       equip: [
         { id: 'e1', name: 'Svěrák na výsuvu', price: 3500, kg: 15 },
@@ -263,7 +265,7 @@ export function normalizeConfig(raw: unknown): PricingConfig {
       ),
       drawers: list(
         arcanRaw.drawers,
-        (x, i) => ({ id: id(x.id, 'd', i), name: str(x.name), size: str(x.size), price: num(x.price), kg: num(x.kg), h: num(x.h) }),
+        (x, i) => ({ id: id(x.id, 'd', i), name: str(x.name), size: str(x.size), units: x.units === undefined ? (base.arcan.drawers.find((d) => d.id === x.id)?.units ?? 0) : num(x.units), price: num(x.price), kg: num(x.kg), h: num(x.h) }),
         base.arcan.drawers,
       ),
       equip: list(arcanRaw.equip, (x, i) => ({ id: id(x.id, 'e', i), name: str(x.name), price: num(x.price), kg: num(x.kg) }), base.arcan.equip),
