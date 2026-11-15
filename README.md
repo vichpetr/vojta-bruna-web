@@ -336,3 +336,9 @@ consent v2 covers consent-based campaign attribution to CRM; inquiries work when
 analytics is declined. The daily cron also removes rejected inquiries after
 12 months and expires CRM attribution. See [CRM privacy and operations](docs/crm-privacy.md)
 for exact retention scope, legal source limitations and mailbox cleanup.
+
+## Zveřejnění nových poptávek (MR 46)
+
+V `/admin/produkty` je samostatný přepínač **Zapnout nový konfigurátor a příjem poptávek do CRM**. Ukládá klíč `public_intake` do D1 `settings` včetně historie a autora. Chybějící, neplatná nebo nedostupná hodnota znamená vypnuto. Každé prostředí má vlastní nastavení. Preview i produkce začínají původní verzí; zapnutí je ruční až po dokončení konfigurace.
+
+Vypnuto: původní formuláře a SMTP příjem bez CRM, žádný odkaz na konfigurátor, `/konfigurator/` přesměruje na kontakt a přímé API podání konfigurátoru vrátí 404. Zapnuto: konfigurátor, CRM intake a souhlasem podmíněná atribuce. Vypnutí zachová existující CRM záznamy. Stránky s formuláři jsou vykreslené za běhu s `Cache-Control: no-store`, aby změna platila bez rebuildu. Ostatní veřejné právní/SEO úpravy MR nejsou přepínačem skryté. Konfigurátor není v sitemapě. Preview nadále neposílá e-maily v obou režimech.

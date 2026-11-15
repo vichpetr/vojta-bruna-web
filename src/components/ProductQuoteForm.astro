@@ -1,4 +1,7 @@
 ---
+import { getDb } from '../lib/admin/db';
+import { publicIntakeEnabled } from '../lib/admin/settings';
+const intakeEnabled = await publicIntakeEnabled(getDb());
 import { TURNSTILE_SITE_KEY } from '../lib/turnstile';
 
 interface QuoteOption {
@@ -51,10 +54,10 @@ const optional = '<span class="text-slate-500 normal-case tracking-normal">(nepo
           ))}
         </ol>
 
-        <p class="mb-8 text-slate-700">
+        {intakeEnabled && <p class="mb-8 text-slate-700">
           Vyberte si hmotnost, barvu a u ARCANu i vybavení v
           <a href={`/konfigurator/?produkt=${productId === 'arcan' ? 'arcan' : 'zavazi'}`} class="font-semibold text-orange-800 underline underline-offset-4 hover:text-orange-900">konfigurátoru poptávky</a>.
-        </p>
+        </p>}
 
         <p class="text-slate-600 leading-relaxed">
           Raději mluvíte? Zavolejte Vojtěchu Brůnovi na
@@ -67,7 +70,7 @@ const optional = '<span class="text-slate-500 normal-case tracking-normal">(nepo
       <div class="relative bg-white border border-slate-200 rounded-2xl p-8 lg:p-10">
         <div class="absolute inset-0 bg-gradient-to-br from-orange-500/5 to-amber-500/5 rounded-2xl"></div>
 
-        <form id="quote-form" novalidate class="relative space-y-6" data-product={productId}>
+        <form data-intake-enabled={intakeEnabled ? 'true' : 'false'} id="quote-form" novalidate class="relative space-y-6" data-product={productId}>
           <div class="absolute left-[-9999px] top-0 w-px h-px overflow-hidden" aria-hidden="true">
             <label for="quote-website">Toto pole nevyplňujte</label>
             <input type="text" id="quote-website" name="website" tabindex="-1" autocomplete="off" />
@@ -179,11 +182,16 @@ const optional = '<span class="text-slate-500 normal-case tracking-normal">(nepo
                 aria-describedby="quote-error-gdpr"
                 class="mt-1 w-5 h-5 shrink-0 rounded border border-slate-300 bg-white accent-orange-500 focus:ring-2 focus:ring-orange-500/20 aria-[invalid=true]:border-red-500 aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-red-500/40"
               />
-              <label for="quote-gdpr" class="text-slate-600 text-sm leading-relaxed">
+              <label for="quote-gdpr" class="text-slate-600 text-sm leading-relaxed">{intakeEnabled ? <>
                 Beru na vědomí zpracování osobních údajů za účelem
                 vyřízení této poptávky a vedení v interním CRM. Podrobnosti v
                 <a href="/ochrana-osobnich-udaju/" target="_blank" class="text-orange-700 underline underline-offset-4">zásadách ochrany osobních údajů</a>.
-              </label>
+              </> : <>
+                Souhlasím se zpracováním osobních údajů (jméno, e-mail, telefon, firma) za účelem
+                vyřízení této poptávky. Údaje nebudou předány třetím stranám ani
+                použity k marketingovým účelům. Více v
+                <a href="/ochrana-osobnich-udaju/" target="_blank" class="text-orange-700 underline underline-offset-4">zásadách ochrany osobních údajů</a>.
+              </>}</label>
             </div>
             <p id="quote-error-gdpr" class="hidden text-red-600 text-sm mt-2"></p>
           </div>
@@ -510,9 +518,9 @@ const optional = '<span class="text-slate-500 normal-case tracking-normal">(nepo
       deliveryDate: String(data.get('deliveryDate') ?? ''),
       message: String(data.get('message') ?? ''),
       gdpr: data.get('gdpr') !== null,
-      submissionId,
-      analyticsConsent: readConsent() === 'granted',
-      attribution: readAttribution(),
+      submissionId: form.dataset.intakeEnabled === 'true' ? submissionId : undefined,
+      analyticsConsent: form.dataset.intakeEnabled === 'true' && readConsent() === 'granted',
+      attribution: form.dataset.intakeEnabled === 'true' ? readAttribution() : null,
       website: String(data.get('website') ?? ''),
       elapsedMs: Date.now() - renderedAt,
       turnstileToken: String(data.get('cf-turnstile-response') ?? ''),

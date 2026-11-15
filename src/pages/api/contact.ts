@@ -3,7 +3,7 @@ import { env as workerEnv } from 'cloudflare:workers';
 import { WorkerMailer, type EmailOptions } from 'worker-mailer';
 import products from '../../data/products.json';
 import { getDb } from '../../lib/admin/db';
-import { loadPricing } from '../../lib/admin/settings';
+import { publicIntakeEnabled, loadPricing } from '../../lib/admin/settings';
 import { saveWebInquiry, type CrmInfo } from '../../lib/admin/intake';
 import { defaultPricingConfig, type CalcInput } from '../../lib/pricing';
 import { KIND_PRODUCT, parseConfigurator, configuratorSummary } from '../../lib/configurator';
@@ -429,7 +429,15 @@ ${button(`tel:${PHONE.replace(/\s/g, '')}`, `Zavolat: ${PHONE}`)}
   };
 }
 
-export const POST: APIRoute = async ({ request }) => {
+import { POST as legacyPost } from '../../lib/legacy-contact';
+
+export const POST: APIRoute = async (context) => {
+  const { request } = context;
+  if (!(await publicIntakeEnabled(getDb()))) {
+    const payload = await request.clone().json().catch(() => null);
+    if (payload?.configurator !== undefined) return json({ error: 'Konfigurátor není dostupný.' }, 404);
+    return legacyPost(context);
+  }
   const env: Partial<Env> = workerEnv;
   const smtp: SmtpConfig = {
     host: (env.SMTP_HOST ?? import.meta.env.SMTP_HOST ?? DEFAULT_SMTP_HOST).trim(),

@@ -4,13 +4,15 @@ import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
 import { TURNSTILE_SITE_KEY } from '../lib/turnstile';
 import { getDb, parseJson } from '../lib/admin/db';
-import { loadPricing } from '../lib/admin/settings';
+import { publicIntakeEnabled, loadPricing } from '../lib/admin/settings';
 import { KIND_PRODUCT, siteColorFor } from '../lib/configurator';
 import { WEIGHTS, allowedWeights, defaultPricingConfig, type PricingConfig } from '../lib/pricing';
 
 export const prerender = false;
 
 const db = getDb();
+Astro.response.headers.set('Cache-Control', 'no-store');
+if (!(await publicIntakeEnabled(db))) return Astro.redirect('/#kontakt', 302);
 let config: PricingConfig = defaultPricingConfig();
 let sourcePreset = null as { product?: string; weight?: number; colorId?: string } | null;
 try {

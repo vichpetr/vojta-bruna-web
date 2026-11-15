@@ -30,6 +30,7 @@ function capture() {
 
 export function initializeAttribution() {
   if (/^\/(admin|nabidka)(\/|$)/.test(location.pathname)) return;
+  if (!document.querySelector('[data-intake-enabled="true"], #konf-form')) return;
   capture();
   document.addEventListener('brutech:analytics-consent', capture);
 }

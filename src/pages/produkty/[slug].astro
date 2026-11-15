@@ -8,16 +8,11 @@ import products from '../../data/products.json';
 
 import { productImages, type ProductPhoto } from '../../lib/product-images';
 
-type Product = (typeof products)[number];
 
-export function getStaticPaths() {
-  return products.map((product) => ({
-    params: { slug: product.slug },
-    props: { product },
-  }));
-}
-
-const { product } = Astro.props as { product: Product };
+export const prerender = false;
+Astro.response.headers.set('Cache-Control', 'no-store');
+const product = products.find((p) => p.slug === Astro.params.slug);
+if (!product) return Astro.redirect('/404');
 
 const images = productImages[product.id];
 const photoClass = (photo: ProductPhoto) =>
