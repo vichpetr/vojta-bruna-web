@@ -1,0 +1,77 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Navbar from '../components/Navbar.astro';
+import Footer from '../components/Footer.astro';
+
+export const prerender = true;
+
+const links = [
+  { href: '/#sluzby', label: 'Služby', text: 'Svařování TIG/MIG, zámečnictví a konstrukce' },
+  { href: '/produkty/betonova-zavazi/', label: 'Betonová závaží', text: 'Závaží na traktor s CE' },
+  { href: '/#kontakt', label: 'Kontakt', text: 'Zavolejte nebo napište Vojtovi' },
+];
+---
+
+<Layout
+  title="Stránka nenalezena | BRUTECH"
+  description="Tahle stránka na webu BRUTECH neexistuje. Vraťte se na úvodní stranu nebo nás kontaktujte."
+  includeFaq={false}
+>
+  <Navbar />
+  <main class="relative overflow-hidden bg-gradient-to-b from-slate-50 via-white to-slate-50">
+    <div class="absolute inset-0 pointer-events-none" aria-hidden="true">
+      <div class="absolute -top-24 right-0 w-[36rem] h-[36rem] rounded-full bg-orange-500/10 blur-3xl"></div>
+      <div class="absolute bottom-0 -left-24 w-[28rem] h-[28rem] rounded-full bg-sky-500/10 blur-3xl"></div>
+    </div>
+
+    <section class="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-36 pb-24 text-center" aria-labelledby="nenalezeno-title">
+      <p class="flex w-fit mx-auto items-center gap-2 bg-gradient-to-r from-orange-500/10 to-amber-500/10 border border-orange-500/20 rounded-full px-4 py-2 mb-8 text-orange-700 uppercase tracking-wider text-sm font-medium">
+        Chyba 404 · Stránka nenalezena
+      </p>
+
+      <div class="relative block w-fit mx-auto" aria-hidden="true">
+        <span class="block text-[9rem] sm:text-[13rem] md:text-[16rem] font-extrabold leading-none tracking-tighter bg-gradient-to-br from-slate-300 to-slate-100 bg-clip-text text-transparent select-none">404</span>
+        <svg class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-3/4" viewBox="0 0 400 60" fill="none">
+          <path d="M8 34 L110 34 L128 22 L146 44 L164 20 L182 46 L200 18 L218 48 L236 22 L254 44 L272 24 L290 34 L392 34" stroke="url(#spark)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+          <defs>
+            <linearGradient id="spark" x1="0" y1="0" x2="400" y2="0" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#0ea5e9" />
+              <stop offset="0.5" stop-color="#f97316" />
+              <stop offset="1" stop-color="#0ea5e9" />
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+
+      <h1 id="nenalezeno-title" class="mt-2 text-4xl md:text-6xl font-bold text-slate-900 leading-tight">
+        Tady nám{' '}
+        <span class="bg-gradient-to-r from-orange-600 to-amber-500 bg-clip-text text-transparent">praskl svár.</span>
+      </h1>
+      <p class="mt-6 max-w-2xl mx-auto text-lg md:text-xl text-slate-700 leading-relaxed">
+        Stránka, kterou hledáte, se nám někde v dílně odlomila, nebo ji nikdo nikdy nepřivařil.
+        Zkontrolujte adresu, nebo se vraťte tam, kde všechno drží.
+      </p>
+
+      <div class="mt-10 flex flex-wrap justify-center gap-4">
+        <a href="/" class="bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-slate-900 px-8 py-4 rounded-xl transition-all font-bold shadow-xl shadow-orange-500/25 hover:shadow-2xl hover:shadow-orange-500/40 hover:-translate-y-0.5">
+          Zpět na úvodní stranu
+        </a>
+        <a href="tel:+420776023295" class="border-2 border-sky-500/40 hover:border-sky-500 bg-sky-50 text-sky-700 px-8 py-4 rounded-xl font-semibold transition-all">
+          Zavolat +420 776 023 295
+        </a>
+      </div>
+
+      <ul class="mt-16 grid sm:grid-cols-3 gap-4 text-left">
+        {links.map((link) => (
+          <li>
+            <a href={link.href} class="group block h-full bg-white border border-slate-200 rounded-2xl p-6 hover:border-orange-500/50 hover:shadow-xl hover:shadow-orange-500/10 transition-all">
+              <span class="block text-lg font-bold text-slate-900 group-hover:text-orange-700">{link.label}</span>
+              <span class="block mt-1 text-slate-600">{link.text}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </main>
+  <Footer />
+</Layout>
