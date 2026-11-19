@@ -1,5 +1,238 @@
 [
   {
+    "id": "arcan",
+    "slug": "arcan",
+    "name": "ARCAN",
+    "badge": "Nový produkt",
+    "status": "Funkční výrobek",
+    "tagline": "Nářadí, hygiena a pitná voda po ruce. Opravy přímo u stroje.",
+    "pageTitle": "ARCAN – závaží na traktor s mobilní dílnou",
+    "h1": "ARCAN – multifunkční závaží na traktor s mobilní dílnou, vodou a světlem",
+    "metaDescription": "ARCAN je ocelové závaží na přední i zadní tříbodový závěs traktoru s mobilní dílnou, zdrojem světla a elektřiny a vodou. Poptejte cenovou nabídku.",
+    "summary": "Robustní ocelové závaží na traktor, které je zároveň mobilní dílnou, zdrojem světla a elektřiny i zásobárnou vody. Nářadí, osvětlení a hygiena jsou vždy u stroje.",
+    "description": "ARCAN je robustní svařené ocelové závaží pro traktor a další stroje s tříbodovým závěsem. V jedné konstrukci spojuje čtyři funkce: závaží, mobilní dílnu, zdroj světla a elektřiny a zásobárnu vody s možností mytí. Opravy, údržbu i běžnou práci tak zvládnete přímo u stroje, bez zajíždění do dílny.",
+    "highlights": ["1 500 kg", "Přední i zadní tříbodový závěs", "Patent ČR udělen"],
+    "ctaSecondary": { "label": "Co ARCAN umí", "href": "#funkce" },
+    "og": {
+      "image": "/images/og-arcan.jpg",
+      "alt": "ARCAN – ocelové závaží s mobilní dílnou na traktoru"
+    },
+    "schema": { "category": "Závaží na traktor", "weight": { "maxValue": 1500 } },
+    "sections": {
+      "audiences": {
+        "title": "K čemu ARCAN slouží",
+        "intro": "Tam, kde stroj pracuje daleko od dílny, ARCAN přináší zázemí k němu. Slouží jako závaží, ale zároveň vozí nářadí, světlo, elektřinu a vodu. Využijí ho zejména:"
+      },
+      "functions": {
+        "title": "Čtyři funkce v jedné konstrukci",
+        "intro": "Závaží, dílna, energie a voda v jednom svařeném celku, který se nasazuje na tříbodový závěs stroje.",
+        "eyebrow": "Funkce"
+      },
+      "benefits": {
+        "title": "V čem vám ARCAN pomůže",
+        "intro": "Méně cest pro nářadí, méně improvizace a víc času na práci, kvůli které stroj vyjel."
+      },
+      "configuration": {
+        "title": "Konfigurace na míru",
+        "intro": "ARCAN vyrábíme podle toho, na jaký stroj a pro jakou práci ho potřebujete. Tohle všechno můžete při poptávce určit:",
+        "cta": "Poptat konfiguraci na míru"
+      },
+      "specs": { "title": "Technické údaje a ochrana" },
+      "gallery": { "title": "Fotogalerie ARCANu" },
+      "faq": { "title": "Časté dotazy k ARCANu" },
+      "closing": { "text": "ARCAN je produktem dílny BRUTECH ve Vysokém Mýtě. Zajímá vás i zakázkové svařování a zámečnictví?" }
+    },
+    "quote": {
+      "title": "ARCAN",
+      "intro": "Cena závisí na konfiguraci a počtu kusů. Zadejte, kolik kusů potřebujete, a do poznámky napište typ stroje a požadované vybavení. Nabídku vám připravíme na míru.",
+      "steps": [
+        { "title": "Odešlete nezávaznou poptávku.", "text": "Stačí kontakt a počet kusů, zbytek je nepovinný." },
+        { "title": "Ozveme se do dvou pracovních dnů", "text": "a doladíme konfiguraci a uchycení na váš stroj." },
+        { "title": "Dostanete cenovou nabídku", "text": "s termínem dodání." }
+      ],
+      "messageLabel": "Konfigurace a poznámky",
+      "messagePlaceholder": "Typ stroje, počet zásuvek, modul vody, svěrák, barva…",
+      "options": []
+    },
+    "crossSell": {
+      "eyebrow": "Stačí samotné závaží?",
+      "title": "Betonová závaží 500 až 2 000 kg",
+      "text": "Pokud nepotřebujete mobilní dílnu, nabízíme univerzální betonová závaží do tříbodového závěsu. Hmotnost po 100 kg, barva podle přání a prohlášení o shodě CE pro provoz na silnici.",
+      "label": "Prohlédnout betonová závaží",
+      "href": "/produkty/betonova-zavazi/"
+    },
+    "audiences": [
+      {
+        "title": "Zemědělci",
+        "description": "Opravy a seřízení techniky přímo na poli, kde je dílna daleko a každá hodina prostoje se počítá."
+      },
+      {
+        "title": "Lesníci",
+        "description": "Nářadí, světlo a voda u stroje při práci v lese, kde žádné zázemí není."
+      },
+      {
+        "title": "Obce a města",
+        "description": "Údržba zeleně a komunikací s nářadím a zdrojem energie vždy po ruce."
+      },
+      {
+        "title": "Stavebnictví",
+        "description": "Mobilní dílna a rozvod elektřiny přímo u stroje na stavbě bez vlastního zázemí."
+      }
+    ],
+    "functions": [
+      {
+        "id": "zavazi",
+        "title": "Závaží",
+        "lead": "Vyvažuje stroj vpředu i vzadu.",
+        "description": "Celková hmotnost 1 500 kg stabilizuje traktor při práci s těžkým nářadím na protilehlé straně. Stejnou konstrukci lze nasadit na přední i zadní tříbodový závěs.",
+        "points": [
+          "Celková hmotnost 1 500 kg",
+          "Nasazení na přední i zadní tříbodový závěs",
+          "Odzkoušená varianta 1 500 kg",
+          "Robustní svařená ocel"
+        ]
+      },
+      {
+        "id": "dilna",
+        "title": "Mobilní dílna",
+        "lead": "Nářadí přehledně uložené u stroje.",
+        "description": "Vysuvné zásuvky z obou stran ukrývají nářadí a vybavení, které potřebujete při opravě. Vysunutý svěrák a pracovní plocha, na které lze i bušit kladivem, nahradí ponk.",
+        "points": [
+          "Zásuvky z obou stran, jejich počet a velikost podle požadavku",
+          "Vysunutý svěrák a pracovní plocha jako ponk",
+          "Akumulátorové i ruční nářadí a hasicí přístroj na jednom místě",
+          "Vybavení zásuvek na míru"
+        ]
+      },
+      {
+        "id": "energie",
+        "title": "Energie a světlo",
+        "lead": "Osvětlení a elektřina v terénu.",
+        "description": "ARCAN osvětluje pracovní prostor a rozvádí elektřinu tam, kde žádná zásuvka není. Napájení se přizpůsobí dostupnému zdroji.",
+        "points": [
+          "Osvětlení pracovního prostoru",
+          "Rozvod elektřiny v terénu",
+          "Napájení z elektroinstalace traktoru (12/24 V)",
+          "Měnič pro 230 V podle elektroinstalace traktoru"
+        ]
+      },
+      {
+        "id": "voda",
+        "title": "Koupelna a zásoba vody",
+        "lead": "Mytí v terénu a zásobárna pitné vody.",
+        "description": "Zásuvka s nádrží na vodu slouží k umytí rukou i jako zásoba pitné vody při práci daleko od zázemí. Modul vody a hygieny je volitelný.",
+        "points": [
+          "Mytí rukou a nářadí v terénu",
+          "Zásobárna pitné vody",
+          "Volitelný modul vody a hygieny"
+        ]
+      }
+    ],
+    "benefits": [
+      {
+        "title": "Opravy přímo u stroje",
+        "description": "Drobnou závadu odstraníte na místě. Nemusíte jezdit do dílny pro nářadí ani se vracet pro zapomenutý klíč."
+      },
+      {
+        "title": "Vše po ruce a přehledně uložené",
+        "description": "Nářadí v zásuvkách má pevné místo, takže hned vidíte, co máte, a nic nehledáte."
+      },
+      {
+        "title": "Hygiena a pitná voda v terénu",
+        "description": "Umytí rukou po práci s mazivy a zásoba pitné vody i na poli nebo v lese."
+      },
+      {
+        "title": "Světlo a elektřina, kde je potřebujete",
+        "description": "Pracovat s nářadím můžete i za šera a napájení si vezmete přímo ze stroje."
+      },
+      {
+        "title": "Hasicí přístroj u stroje",
+        "description": "Součástí vybavení zásuvek může být i hasicí přístroj, který je vždy po ruce."
+      },
+      {
+        "title": "Jedna konstrukce místo několika",
+        "description": "Závaží, dílna, rozvod energie i voda v jednom kusu, který využije závěs, jenž už stroj stejně má."
+      }
+    ],
+    "configuration": [
+      {
+        "title": "Zásuvky: počet a velikost",
+        "description": "Vysuvné zásuvky z obou stran podle toho, kolik nářadí a vybavení potřebujete převážet."
+      },
+      {
+        "title": "Vybavení zásuvek na míru",
+        "description": "Uspořádání vložek pro akumulátorové nářadí, ruční nářadí, hasicí přístroj nebo vodu podle vaší práce."
+      },
+      {
+        "title": "Dílenské vybavení",
+        "description": "Vysunutý svěrák a pracovní plocha, která vydrží i práci kladivem."
+      },
+      {
+        "title": "Modul vody a hygieny",
+        "description": "Volitelná zásuvka s nádrží pro mytí v terénu a zásobu pitné vody."
+      },
+      {
+        "title": "Hmotnost závaží",
+        "description": "Odzkoušená varianta 1 500 kg. Kompatibilitu ověříme podle vašeho stroje."
+      },
+      {
+        "title": "Napájení",
+        "description": "Z elektroinstalace traktoru (12/24 V), případně s měničem pro 230 V podle elektroinstalace traktoru. Samostatnou baterii nenabízíme."
+      },
+      {
+        "title": "Barva a povrchová úprava",
+        "description": "Provedení podle vašeho přání, například ve firemních barvách."
+      }
+    ],
+    "specs": [
+      { "label": "Stav", "value": "Funkční výrobek, hledáme první zákazníky" },
+      { "label": "Celková hmotnost", "value": "1 500 kg" },
+      { "label": "Uchycení", "value": "Přední i zadní tříbodový závěs" },
+      { "label": "Konstrukce", "value": "Robustní svařená ocel" },
+      { "label": "Zásuvky", "value": "Z obou stran, počet a velikost podle požadavku" },
+      { "label": "Napájení", "value": "12/24 V z traktoru, 230 V přes měnič" }
+    ],
+    "protection": [
+      { "label": "Patent ČR", "value": "Udělen" },
+      { "label": "Patent EU", "value": "Přihláška podána" },
+      { "label": "Označení CE", "value": "Žádost podána" }
+    ],
+    "faq": [
+      {
+        "question": "K čemu slouží ARCAN?",
+        "answer": "ARCAN je ocelové závaží na traktor, které je zároveň mobilní dílnou s vysuvnými zásuvkami na nářadí, zdrojem světla a elektřiny a zásobárnou vody pro mytí a pití. Slouží k opravám a práci přímo u stroje v zemědělství, lesnictví, při správě obcí a ve stavebnictví."
+      },
+      {
+        "question": "Na jaké stroje lze ARCAN nasadit?",
+        "answer": "ARCAN se upevňuje na přední nebo zadní tříbodový závěs. V poptávce uveďte typ svého stroje a my ověříme, zda a jak se ARCAN na váš stroj nasadí."
+      },
+      {
+        "question": "Kolik ARCAN váží?",
+        "answer": "Celková hmotnost ARCANu je 1 500 kg. Aktuálně nabízíme odzkoušenou variantu 1 500 kg."
+      },
+      {
+        "question": "Co lze u ARCANu přizpůsobit?",
+        "answer": "Počet a velikost zásuvek, jejich vybavení, dílenské vybavení (svěrák a pracovní plochu), modul vody a hygieny, napájení a také barvu a povrchovou úpravu."
+      },
+      {
+        "question": "Jak se ARCAN napájí?",
+        "answer": "Světla a rozvod elektřiny se napájejí z elektroinstalace traktoru (12/24 V). Podle elektroinstalace traktoru lze doplnit měnič pro napětí 230 V. Samostatnou baterii nenabízíme."
+      },
+      {
+        "question": "Kolik ARCAN stojí?",
+        "answer": "Cena závisí na konfiguraci a počtu kusů, proto ji uvádíme v nabídce na míru. Vyplňte poptávku a ozveme se vám nejpozději do dvou pracovních dnů."
+      },
+      {
+        "question": "Je ARCAN patentově chráněn a má označení CE?",
+        "answer": "Pro ČR byl udělen patent, přihláška patentu pro EU je podána a žádost o označení CE je podána."
+      },
+      {
+        "question": "Kdy lze ARCAN dodat?",
+        "answer": "ARCAN je funkční výrobek a hledáme první zákazníky. Termín dodání závisí na konfiguraci, a proto ho domluvíme v nabídce. V poptávce můžete uvést požadovaný termín."
+      }
+    ]
+  },
+  {
     "id": "betonova-zavazi",
     "slug": "betonova-zavazi",
     "name": "Betonová závaží",
@@ -10,7 +243,7 @@
     "h1": "Betonová závaží na traktor do tříbodového závěsu, 500 až 2 000 kg",
     "metaDescription": "Betonová závaží do tříbodového závěsu traktoru, 500–2 000 kg po 100 kg, libovolná barva, s prohlášením o shodě CE. Vysoké Mýto, nezávazná poptávka online.",
     "summary": "Univerzální betonová závaží do tříbodového závěsu traktoru. Hmotnost od 500 do 2 000 kg po 100 kg, barva podle přání a prohlášení o shodě CE pro legální provoz na silnici.",
-    "description": "Betonová závaží BRUTECH jsou univerzální závaží do tříbodového závěsu traktoru. Plášť z kvalitního ocelového plechu s vnitřní ocelovou výztuží je profesionálně svařený a vyplněný betonem. Hmotnost zvolíte od 500 do 2 000 kg po 100 kg, barvu podle potřeby. Závaží má prohlášení o shodě CE, takže s ním můžete legálně na silnici.",
+    "description": "Betonová závaží BRUTECH jsou univerzální závaží do tříbodového závěsu traktoru. Plášť z kvalitního ocelového plechu s vnitřní ocelovou výztuží je profesionálně svařený a vyplněný betonem. Hmotnost zvolíte od 500 do 2 000 kg po 100 kg, barvu podle potřeby a podle přání lze závaží rozšířit na multifunkční ARCAN s mobilní dílnou. Závaží má prohlášení o shodě CE, takže s ním můžete legálně na silnici.",
     "highlights": [
       "500–2 000 kg po 100 kg",
       "Přední i zadní tříbodový závěs",
@@ -81,7 +314,7 @@
         }
       ],
       "messageLabel": "Poznámky",
-      "messagePlaceholder": "Vlastní odstín barvy (RAL)…",
+      "messagePlaceholder": "Vlastní odstín barvy (RAL), zájem o rozšíření na ARCAN…",
       "options": [
         {
           "id": "weightKg",
@@ -181,6 +414,13 @@
         }
       ]
     },
+    "crossSell": {
+      "eyebrow": "Rozšíření",
+      "title": "Z betonového závaží mobilní dílna: ARCAN",
+      "text": "Chcete víc než samotnou hmotnost? Závaží lze rozšířit na typ ARCAN, multifunkční box s vysuvnými zásuvkami na nářadí, svěrákem, světlem a zásobou vody. Z traktoru se stane mobilní dílna.",
+      "label": "Prohlédnout ARCAN",
+      "href": "/produkty/arcan/"
+    },
     "audiences": [
       {
         "title": "Zemědělci",
@@ -269,7 +509,7 @@
       },
       {
         "title": "Přesně podle vašeho stroje",
-        "description": "Hmotnost po 100 kg a barva podle přání."
+        "description": "Hmotnost po 100 kg, barva podle přání a možnost rozšíření na ARCAN s mobilní dílnou."
       }
     ],
     "configuration": [
@@ -288,6 +528,12 @@
       {
         "title": "Uchycení",
         "description": "Univerzální tříbodový závěs, závaží lze zavěsit na přední i zadní tříbodový závěs traktoru."
+      },
+      {
+        "title": "Rozšíření na ARCAN",
+        "description": "Závaží lze rozšířit na multifunkční ARCAN s vysuvnými zásuvkami na nářadí, světlem a vodou.",
+        "href": "/produkty/arcan/",
+        "linkLabel": "Prohlédnout ARCAN"
       }
     ],
     "specs": [
@@ -314,6 +560,11 @@
       {
         "label": "Traktory",
         "value": "Case, Deutz-Fahr, New Holland, Fendt, JCB Fastrac, John Deere, Zetor"
+      },
+      {
+        "label": "Rozšíření",
+        "value": "Na multifunkční ARCAN s mobilní dílnou",
+        "href": "/produkty/arcan/"
       }
     ],
     "protection": [
@@ -358,6 +609,10 @@
       {
         "question": "Kolik betonová závaží stojí?",
         "answer": "Cena závisí na hmotnosti, barvě a počtu kusů, proto ji uvádíme v nabídce na míru. Vyplňte poptávku a ozveme se vám nejpozději do dvou pracovních dnů."
+      },
+      {
+        "question": "Lze závaží rozšířit na ARCAN?",
+        "answer": "Ano. Z betonového závaží lze udělat multifunkční ARCAN s vysuvnými zásuvkami na nářadí, svěrákem, světlem a zásobou vody, tedy mobilní dílnu na traktoru. Stav označení CE u ARCANu najdete na stránce ARCANu."
       },
       {
         "question": "Jak závaží objednat a kdy ho převezmu?",
