@@ -55,8 +55,8 @@ const optional = '<span class="text-slate-500 normal-case tracking-normal">(nepo
         </ol>
 
         {intakeEnabled && <p class="mb-8 text-slate-700">
-          Vyberte si hmotnost a barvu v
-          <a href={`/konfigurator/?produkt=zavazi`} class="font-semibold text-orange-800 underline underline-offset-4 hover:text-orange-900">konfigurátoru poptávky</a>.
+          Vyberte si hmotnost, barvu a u ARCANu i vybavení v
+          <a href={`/konfigurator/?produkt=${productId === 'arcan' ? 'arcan' : 'zavazi'}`} class="font-semibold text-orange-800 underline underline-offset-4 hover:text-orange-900">konfigurátoru poptávky</a>.
         </p>}
 
         <p class="text-slate-600 leading-relaxed">
