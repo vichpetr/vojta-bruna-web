@@ -13,6 +13,7 @@ interface Props {
 	structuredData?: object[];
 	ogImage?: string;
 	ogImageAlt?: string;
+	noindex?: boolean;
 }
 
 const businessDescription = "BRUTECH – svařování TIG/MIG a zámečnictví. Zakázková výroba ocelových konstrukcí s technologiemi Migatronic ve Vysokém Mýtě a okolí.";
@@ -23,6 +24,7 @@ const {
   structuredData = [],
   ogImage = '/og-image.png',
   ogImageAlt = 'Logo BRUTECH – svařování a zámečnictví',
+  noindex = false,
 } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
@@ -140,7 +142,7 @@ const faqSchema = {
 		<meta name="seznam-wmt" content="0CT0mboRzRSmLcAgX3otUCwotZqTIz3e" />
 		<title>{title}</title>
 		<meta name="description" content={description} />
-		<link rel="canonical" href={canonicalURL.href} />
+		{noindex ? <meta name="robots" content="noindex, follow" /> : <link rel="canonical" href={canonicalURL.href} />}
 		<link rel="sitemap" href="/sitemap-index.xml" />
 
 		<!-- Open Graph -->

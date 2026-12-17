@@ -12,7 +12,8 @@ import { productImages, type ProductPhoto } from '../../lib/product-images';
 export const prerender = false;
 Astro.response.headers.set('Cache-Control', 'no-store');
 const product = products.find((p) => p.slug === Astro.params.slug);
-if (!product) return Astro.redirect('/404');
+// Prázdná odpověď 404 vykreslí stránku 404.astro se stavem 404 (bez přesměrování, ať to Google nebere jako soft 404).
+if (!product) return new Response(null, { status: 404 });
 
 const images = productImages[product.id];
 type CrossSell = { eyebrow: string; title: string; text: string; label: string; href: string };
