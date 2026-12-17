@@ -226,13 +226,25 @@ keep them in sync:
 
 ## Adding a product
 
-1. Add the photos to `src/assets/products/<slug>/` (Astro resizes them to WebP at build time).
+1. Add the photos to `src/assets/products/<slug>/` and run
+   `node scripts/generate-image-variants.mjs` (see *Images* below).
 2. Add an object to `src/data/products.json`. One entry feeds the homepage card
    (`Products.astro`), the detail page `/produkty/<slug>/`, its `Product` / `FAQPage`
    JSON-LD, the quote form's product whitelist and `llms.txt`; the sitemap picks the
    page up automatically.
 3. Map the product's photos in `Products.astro` (`images`) and `produkty/[slug].astro`
    (`functionImages`, `gallery`); those files import images statically.
+
+## Images
+
+The homepage and product pages render on demand, where the Cloudflare adapter's
+`compile` image service does not resize anything (`/_image` would return the original).
+So the resized WebP variants are pre-generated into `public/_varianty/` and committed;
+the runtime image service `src/lib/image-service.ts` points `<Image>` / `getImage`
+there (JPEG requests still go to the original). After adding or changing any photo in
+`src/assets/` or `public/images/hero-welder.jpg`, run
+`node scripts/generate-image-variants.mjs` and commit the result —
+`tests-unit/image-variants.test.ts` fails otherwise.
 
 ## How the contact form works
 

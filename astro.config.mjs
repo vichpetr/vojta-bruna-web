@@ -18,7 +18,12 @@ export default defineConfig({
     plugins: [tailwindcss()]
   },
   image: {
-    service: { entrypoint: 'astro/assets/services/sharp' }
+    // Na stránkách renderovaných na požádání (úvod, produkty) Cloudflare obrázky nezmenšuje,
+    // runtime služba proto odkazuje na předgenerované varianty (scripts/generate-image-variants.mjs).
+    service: {
+      build: { entrypoint: 'astro/assets/services/sharp' },
+      runtime: { entrypoint: './src/lib/image-service.ts' },
+    }
   },
   session: false,
   adapter: cloudflare({ imageService: 'compile' })
