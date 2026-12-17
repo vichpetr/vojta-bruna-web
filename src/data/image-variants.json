@@ -1,0 +1,340 @@
+{
+  "hero-welder": {
+    "hash": "c6e3c95a1c",
+    "widths": [
+      480,
+      768,
+      1024,
+      1280,
+      1600,
+      2000
+    ]
+  },
+  "en-1418-svarecsky-operator": {
+    "hash": "7dccd80dad",
+    "widths": [
+      480,
+      768,
+      1024,
+      1280,
+      1413
+    ]
+  },
+  "en-287-1-135-nerez": {
+    "hash": "45c3fa0127",
+    "widths": [
+      480,
+      768,
+      1024,
+      1280,
+      1413
+    ]
+  },
+  "en-iso-9606-1-141-fm1-anb": {
+    "hash": "55e085fe0e",
+    "widths": [
+      480,
+      768,
+      1024,
+      1280,
+      1413
+    ]
+  },
+  "en-iso-9606-1-141-fm5-anb": {
+    "hash": "094af45d61",
+    "widths": [
+      480,
+      768,
+      1024,
+      1280,
+      1413
+    ]
+  },
+  "en-iso-9606-1-141-fm5-d10-ped": {
+    "hash": "b0b734336d",
+    "widths": [
+      480,
+      768,
+      1024,
+      1280,
+      1413
+    ]
+  },
+  "en-iso-9606-1-141-fm5-d50-ped": {
+    "hash": "dd283607b9",
+    "widths": [
+      480,
+      768,
+      1024,
+      1280,
+      1413
+    ]
+  },
+  "en-iso-9606-2-141-hlinik": {
+    "hash": "7a851a5c8a",
+    "widths": [
+      480,
+      768,
+      1024,
+      1280,
+      1413
+    ]
+  },
+  "zk-135-w01-zakladni-kurz-mig-mag": {
+    "hash": "24742f9c54",
+    "widths": [
+      480,
+      768,
+      1024,
+      1280,
+      1413
+    ]
+  },
+  "zk-141-w01-zakladni-kurz-tig": {
+    "hash": "ce2a69926f",
+    "widths": [
+      480,
+      768,
+      1024,
+      1280,
+      1413
+    ]
+  },
+  "migatronic_pi_350": {
+    "hash": "f0b7462461",
+    "widths": [
+      480,
+      768,
+      1024,
+      1280,
+      1400
+    ]
+  },
+  "migatronic_sigma_select_400": {
+    "hash": "92e1514890",
+    "widths": [
+      480,
+      768,
+      1024,
+      1280,
+      1400
+    ]
+  },
+  "pila": {
+    "hash": "9fa8953dc0",
+    "widths": [
+      480,
+      768,
+      1024,
+      1280,
+      1400
+    ]
+  },
+  "vrtacka": {
+    "hash": "dc4054949d",
+    "widths": [
+      480,
+      768,
+      1024,
+      1050
+    ]
+  },
+  "cerne-1200-kg": {
+    "hash": "532bd11f0f",
+    "widths": [
+      480,
+      768,
+      1024,
+      1200
+    ]
+  },
+  "cerne-500-kg": {
+    "hash": "0f48dbec5f",
+    "widths": [
+      480,
+      768,
+      1024,
+      1200
+    ]
+  },
+  "cerne-800-kg": {
+    "hash": "5ad87fc3ac",
+    "widths": [
+      480,
+      768,
+      1024,
+      1200
+    ]
+  },
+  "cerne-zavazi-dilna": {
+    "hash": "4fbc22086f",
+    "widths": [
+      480,
+      768,
+      1024,
+      1200
+    ]
+  },
+  "cerne-zavazi-v-dilne": {
+    "hash": "97b8edcc5a",
+    "widths": [
+      480,
+      768,
+      1024,
+      1200
+    ]
+  },
+  "zelene-1200-kg": {
+    "hash": "ee6a13a611",
+    "widths": [
+      480,
+      675
+    ]
+  },
+  "zelene-1500-kg": {
+    "hash": "89f4187b6d",
+    "widths": [
+      480,
+      768,
+      1024,
+      1200
+    ]
+  },
+  "zelene-800-kg": {
+    "hash": "92178e64fd",
+    "widths": [
+      480,
+      768,
+      1024,
+      1200
+    ]
+  },
+  "cerpaci-stanice": {
+    "hash": "a6b4991e98",
+    "widths": [
+      480,
+      768,
+      1024,
+      1280,
+      1600
+    ]
+  },
+  "forma-zavazi": {
+    "hash": "6ecb1ee78d",
+    "widths": [
+      480,
+      768,
+      1024,
+      1280,
+      1600
+    ]
+  },
+  "nerezova-udirna": {
+    "hash": "f1d7f72b4e",
+    "widths": [
+      480,
+      768,
+      1024,
+      1200
+    ]
+  },
+  "nerezove-potrubi-300mm": {
+    "hash": "3fa42cc1cc",
+    "widths": [
+      480,
+      768,
+      1024,
+      1280,
+      1600
+    ]
+  },
+  "podesta-nadrze": {
+    "hash": "76fc43ac6a",
+    "widths": [
+      480,
+      768,
+      1024,
+      1280,
+      1600
+    ]
+  },
+  "podstavec-varnice": {
+    "hash": "efda9ecbce",
+    "widths": [
+      480,
+      768,
+      1024,
+      1280,
+      1600
+    ]
+  },
+  "ramy-real-time-detail": {
+    "hash": "3ae34ae733",
+    "widths": [
+      480,
+      768,
+      1024,
+      1200
+    ]
+  },
+  "ramy-real-time": {
+    "hash": "47a3fe9172",
+    "widths": [
+      480,
+      768,
+      1024,
+      1280,
+      1600
+    ]
+  },
+  "svarenec-strojirenstvi": {
+    "hash": "70776f1ef3",
+    "widths": [
+      480,
+      768,
+      1024,
+      1280,
+      1600
+    ]
+  },
+  "vyfuk-hayabusa": {
+    "hash": "9cf4803483",
+    "widths": [
+      480,
+      768,
+      1024,
+      1280,
+      1600
+    ]
+  },
+  "dilna-celkovy-pohled": {
+    "hash": "ed16195df6",
+    "widths": [
+      480,
+      768,
+      1024,
+      1280,
+      1600
+    ]
+  },
+  "dilna-pracoviste": {
+    "hash": "ec9e53085a",
+    "widths": [
+      480,
+      768,
+      1024,
+      1280,
+      1600
+    ]
+  },
+  "dilna-vyroba-konstrukce": {
+    "hash": "28788dc8e6",
+    "widths": [
+      480,
+      768,
+      1024,
+      1280,
+      1600
+    ]
+  }
+}
