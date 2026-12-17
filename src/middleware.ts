@@ -1,5 +1,7 @@
+import type { MiddlewareHandler } from 'astro';
 import { defineMiddleware } from 'astro:middleware';
 import { readSession } from './lib/admin/auth';
+import { withSecurityHeaders } from './lib/security-headers';
 
 /** Stránky administrace, které jsou dostupné bez přihlášení. */
 const PUBLIC_ADMIN = new Set(['/admin/prihlaseni', '/admin/auth/seznam', '/admin/auth/callback', '/admin/auth/dev']);
@@ -19,11 +21,16 @@ function withAdminHeaders(res: Response): Response {
 
 /**
  * Chrání /admin a /api/admin: bez platné session přesměruje na přihlášení,
- * u změnových požadavků kontroluje původ (ochrana proti CSRF). Veřejný web
- * a předgenerované stránky middleware nijak nemění.
+ * u změnových požadavků kontroluje původ (ochrana proti CSRF). Odpovědím
+ * vykresleným Workerem doplňuje bezpečnostní hlavičky (statické soubory je mají
+ * z public/_headers); předgenerované stránky middleware nijak nemění.
  */
 export const onRequest = defineMiddleware(async (context, next) => {
   if (context.isPrerendered) return next();
+  return withSecurityHeaders((await handleDynamic(context, next)) as Response);
+});
+
+const handleDynamic: MiddlewareHandler = async (context, next) => {
   const path = context.url.pathname.replace(/\/+$/, '') || '/';
   if (!isAdminPath(path)) return next();
 
@@ -51,4 +58,4 @@ export const onRequest = defineMiddleware(async (context, next) => {
   }
 
   return withAdminHeaders(await next());
-});
+};
