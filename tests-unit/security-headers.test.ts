@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { SECURITY_HEADERS, withSecurityHeaders } from '../src/lib/security-headers.ts';
 
-test('SECURITY_HEADERS match public/_headers', () => {
-  const lines = readFileSync(new URL('../public/_headers', import.meta.url), 'utf8').split('\n');
+test('SECURITY_HEADERS match the /* rule in public/_headers', () => {
+  const rules = readFileSync(new URL('../public/_headers', import.meta.url), 'utf8').split(/\n(?=\/)/);
+  const lines = rules.find((rule) => rule.startsWith('/*\n'))!.split('\n');
   const fromFile: Record<string, string> = {};
   for (const line of lines) {
     const m = /^\s+([A-Za-z-]+):\s*(.+)$/.exec(line);

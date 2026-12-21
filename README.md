@@ -203,6 +203,7 @@ Run from the project root:
     │   ├── api/contact.ts         # POST endpoint: sends the enquiry and quote-request emails
     │   ├── produkty/[slug].astro  # product detail page, one per entry in products.json
     │   ├── llms.txt.ts            # machine-readable site summary for LLMs
+    │   ├── .well-known/           # AI catalog and agent skill (see AI agents)
     │   └── robots.txt.ts
     ├── styles/global.css          # @font-face, Tailwind theme tokens, CSS vars
     └── env.d.ts                   # types for the Worker env (SMTP + Turnstile)
@@ -223,6 +224,18 @@ keep them in sync:
 - `src/components/Footer.astro` — copyright line
 - `src/layouts/Layout.astro` — `LocalBusiness` JSON-LD
 - `src/pages/llms.txt.ts` — LLM summary
+
+## AI agents
+
+- **Markdown:** `/`, `/sluzby/*` and `/produkty/*` return markdown when the request prefers
+  `Accept: text/markdown`; browsers keep getting HTML. `src/worker.ts` picks the version
+  (`src/lib/agents/negotiation.ts`), the texts are generated from `src/data` at build time
+  (`src/lib/agents/content.ts`), and `/` reuses `llms.txt`. `run_worker_first` in
+  `wrangler.jsonc` is needed because the service pages are static files.
+- **Discovery:** the homepage sends a `Link` header to `/.well-known/ai-catalog.json` and
+  `/llms.txt`. The catalog lists the skill in `/.well-known/agent-skills/`.
+- **WebMCP:** `src/scripts/webmcp.ts` registers two read-only tools. The forms are not exposed.
+- There is no public API, MCP server or A2A agent, so no API catalog, server card or DNS-AID records.
 
 ## Adding a product
 
