@@ -6,6 +6,7 @@ import machines from '../data/machines.json';
 import certifications from '../data/certifications.json';
 import faqs from '../data/faq.json';
 import partners from '../data/partners.json';
+import socials from '../data/social.json';
 
 export const GET: APIRoute = ({ site }) => {
   const body = `# BRUTECH
@@ -23,6 +24,7 @@ export const GET: APIRoute = ({ site }) => {
 - E-mail: info@bru-tech.cz
 - Provozní doba: po telefonické domluvě
 - Web: [bru-tech.cz](${site?.href ?? 'https://bru-tech.cz/'})
+${socials.map((s) => `- ${s.name}: [${s.label}](${s.url})`).join('\n')}
 
 ## Služby
 
