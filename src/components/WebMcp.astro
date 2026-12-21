@@ -1,0 +1,15 @@
+---
+import products from '../data/products.json';
+import { allServices } from '../lib/agents/content';
+
+const pages = [
+  ...allServices.map((s) => `/sluzby/${s.slug}/`),
+  ...products.map((p) => `/produkty/${p.slug}/`),
+];
+---
+
+<script is:inline type="application/json" id="webmcp-pages" set:html={JSON.stringify(pages)} />
+<script>
+  import { registerWebMcpTools } from '../scripts/webmcp';
+  registerWebMcpTools(JSON.parse(document.getElementById('webmcp-pages')?.textContent ?? '[]'));
+</script>

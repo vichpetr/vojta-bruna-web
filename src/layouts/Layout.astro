@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import Analytics from '../components/Analytics.astro';
+import WebMcp from '../components/WebMcp.astro';
 import faqs from '../data/faq.json';
 import certifications from '../data/certifications.json';
 import services from '../data/services.json';
@@ -173,6 +174,7 @@ const faqSchema = {
 	<body class="bg-slate-50 text-slate-900 font-sans selection:bg-orange-500 selection:text-white pt-16 md:pt-20">
 		<slot />
 		<Analytics />
+		<WebMcp />
 	</body>
 </html>
 
