@@ -28,6 +28,8 @@
       "migrations_dir": "migrations"
     }
   ],
+  // Stránky služeb jsou předgenerované; Worker před nimi vybírá mezi HTML a markdownem podle Accept.
+  "assets": { "run_worker_first": ["/sluzby/*"] },
   "observability": {
     "enabled": true
   },

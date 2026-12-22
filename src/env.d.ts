@@ -1,6 +1,8 @@
 /// <reference types="astro/client" />
 
 type Env = WorkerBindings & {
+  /** Statické soubory buildu; binding doplňuje adaptér Astro. */
+  ASSETS?: { fetch(request: Request): Promise<Response> };
   /** SMTP server of the sending mailbox (wrangler.jsonc vars; default smtp.seznam.cz). */
   SMTP_HOST?: string;
   /** 465 (TLS) or 587 (STARTTLS); default 465. */
