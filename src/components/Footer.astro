@@ -1,4 +1,6 @@
 ---
+import socials from '../data/social.json';
+import SocialIcon from './SocialIcon.astro';
 ---
 
 <footer class="bg-slate-50 border-t border-slate-200 py-12">
@@ -66,6 +68,16 @@
     <nav aria-label="Produkty" class="mt-8 flex flex-wrap justify-center gap-x-8 gap-y-2 text-sm">
       <a href="/produkty/betonova-zavazi/" class="text-slate-600 hover:text-slate-900 transition-colors font-medium">Betonová závaží na traktor</a>
       <a href="/produkty/arcan/" class="text-slate-600 hover:text-slate-900 transition-colors font-medium">ARCAN – závaží s mobilní dílnou</a>
+    </nav>
+
+    <!-- Sociální sítě -->
+    <nav aria-label="Sociální sítě" class="mt-8 flex flex-wrap justify-center gap-x-8 gap-y-2 text-sm">
+      {socials.map((social) => (
+        <a href={social.url} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 py-1 text-slate-600 hover:text-slate-900 transition-colors font-medium">
+          <SocialIcon id={social.id} />
+          {social.name}
+        </a>
+      ))}
     </nav>
 
     <!-- Copyright -->

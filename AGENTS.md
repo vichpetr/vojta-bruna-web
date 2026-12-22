@@ -15,6 +15,7 @@ Web a administrace s CRM pro BRUTECH – Vojtěch Brůna (svařování, zámečn
 - Must change together:
   - Firemní údaje (adresa, IČO, DIČ, telefon, e-mail) ve čtyřech souborech: `src/components/Contact.astro`, `src/components/Footer.astro`, `src/layouts/Layout.astro` (JSON-LD), `src/pages/llms.txt.ts`.
   - Nový produkt: `src/data/products.json` plus mapování fotek v `Products.astro` a `produkty/[slug].astro`.
+  - Sociální sítě: jen `src/data/social.json` (čte ho kontakt, patička, JSON-LD `sameAs` a `llms.txt`); nová síť potřebuje i ikonu v `SocialIcon.astro`.
   - `src/data/faq.json` krmí FAQ i JSON-LD `FAQPage`.
   - Měření, souhlas a cookies: `src/pages/ochrana-osobnich-udaju.astro` a `docs/google-analytics.md`.
   - Změna schématu: nový soubor v `migrations/` a zmínka v README.

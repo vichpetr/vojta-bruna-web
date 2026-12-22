@@ -6,6 +6,7 @@ import faqs from '../data/faq.json';
 import certifications from '../data/certifications.json';
 import services from '../data/services.json';
 import products from '../data/products.json';
+import socials from '../data/social.json';
 
 interface Props {
 	title: string;
@@ -60,7 +61,8 @@ const businessSchema = {
   "email": "info@bru-tech.cz",
   "sameAs": [
     "https://www.google.com/maps?cid=4880480752044635432",
-    "https://www.firmy.cz/detail/14084969-brutech-libecina.html"
+    "https://www.firmy.cz/detail/14084969-brutech-libecina.html",
+    ...socials.map((social) => social.url)
   ],
   "identifier": {
     "@type": "PropertyValue",
